@@ -40,7 +40,7 @@ Project maintainers establish scope, budget, release policy, and permitted exter
 
 ## License status
 
-Apache-2.0 is the owner-selected target license and remains unapplied. There is no `LICENSE` or `NOTICE` file and no repository-wide reuse grant. Independent clearance of rights holders, contributor authority, inherited v0.1.1 provenance, third-party compatibility and notice duties, and counsel review is outstanding. Hashes establish byte integrity only; they do not establish authorship, title, permission, or license compatibility. See [PROVENANCE.md](../PROVENANCE.md).
+The standalone Blueprint repository is licensed under Apache-2.0; see the root [`LICENSE`](../LICENSE). On 2026-11-29, the owner confirmed they have rights to license these Blueprint contents and said the plan was produced by agents. That statement is the basis recorded for applying the license; it does not extend to the separate private formal Eonvyrt project. Linked or quoted external materials remain subject to their own terms, and citations do not transfer third-party rights. The tracked-content audit found no third-party artifacts requiring a separate `NOTICE`. Hashes establish byte integrity only; they do not independently establish authorship, title, permission, or license compatibility. See [PROVENANCE.md](../PROVENANCE.md).
 
 ## Naming and versioning
 

@@ -1,19 +1,21 @@
 # Source, provenance, and rights status
 
-This ledger records what can be established from the supplied local Blueprint package. It is not a legal opinion, ownership determination, or license grant.
+This ledger records what can be established from the supplied local Blueprint package and the owner's statement below. It is not an independent legal opinion or title audit.
 
 ## What is known
 
 - The supplied package identifies itself as Eonvyrt Blueprint 0.2.0 and says it is a full replacement of v0.1.1. `CHANGELOG.md` says v0.2.0 used the contents of a v0.1.1 ZIP as its baseline, retained some research/specification/templates, and added or revised other content.
 - The supplied `research/sources.csv` contains 83 cited records. Its existing review-status field marks S01–S54 as inherited from v0.1.1 and not individually rechecked for v0.2.0; S55–S83 are described as public search-result or indexed-excerpt reviews, not independently reproduced. This history is recorded from the supplied package and has not been independently verified here.
-- No file-level source commit, authorship record, contributor list, rights assignment, or original v0.1.1 archive is included in this repository. For pre-existing files, exact authorship, file lineage, and title are therefore `unknown` unless an included record says otherwise. `research/provenance.csv` inventories every repository file and records those limits, explicit source IDs found, and rights/notice status.
+- No file-level source commit, complete authorship record, contributor list, or original v0.1.1 archive is included in this repository. Exact authorship and file lineage remain `unknown` where they are not documented. The owner statement below supplies the basis for licensing the Blueprint contents. `research/provenance.csv` inventories every repository file and records known origins, explicit source IDs, and license/notice status.
 - The research documents contain citations and short analytical summaries. A citation, URL, title, or checksum does not establish permission to reproduce source material or prove authorship/title.
 
 ## License and notice status
 
-Apache-2.0 is the owner-selected target license, but it remains unapplied. There is no `LICENSE` or `NOTICE`; no public license grant is made by this repository. Do not rely on this repository's public visibility as permission to reuse its files.
+On 2026-11-29, the owner confirmed they have rights to license these Blueprint contents under Apache-2.0 and said the plan was produced by agents. On that basis, this standalone Blueprint repository is licensed under Apache-2.0; the canonical full text is in the root [`LICENSE`](LICENSE). This records the owner's statement as the basis for applying the license, not an independent title audit. No copyright-holder name has been invented.
 
-Independent clearance remains unresolved for: (1) the identity and authority of all rights holders; (2) contributor ownership and contribution terms; (3) file-level lineage and rights for material inherited from the v0.1.1 package; (4) whether third-party text, code, data, names, or other material is included and, if so, license compatibility and required notices; and (5) counsel review. Do not add a license grant or NOTICE until these questions are resolved and recorded.
+The license applies only to the Blueprint repository. The separate formal Eonvyrt implementation remains private and is not included. Linked or quoted external sources remain subject to their own terms; a citation or URL does not transfer rights. `research/sources.csv` continues to record source-specific status where reuse has not been established.
+
+The 2026-11-29 audit of the tracked Blueprint contents found research citations and summaries, but no included third-party code, data, or retained attribution notices requiring a separate `NOTICE`. No `NOTICE` file is included. Reassess source-specific terms and notice duties before adding any third-party material.
 
 ## Integrity versus authorship
 

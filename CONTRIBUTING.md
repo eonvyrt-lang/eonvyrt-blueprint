@@ -6,7 +6,7 @@ This repository contains the Eonvyrt planning proposal. The formal Eonvyrt imple
 
 The Blueprint is not an implemented compiler or supported product. All planned execution tasks remain `BACKLOG`; a task listing is not permission to execute it.
 
-Apache-2.0 is the owner-selected target, but it has not been applied. No `LICENSE` or `NOTICE` is present, and there are no published contribution terms or CLA/DCO policy. Submitting a pull request does not establish that the repository can accept, reuse, relicense, or distribute the contribution. Until rights and contribution terms are cleared, maintainers may defer or close substantive changes. Only submit material you are authorized to share for public review; do not include employer-confidential material, private information, secrets, or unlicensed third-party content.
+This repository's Blueprint contents are licensed under Apache-2.0; see the root `LICENSE`. On 2026-11-29, the owner confirmed they have rights to license these contents and that the plan was produced by agents. No separate CLA/DCO policy is published; contributions intentionally submitted for inclusion are governed by Apache-2.0 Section 5 unless explicitly designated otherwise. Only submit material you are authorized to share and license. Linked or quoted third-party material remains under its own terms, and citations do not grant reuse rights. Do not include employer-confidential material, private information, secrets, or incompatible third-party content.
 
 ## Propose a change
 

@@ -22,9 +22,9 @@ No compiler, scheduler, formal proof system, runtime, or hardware support is imp
 - [Execution gates](execution/gates.json) and [workflow](execution/WORKFLOW.md)
 - [Historical validation record and current revision limits](VALIDATION.md)
 
-## Current license status
+## License
 
-Apache-2.0 is the owner-selected target license, but it has **not** been applied. No `LICENSE` or `NOTICE` is included, and this repository does not grant permission to reuse its contents. Rights-holder and contributor authority, inherited v0.1.1 provenance, third-party compatibility and notice obligations, and counsel clearance remain unresolved. See [PROVENANCE.md](PROVENANCE.md); do not infer a license from the repository's public visibility or citations.
+The standalone Blueprint contents are licensed under Apache-2.0; see the full text in [`LICENSE`](LICENSE). On 2026-11-29, the owner confirmed they have rights to license these Blueprint contents and that the plan was produced by agents. This applies to the Blueprint repository only; the formal Eonvyrt implementation remains separate and private. Linked or quoted external materials remain subject to their own terms, and citations do not transfer third-party rights. The 2026-11-29 contents audit found no included third-party artifacts requiring a separate `NOTICE`, so no `NOTICE` file is included. See [PROVENANCE.md](PROVENANCE.md) for the basis and limits.
 
 ## Project status
 
