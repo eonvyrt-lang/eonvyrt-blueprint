@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.2-draft"
+      "const": "0.3-draft"
     },
     "status": {
       "enum": [
@@ -112,6 +112,76 @@
           "sha256",
           "revision",
           "trust_status"
+        ]
+      }
+    },
+    "field_evidence": {
+      "type": "array",
+      "description": "Per-field claims. Semantic validation must require a current matching record for every execution-relevant field; schema shape alone is insufficient.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field_path": {
+            "type": "string",
+            "pattern": "^(/[^/]+)+$"
+          },
+          "value_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_sha256s": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "evidence_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "declared",
+              "corroborated",
+              "tested",
+              "unknown",
+              "conflicting"
+            ]
+          },
+          "verification_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "simulator_config_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "field_path",
+          "value_sha256",
+          "source_sha256s",
+          "evidence_sha256",
+          "status",
+          "verification_method",
+          "reviewer_id",
+          "observed_at_utc"
         ]
       }
     },
@@ -265,6 +335,7 @@
     "abi",
     "boot",
     "sources",
+    "field_evidence",
     "memory",
     "registers",
     "capabilities",

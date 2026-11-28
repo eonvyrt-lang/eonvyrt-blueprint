@@ -1,16 +1,21 @@
 # 停止、縮減、轉型及恢復
+
+狀態門檻為提案；G0 的 EVAL/QA/SEC 必須在測試前凍結。任何需要調整門檻的要求都走新 RFC，不能在看見失敗後改成 pass。
+
 | 觸發 | 行動 | 何時恢復 |
 |---|---|---|
-| 無 owner scope/budget/identity | 不派工 | 明確配置與 G0 核准 |
-| 80% budget | 降並行、核對 reserve | owner 核准調度；100% 不派工 |
-| 100% / deadline / 3 次同錯誤 | 停止新任務、保存 evidence | 新預算或方法獨立批准 |
-| unauthorized action、critical/high security issue、oracle/proof 矛盾 | suspend、revoke、isolate、保存、rollback/補償 | RCA、負例、獨立審查與 owner |
-| G1 冷啟動差、結構 API 無效益 | 降低 op/介面複雜度，文字投影對照 | 新 pilot 支持繼續；否則 pivot / stop |
-| G2 無法保證 target 差分或記憶體約束 | 不放行 G2，縮小 supported subset 需 RFC | required tests 通過，scope 明示 |
-| G3 unknown hardware / boot mismatch | 拒絕 target，僅研究模型 | 已核准 descriptor 與重播驗收 |
-| G4 主終點不足或 CI 跨門檻 | inconclusive，不能宣稱 superior 或自動 G5 | 事前批准補樣本/新獨立實驗 |
-| G4 結構收益但 native 無效益 | pivot 為 Agent IR/工具平台研究 | owner 修改使命/計畫，保存負結果 |
-| G5 未達專域安全 / toolchain 條件 | stop 該分支，不切換真機 | 專家、模擬、獨立授權 |
-| G6 獨立信任路徑失敗 | 停自舉、保留 bootstrap | 證據重現與批准 |
+| owner policy、scope digest、identity、destination/capability allowlist、budget 缺失/過期/已撤銷 | 不派工；已啟動的外部 action 不再開始；記錄 policy digest 與 blocker | 新版有效 scope、明確 budget 和必要獨立 review |
+| 80% task/project budget | 降並行、停止可選試驗、保留取消/保全成本；不得增加單 task cap | 在尚未達 100% 前更新核准 budget scope 和 reserve |
+| 100% budget、policy/lease expiry、deadline 或 3 次相同失敗 | 停止新 task/action，checkpoint；overrun 不自動容許 | 新 scope 或新方法獨立核准後 fresh lease |
+| Critical/High false acceptance、未授權 action、policy/evidence/proof 矛盾、side effect outcome unknown | 全面停相關 gate/dispatcher；撤銷 capability、隔離 worker、保留 journal/log/digest；unknown outcome 不可重試或宣稱 rollback | 獨立 RCA、replayable regression、scope/policy 更新及獨立審查 |
+| false acceptance mutation detection <95% 或任一 Critical/High mutant 被接受 | no-go；原始 mutant corpus 及 verifier output 凍結；不可重分類 | 新版本 verifier/contract 及獨立 frozen test run 通過 |
+| G1 E001 Relay <12/24、任一家族 <3/8，或安全 false acceptance 非零 | no-go，停在 G1；先縮小/修正 Relay 或走 pivot RFC，不派 G2 | 新 protocol + budget + model/arm 版本後重試；舊結果保留 |
+| G1 E001 介於 go/no-go 門檻、樣本不足、或沒有有效 USD cap | inconclusive / BLOCKED；G1 不得 pass、不派 G2 | 為同 protocol 提供有效 cap 或走新 RFC；不降低樣本或門檻 |
+| G1 required semantic fixture / proof check fail | 不放行 G1；unknown 不算 pass | 修復於新 lease，重跑所有 required checks |
+| G2 target/ABI/effect/ownership mismatch 或 differential unresolved | 不放行 G2；支援範圍縮小需 RFC | 固定 profile、獨立 oracle/負例與 required differential 通過 |
+| G3 Matter 欄位 required evidence missing/unknown/conflicting，Genesis ambiguity/cycle/conflict 或 boot mismatch | 拒絕 target/closure/image；只可 inspect，不能 execute | 改善 descriptor/catalogue/lock，重新產生 field evidence 和 closure manifest 後獨立重播 |
+| G4 95% cluster CI 不支持 non-inferiority/improvement，runtime/RSS 超限或樣本不足 | NO-GO/PIVOT/INCONCLUSIVE；不擴張 G5/G6 | 新獨立預註冊 protocol 和有效 scope；不得 post-hoc 改 threshold |
+| G5 未達所選專域安全/contract/toolchain 條件 | 停該分支，其他分支不自動接手；真機權限仍無 | 專家/模擬 evidence、獨立授權與 branch-specific gate |
+| G6 bootstrap trust path 或 rollback 失敗 | 停自舉並保留原 bootstrap 根；不得自行改 policy/oracle 取得 pass | 新 trust analysis、獨立重建與另立 owner scope |
 
-任何停止保留版本、決策、完整失敗紀錄與已驗證 artifact。Pivot 不得假稱原計畫達成。縮小 scope 的 RFC 必須說明撤銷哪些功能/claims，不允許移除 hidden test 或改寫原 benchmark 使既有成績勝出。G5 單一分支由 T501 approval record 決定，未選標 deferred/cancelled 並保留需求；G6 有獨立授權。計畫文件不賦予任何外部權限。
+任何停止都保留版本、decision、所有 raw failures 和已驗證 artifact；不重寫歷史數據。unknown、資料不足、無有效 scope/budget、CI 不支持門檻均不是 pass。G5 僅可選一 owner-approved branch；G6 有獨立授權。physical hardware access remains prohibited in this Blueprint baseline.

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "durable effect journal event 0.3-draft",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.3-draft"
+    },
+    "journal_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "logical_action_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "enum": [
+        "prepared",
+        "dispatched",
+        "succeeded",
+        "failed",
+        "unknown",
+        "reconciled"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^T[0-9]{3}$"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit_id": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "write_set_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "authorization_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "destination": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact allowlisted repository/service/environment and ref/path identity."
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limits": {
+          "$ref": "#/$defs/quota_dimensions"
+        },
+        "reserved": {
+          "$ref": "#/$defs/quota_dimensions"
+        },
+        "consumed": {
+          "$ref": "#/$defs/quota_consumed_dimensions"
+        }
+      },
+      "required": [
+        "reservation_id",
+        "limits",
+        "reserved",
+        "consumed"
+      ]
+    },
+    "result_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "confirmed_succeeded",
+            "confirmed_not_applied"
+          ]
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "outcome",
+        "evidence_sha256",
+        "reviewer_id"
+      ]
+    },
+    "previous_event_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "$defs": {
+    "quota_dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usd_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "actions",
+        "bytes",
+        "usd_micros",
+        "wall_ms"
+      ]
+    },
+    "quota_consumed_dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "bytes": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "usd_micros": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "actions",
+        "bytes",
+        "usd_micros",
+        "wall_ms"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          }
+        },
+        "required": ["state"]
+      },
+      "then": {
+        "required": ["reconciliation"]
+      },
+      "else": {
+        "not": {
+          "required": ["reconciliation"]
+        }
+      }
+    }
+  ],
+  "required": [
+    "schema_version",
+    "journal_event_id",
+    "logical_action_id",
+    "idempotency_key",
+    "sequence",
+    "state",
+    "timestamp_utc",
+    "actor_id",
+    "task_id",
+    "attempt",
+    "lease_id",
+    "lease_epoch",
+    "policy_sha256",
+    "repository_id",
+    "commit_id",
+    "lease_sha256",
+    "write_set_sha256",
+    "authorization_sha256",
+    "destination",
+    "capability",
+    "action_sha256",
+    "quota",
+    "result_sha256",
+    "previous_event_sha256"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "evidence",
+  "title": "evidence attestation 0.3-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -8,9 +8,41 @@
       "type": "string",
       "minLength": 1
     },
+    "contract_version": {
+      "const": "0.3-draft"
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Verified canonical repository identity, not a display name or agent-supplied path."
+    },
+    "commit_id": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "write_set_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "task_id": {
       "type": "string",
       "pattern": "^T[0-9]{3}$"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     },
     "actor_id": {
       "type": "string",
@@ -76,6 +108,10 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "semantic_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "profile_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
@@ -96,6 +132,62 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "builder_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "builder_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "expected_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "executable",
+            "test-report",
+            "proof",
+            "package",
+            "other"
+          ]
+        },
+        "spec_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Digest of the predeclared expected-output contract from the task/workflow."
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Optional independently fixed output digest when the artifact is reproducible and known before build."
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "kind",
+        "spec_sha256"
+      ]
+    },
     "source_model_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
@@ -103,7 +195,15 @@
   },
   "required": [
     "evidence_id",
+    "contract_version",
+    "repository_id",
+    "commit_id",
+    "write_set_sha256",
     "task_id",
+    "attempt",
+    "lease_id",
+    "lease_epoch",
+    "lease_sha256",
     "actor_id",
     "artifact_sha256",
     "spec_sha256",
@@ -116,6 +216,12 @@
     "tool_version",
     "verdict",
     "exit_code",
-    "attestation_ref"
+    "attestation_ref",
+    "policy_sha256",
+    "workflow_id",
+    "workflow_sha256",
+    "builder_id",
+    "builder_sha256",
+    "expected_artifact"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "event",
+  "title": "execution event 0.3-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -28,6 +28,32 @@
       "type": "integer",
       "minimum": 1
     },
+    "lease_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_mode": {
+      "enum": [
+        "scheduler",
+        "manual"
+      ]
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "write_set_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "event_type": {
       "enum": [
         "claim",
@@ -45,7 +71,8 @@
     },
     "base_commit": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "description": "Exact Git commit object ID for the verified repository."
     },
     "artifact_refs": {
       "type": "array",
@@ -67,6 +94,12 @@
     "actor_id",
     "attempt",
     "lease_epoch",
+    "lease_id",
+    "lease_mode",
+    "lease_sha256",
+    "policy_sha256",
+    "repository_id",
+    "write_set_sha256",
     "event_type",
     "base_commit",
     "artifact_refs",

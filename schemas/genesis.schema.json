@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.2-draft"
+      "const": "0.3-draft"
     },
     "status": {
       "enum": [
@@ -22,9 +22,56 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "catalog_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolver_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource_policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "requested_roots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "sha256"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "closure_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "profile": {
       "type": "string",
       "minLength": 1
+    },
+    "profile_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     },
     "requested_capabilities": {
       "type": "array",
@@ -131,7 +178,13 @@
     "status",
     "target_sha256",
     "program_sha256",
+    "catalog_sha256",
+    "resolver_version",
+    "resource_policy_sha256",
+    "requested_roots",
+    "closure_sha256",
     "profile",
+    "profile_sha256",
     "requested_capabilities",
     "components",
     "boot_order",

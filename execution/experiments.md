@@ -1,11 +1,40 @@
-# Three firsts — 可證偽實驗
+# Three firsts — 可證偽實驗與假說追溯
+
+狀態：設計提案，沒有任何實驗已執行。實際樣本、費用、模型版本和 gate outcome 必須在呼叫前由對應 gate 凍結；見 benchmark.md。H1–H8 的驗收僅限表列 evidence 和範圍，缺少 evidence 一律為 unknown/deferred，不得用願景描述代替結果。
+
 ## E001 First Thought (T111, G1)
-Question: 未專門訓練的模型是否能在受限介面中成功建構 EV0？3 model families ×4 fresh tasks（integer boundary、branch、loop fuel、contract repair）；每題至少 2 seeds if budget allows，記 actual。對照 A canonical JSON + 同等規格與 compiler feedback、B Relay typed edits + describe/query/legal_ops。相同 model/settings、task/hidden oracle、time/cost cap。主要 endpoint accepted rate；次要 invalid edits、onboarding queries、token/cache/tool bytes、修復輪數。QA 凍結 oracle、評估者不知 arm label where practicable。低成功率或 API 無收益時修介面、縮小語義或停；pilot 非正式 superiority claim。成果：protocol, raw trials, report, failure classification。
+
+問題：未專門訓練的模型能否在小型 EV0 中使用受限 typed edit interface？T003 凍結 24 個候選 task cases（16 core、8 maintenance）× 3 個 model families × S0/S1/S2，共 216 個 case-family-seed cells；這只是候選矩陣，不執行試驗。E001 只取預先指定的 4 個 cases（integer boundary、branch、loop/fuel、contract repair）、3 個 families、S0/S1，形成 24 paired blocks 和 48 arm trials。S2 和其餘 20 cases 不在此 pilot，不能事後抽換。
+
+兩 arms 都收到完全相同的 task/spec、describe/query/legal-ops 回應、model settings、hidden oracle 和時間/費用上限；採同一 compiler/validator 版本與 feedback 規則。Diagnostics 按各 arm 當前 edit 生成，因此實際回覆可不同，但來源版本及規則固定。唯一預定差異是 JSON canonical edit 與 Relay typed edit transport/payload。因此本試驗只隔離編輯介面效果。它不比較有無 introspection，也不能估計 introspection 對冷啟動成功的因果效果；查詢使用量和成功率只作此 frozen cohort 的描述性可行性觀察。每個 arm trial 最長 30 分鐘；單一 cohort 最多 48 個已送達模型的 arm-run、累計 24 model-runner 小時，不能重跑已送達 trial。prompt 送達後的重試是 protocol breach，記為額外失敗並停止為 INCONCLUSIVE；T111 task-level attempts 僅可恢復未送達的 cells，不是額外 sample repetitions。只有 QA 確認的 pre-input harness/fixture failure 可依凍結 exclusions/reserve 替代；未能完成 24 個 paired blocks 即為 INCONCLUSIVE。整個研究要重開，必須建立新 task/protocol digest、有效 owner scope 與預算。未有 task-specific owner USD cap 和固定費率時禁止 model calls，T111 只能 BLOCKED/protocol-only。所有已送達 trial 的失敗及 timeout 都計入分母。
+
+GO/NO-GO/INCONCLUSIVE、false acceptance 及 H1 支持門檻以 execution/benchmark.md 為準。GO 是 G1 feasibility evidence，不是 language/Relay superiority claim；若沒有 gate GO，不自動進 G2。需報每個 family、case type、arm 的 accepted rate、invalid edit、修復輪次、查詢數、輸入/cache/tool bytes、費用與 timeout。
 
 ## E002 First Contact (T313, G3)
-Question: 固定虛擬硬體描述是否足以生成獨立無 OS 執行映像？固定 QEMU virt revision、ISA subset、boot ROM/firmware、RAM、UART 和 time limit。事前凍結一個純運算程式及 expected UART output（由獨立 oracle 生成）；以 EVIR→Forge→Genesis image 執行；Rust no_std 同功能、相同 board/firmware 作對照，量測 image bytes、build time、Agent 改動/驗證成本。先啟動最小純算術，不使用任意 MMIO 或實機。保存 build/linker map、imports、ELF digest、QEMU 命令與 stdout/stderr、timeout/trap、target descriptor/boot digest。至少 20 正負 fixture（算術、錯型別、unknown register、錯 target/ABI、非法 memory range、缺 component、cycle/conflict、禁止實機、timeout）。需要兩個乾淨 build、所有必需 fixture pass、無 OS imports；不宣稱無 ROM/firmware。T314 比較一段有限 instruction trace/Lean proof，清楚分 tested/proven。
+
+問題：固定虛擬 target data 是否足以建立可重播的無通用 OS 執行映像？僅限核准 QEMU RV64I simulator fixture；無物理硬體、實機探測、MMIO 操作或燒錄。T309/T310 必須先提供 target descriptor 內每個 codegen/boot/memory/effect 相關欄位的 field evidence；值、來源 digest、來源 revision、驗證狀態/方法、units（適用時）、reviewer、時間及 simulator configuration digest 必須可對應到精確 field path。unknown/conflicting/missing required field = reject，不能用品牌/board name 推論。
+
+T311 closure 輸入必須鎖定 target/profile/program/resource-policy digest、approved component catalog digest、resolver version、requested roots/capabilities 和 exact component IDs+versions+digests。Resolver 按 genesis.md 的規則建立依賴 closure；歧義不能選權限較高或最新版本，無唯一明確 lock 即拒絕。保存 component closure、boot order、linker/entry/layout、firmware/ROM 使用狀態、imports、ELF/image digest、QEMU binary/config digest、命令參數、stdout/stderr、timeout/trap 和 trace；build evidence 同時遵守 spec/target-verification.md。
+
+比較限一個預先凍結純整數 workload 與 Rust no_std 同一 simulator/firmware，量測 image bytes、build wall time、Agent/tool/verification cost。G3 是虛擬平台 feasibility，不代表物理 target 或穩定移植收益。要求兩個乾淨 runner 的 image/config digests 重現、全部 required positive/negative fixtures pass、no OS imports（除明列 host adapter）、無 unknown/conflicting required fields、無 Critical/High false acceptance。至少 20 fixtures； fixture corpus、時間上限及費用 cap 由 T313 在執行前另存 protocol，不用事後改結果。機器碼 refinement 若不可完成，依 T314 標 unknown 並縮小 claim，不能將 simulator tests 稱作 proof。
 
 ## E003 First Choice (T405, G4)
-Question: 既有模型能否自主偏好 Eonvyrt，且工程成本真的較低？三組：自由選擇（Rust/Eonvyrt 中性介紹、隨機順序、兩套合理工具；只量選擇率與理由），強制 Rust/Eonvyrt paired arms（主要成效），EVIR JSON vs Relay（工具消融）。若 G0 資源允許增加 MLIR/MPS-like 結構基線，不可聲稱同等完整語言比較。至少 60 core/maintenance 新合成題、3 model families、每題每 arm 5 次作正式目標；資金不足 pilot-only。統計見 benchmark.md；凍結 model versions/seed/hidden oracle，分離自由選擇率、客觀成功率、成本與效能。自由選擇可能受訓練資料與名聲影響，不是普遍偏好證據。
 
-Stop/GO 見 stop-conditions。沒有任何實驗已執行；以上數字是事前提案，由 G0 在看結果前定稿。所有 raw trial 包含失敗、重試、未知與 timeout，不可選擇性刪除。
+Question: 在中性提示與等資源條件下，模型是否選擇 Eonvyrt，且其完成任務成本/正確性達到預註冊門檻？強制語言比較使用 60 個 cases（40 core/20 maintenance）× 3 model families × 5 matched repetitions（R0–R4）× 2 arms；共有 900 paired blocks / 1,800 arm trials。自由選擇另外使用 60 個 frozen synthetic prompts × 3 families × one choice response（180 choice trials）。自由選擇只衡量這個凍結 cohort 的選擇率/理由，不併入 acceptance 或成本主終點。JSON/Relay 及其他消融需要獨立 task IDs、seed、預算，不能混成主樣本。模型版本、配對執行次序、bootstrap seed/實作、oracle、工具權限、USD/time cap 由 T404/T405 在結果揭露前鎖定；無法負擔正式樣本即 pilot-only/inconclusive，不可改門檻。
+
+## H1–H8 gate / evidence / falsifier map
+
+| ID | Gate and evidence | Falsifier or deferral |
+|---|---|---|
+| H1 結構化 edits 減少無效修改/重試 | G1 E001/T111；paired JSON vs Relay edit arms，共享 discovery context；invalid edit、accepted rate、repair round/cost。支持需達 benchmark.md 預註冊的改善門檻。 | 未達改善門檻即不支持 H1；Relay 造成 feasibility no-go 時停 G1 或走新 RFC，不稱有益。 |
+| H2 dependency slice 降低 context | G3 T302；對同一 frozen task 比較完整 module context 與 Atlas query slice，記 input/cache bytes、延遲、遺漏依賴/錯誤率。 | 任一 required dependency 遺漏即 no-go；有效工作量下 context/cost 無改善則 H2 未獲支持。G1 不做跨模組 slice，明確 deferred 到 G3。 |
+| H3 獨立 evidence/capability 降低逃逸 defect | G0 T004/T006、G2 T205、G3 T305/T307；frozen policy/evidence mutations、權限負例、effect journal replay、stale lease/false acceptance。 | Critical/High false acceptance 必須為 0；違規即停 gate/incidence response。此為預期風險緩解，不代表已證實一般安全性。 |
+| H4 多 Agent 提升同預算 throughput | G4 不納入主 endpoint；待 G4 後另立有固定總預算的 paired study（單 Agent vs 多 Agent），記 accepted tasks、cost/accepted、latency、handoff、lock/conflict。 | 當前明確 deferred；未完成獨立研究不宣稱 throughput 提升，也不擴並行。 |
+| H5 共用語義可跨域 | G4 T401/T407 只驗 SYSTEM core demo；若 G5 選一域，再以該域專屬 contract/fixtures 與成熟 baseline 驗證。 | G4 不支持 UI/Tensor/其他 domain 泛化。G5 未獲獨立批准或某 domain 未選，即 deferred；未過該域契約就否定該域 claim。 |
+| H6 新模型可用自我描述冷啟動 | G1 E001/T110/T111；各 frozen model family 的成功率、describe/query 使用量、context bytes、錯誤，只作描述性可行性觀察。 | E001 沒有「無 introspection」對照，不能作 introspection 的因果或增益 claim。若所需資訊無法探索或 pilot no-go/inconclusive，H6 不支持，停在 G1/縮小 Relay；結果只對凍結模型版本。 |
+| H7 hardware model + Genesis closure 降低 porting cost | G3 E002/T309–T314；同一 QEMU profile 與 Rust no_std 對照、兩次乾淨 build、target field evidence、closure/linker/import/trace 和成本。 | required field unknown/conflicting、closure 不可重播、boot mismatch 或安全 fixture false acceptance 皆 no-go；單次 QEMU pilot 不外推真實硬體。 |
+| H8 模型自由選時會選 Eonvyrt | G4 E003/T405 的 180 choice trials，與 forced arms 分開；選擇率、理由、family/task strata，以描述性 95% task-clustered CI 報告。 | 若 CI 上界 ≤50%，此 frozen cohort 未呈現偏好訊號；其他結果只屬 exploratory，不解鎖 gate 或 superiority claim。Confirmatory claim deferred，須另立 protocol 並凍結 multiple-comparison policy。 |
+
+## 執行後決策與紀錄
+
+所有 raw trials、失敗、重試、unknown、排除裁定、預算與 report 都寫到指定私有 formal repository task paths；本 public Blueprint 只有 protocol 規格。任何樣本變更、成本擴張、threshold 修正、加入 baseline、promotion from pilot to formal study 都需新的 frozen protocol、scope 和獨立 review。

@@ -61,7 +61,8 @@
       ],
       "acceptance": [
         "界定信任邊界與攻擊情境",
-        "預設 deny 且 owner 核准預算/權限"
+        "預設 deny；定義owner scope record的版本/digest、有限expiry、撤銷序號、精確destination/capability/resource allowlist與逐action檢查",
+        "未有有效policy record時無dispatch、release、publish、deployment或physical capability"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -89,9 +90,9 @@
         "benchmarks/protocol/cases.jsonl"
       ],
       "acceptance": [
-        "至少24候選任務與公平基線",
-        "固定主要指標及 holdout 保管",
-        "不聲稱已有結果"
+        "凍結24個新合成候選task cases（16 core、8 maintenance）× 3個固定model families × S0/S1/S2 = 216個case-family-seed cells；僅定義完整矩陣，不執行model trials",
+        "從候選池事前固定4個First Thought pilot cases及20個保留案例；E001只用S0/S1，S2與保留案例不得事後替換或混入",
+        "固定metrics、paired arms、budget formula、排除規則、holdout保管及GO/NO-GO/INCONCLUSIVE門檻；不聲稱已有結果"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -127,7 +128,9 @@
         "同 write scope 競爭僅一 winner",
         "過期 epoch 拒絕",
         "預算超限停止與 crash recovery 可重播",
-        "實際可執行 lease/epoch/budget reserve/recovery 測試，而非僅規格文件；worker 無整合憑證"
+        "實際可執行lease/epoch/budget reserve/recovery測試，而非僅規格文件；worker無整合憑證",
+        "無可用scheduler時使用外部append-only manual lease record並序列化為每repository單一active lease；沒有可審計tracker則BLOCKED",
+        "依schemas/effect.schema.json測試durable journal、per-action reauthorization、同一logical action重用idempotency key、crash後unknown outcome停止且不得auto-retry"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -163,7 +166,8 @@
         "工具版本/容器 digest 實際驗證",
         "無 secrets/外網 runner",
         "提供可執行 test command",
-        "實際執行乾淨 runner 測試、退出碼及不可變 evidence；未建立外部服務時採本地獨立 runner"
+        "實際執行乾淨 runner測試、退出碼及不可變evidence；未建立外部服務時採本地獨立runner",
+        "build evidence綁定repo identity+commit、task/attempt/lease epoch、policy/spec/test digests、builder/workflow digests及task預期artifact identity與實際digest"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -196,9 +200,9 @@
         "tests/oracle/manifest.json"
       ],
       "acceptance": [
-        "凍結正負例及 hidden suite 策略",
+        "凍結正負例、hidden suite與至少60個非等價mutants；每個mutant在執行前由獨立QA標 severity",
         "作者不能改 oracle",
-        "測試故意錯誤可被抓到"
+        "Critical/High mutant false acceptance=0，整體mutation detection至少95%；違反即G0 no-go"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -238,6 +242,7 @@
       "acceptance": [
         "全部七個依賴的獨立證據齊全（含 T008 新架構選型）",
         "owner budget 已確認",
+        "owner policy scope有精確stage/repository/destination/capability/resource清單、scope version/digest、UTC expiry及revocation sequence；過期即deny",
         "無 critical 缺陷且 G1 可派工"
       ],
       "max_attempts": 3,
@@ -483,7 +488,8 @@
       "acceptance": [
         "checked/wrap/div 結果符合 oracle",
         "fuel/stack trap",
-        "1000 seeded 程式可重播"
+        "使用凍結generator版本與generator seed values 0–999，重播恰好1,000個bounded pure-core programs；每個program遵守T103 byte/node/depth limits及凍結fuel cap",
+        "這1,000個是interpreter deterministic software fixtures，不是T003/E001 benchmark cases、model trials或額外研究樣本；固定generator/seed/input/output digests"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -593,10 +599,11 @@
         "releases/g1/gate.json"
       ],
       "acceptance": [
-        "全部預先定義 fixtures PASS",
-        "1,000 seeded cases",
-        "未完成 proof 不虛報",
-        "最小 Relay API 及 First Thought pilot evidence；冷啟動不可行則停或 RFC pivot"
+        "全部預先定義fixtures PASS；T106同一組1,000個deterministic pure-core software fixtures全數可重播；不另加1,000個G1 benchmark cases或model trials；未完成proof不虛報",
+        "E001使用4個凍結cases × 3 model families × S0/S1 × JSON/Relay paired arms，共24 blocks/48 arm trials；每trial最多30分鐘，所有已啟動失敗計入分母",
+        "兩arms收到相同describe/query/legal-ops資訊、compiler/validator版本與feedback規則；各arm diagnostics按當前edit產生；僅編輯表示/呼叫方式不同，故E001不估計introspection的因果效果",
+        "依benchmark.md預註冊GO/NO-GO/INCONCLUSIVE thresholds；只有GO可派G2，其他結果BLOCKED或需新RFC",
+        "T111 budget_usd必須在派工前為非null的owner-approved上限；目前null時不得執行paid model calls"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -666,9 +673,11 @@
         "benchmarks/first-thought/report.md"
       ],
       "acceptance": [
-        "至少三模型家族各完成四個新合成純核心任務的試驗；未成功計分母",
-        "同模型 JSON vs Relay；同等資訊及預算，記錄工具/修復成本",
-        "結果只作可行性，失敗須提出縮小或改善方案；不冒充正式 G4"
+        "4個凍結cases × 3 model families × S0/S1 × JSON/Relay paired arms，共24 blocks/最多48個已送達arm trials；每trial最多30分鐘，累計model-runner time上限24小時；所有送達後失敗、timeout與budget stop計入分母",
+        "一個凍結cohort；送達後不得重試/替換trial。T111 task attempts只可恢復未送達的cells；QA確認的pre-input故障只按frozen exclusion/reserve規則處理，不能完成24 blocks即INCONCLUSIVE；全cohort重開需要新task/protocol digest/scope/budget",
+        "JSON與Relay arms收到完全相同的describe/query/legal-ops回應、規格、model settings及oracle，並使用相同compiler/validator版本與feedback規則；diagnostics按當前arm edit產生；只比較edit representation/transport，不估計introspection的因果效果",
+        "記錄model/task/seed、實際費用、wall time、tool/repair成本、raw failure與runner/workflow digests",
+        "依execution/benchmark.md預註冊門檻決策；未達GO或USD cap為null時BLOCKED/INCONCLUSIVE，不冒充正式G4或superiority"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1303,7 +1312,8 @@
       ],
       "acceptance": [
         "模擬 concurrent edits/lease expiry/crash",
-        "false acceptance 測試",
+        "重播G0凍結的mutant corpus與effect journal fault cases；Critical/High false acceptance=0，整體mutation detection至少95%",
+        "unknown external-effect outcome必須stop且禁止auto-retry；同logical action重啟仍使用相同idempotency key",
         "全 gate 重跑"
       ],
       "max_attempts": 3,
@@ -1389,8 +1399,8 @@
         "targets/matter/qemu-virt.json"
       ],
       "acceptance": [
-        "鎖定單一 QEMU RISC-V virt 版本/ISA/boot mode；資料來源與未知欄位明示",
-        "規格與實際 simulator 配置一致；拒絕衝突/未核准裝置",
+        "鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的欄位具field path、value digest、source digest/revision、status、驗證方法、reviewer及適用的unit/time",
+        "field evidence與target descriptor、精確simulator config digest一致；required unknown/conflicting/missing欄位拒絕",
         "不推測真實電路板、不允許實機操作"
       ],
       "max_attempts": 3,
@@ -1423,7 +1433,7 @@
         "crates/matter/tests/"
       ],
       "acceptance": [
-        "驗證 memory ranges、access width、side effect、IRQ 與 capability closure",
+        "驗證memory ranges、access width、side effect、IRQ與capability closure；field evidence值digest須吻合descriptor欄位",
         "SVD/DT 任選一個有限匯入樣例，未知保留，不自行填值",
         "負例：overlap、overflow、read-clear、reserved bits、digest mismatch"
       ],
@@ -1461,9 +1471,10 @@
         "targets/boot/tests/"
       ],
       "acceptance": [
-        "manifest 決定 startup/stack/sections/trap/uart；無 OS syscall、無動態依賴",
-        "缺件、循環、重疊、target mismatch 拒絕",
-        "獨立 build 可重現；列出 boot ROM/firmware 是否使用"
+        "closure由requested roots/capabilities做transitive requires；只接受approved component catalog，exact component version+digest鎖定",
+        "missing provider、duplicate provider ambiguity、cycle、conflict、overlap、target mismatch、未核准effects均拒絕；不得以latest/highest privilege自動選擇，未解tie要求明確lock",
+        "manifest固定catalog digest、resolver version、component closure、topological boot order及closure digest；相同輸入具deterministic output",
+        "manifest決定startup/stack/sections/trap/uart；無OS syscall、無dynamic dependency；列出ROM/firmware是否使用"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1539,6 +1550,7 @@
         "pin QEMU、boot path、image SHA；OS 無依賴證據",
         "UART 輸出預先凍結的純整數結果；執行有 timeout 並保留 trace",
         "至少 20 正負 fixture；未知 register、錯 target、超界、禁止真機、非法 manifest 均拒絕",
+        "field evidence、Genesis closure、build evidence綁定一致的repo/commit/task/lease/policy/spec/tests/builder/workflow/expected artifact",
         "不宣稱 simulator 等於實體硬體"
       ],
       "max_attempts": 3,
@@ -1674,11 +1686,12 @@
         "benchmarks/results/report.md"
       ],
       "acceptance": [
-        "正式60題（40 core/20 maintenance）及預註冊樣本；資金不足 pilot-only/inconclusive，不算 superiority pass",
-        "失敗納入分母",
-        "CI 與原始資料",
-        "依門檻給 go/no-go/unknown",
-        "分離自由選擇率與強制語言比較、Relay vs JSON/結構基線",
+        "正式60個新合成cases（40 core/20 maintenance）× 3個固定model families × 5個matched repetitions R0-R4 × 2 arms，共900 paired blocks/1800 arm trials；失敗納入分母",
+        "Free-choice另用60個frozen synthetic prompts × 3 families = 180 choices，不混入強制比較主要終點；樣本不足只可pilot-only/inconclusive，不算superiority pass",
+        "T405必須在第一個model call前凍結每arm time cap、包含180 free-choice calls的總wall-time上限、價格鎖與非null owner-approved USD cap；目前budget_usd為null，禁止正式paid run",
+        "依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate",
+        "GO必須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；其他依凍結門檻給NO-GO/INCONCLUSIVE",
+        "分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003",
         "以至少60 core/maintenance 題與預先登記門檻作 G4 決策"
       ],
       "max_attempts": 3,
@@ -1749,11 +1762,11 @@
         "releases/g4/limitations.md"
       ],
       "acceptance": [
-        "依預註冊門檻",
+        "依預註冊的60題、3 model families、5 matched repetitions、明列USD/time budget及GO/NO-GO/INCONCLUSIVE門檻",
         "安全 regression 不放行",
         "列出實際未完成項",
-        "在已設定的 project-level release policy 範圍內，由 RELEASE role 依 gate evidence 與獨立 review 發布；不逐次要求 owner 簽核",
-        "G4 報告不宣稱 UI/Tensor/真實硬體已完成；選擇 go/pivot/stop 並明列未達項"
+        "只在未過期、未撤銷、版本化owner policy明列的destination/capability/resource範圍內，由RELEASE role依gate evidence與獨立review發布；不逐次要求owner簽核",
+        "G4 報告不宣稱 UI/Tensor/真實硬體已完成；決策為 go/pivot/stop/inconclusive 並明列未達項"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,

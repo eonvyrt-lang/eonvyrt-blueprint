@@ -18,16 +18,16 @@ Eonvyrt 是一門結構原生、數學語義明確、面向自主 AI 工程的�
 ## 3. 研究依據與可證偽假說
 原 v0.1.1 的 54 筆來源登錄、語言與 AI 風險研究完整保留，v0.2 新增 29 筆來源記錄（含重核重要既有來源）。研究範圍是公開資料抽樣；不代表全網普查、所有 URL 重訪或獨立實驗。MPS 2026.1 已能讓 Agent 直接改 AST [S55,S81]，MLIR/CIRCT 已有多層 IR [S61,S62,S77]，Sail 已提供形式 ISA 模型 [S56]，SVD/DT 具硬體描述先例 [S57,S58]，Unikraft 與 Rust no_std 已有選配 OS/裸機能力 [S60,S69,S82]。不是單項發明優先權競賽。AlphaProof Code、CompCert、Alive2 提供分層驗證先例 [S65,S68,S78]，不能直接轉移保證。詳見 research/03-frontier.md。
 
-| ID | 假說 | 反證與量測 |
+| ID | Gate / evidence | Falsifier / deferral |
 |---|---|---|
-| H1 | 結構化生成可降低無效 edit/重試 | 同 EV0、同模型、JSON vs Relay，無收益則改 API 或保留文字 projection |
-| H2 | 查詢式依賴切片降低上下文 | 相同 task，計 input/cache bytes、延遲及錯誤遺漏 |
-| H3 | 獨立證據與 capability 降低逃逸缺陷 | mutation/hidden oracle，不以 proof 數量取代缺陷率 |
-| H4 | 多 Agent 提升可分解工作吞吐 | 同總成本單 Agent 對照，重試/鎖成本計入 |
-| H5 | 共同語義能跨域 | G4 SYSTEM；G5 選定一域比基線，未選域不得宣稱支持 |
-| H6 | 新模型可透過 self-description 冷啟動 | First Thought，測工具探索、查詢成本、模型差異 |
-| H7 | 硬體模型與環境組合可降低移植成本 | First Contact，同 QEMU target 比 Rust no_std，保留 firmware/linker 假設 |
-| H8 | Agents 在具備自由選擇時會選 Eonvyrt | First Choice，自由選擇與強制語言實驗分開；選擇不等於效率 |
+| H1 | G1 E001/T111 paired JSON vs Relay edit arms; invalid edits, accepted rate, repairs/cost | No predeclared edit/cost improvement means unsupported; Relay feasibility no-go stops G1. |
+| H2 | G3 T302 compares complete context with Atlas dependency slice; bytes, latency and omission errors | Any required dependency omission is no-go; G1 multi-module slicing deferred. |
+| H3 | G0 T004/T006, G2 T205, G3 T305/T307; frozen policy/evidence mutants and capability escape fixtures | Critical/High false acceptance must be 0; mitigations do not prove general safety. |
+| H4 | Separate fixed-total-budget single-vs-multi-agent study after G4, with accepted tasks/cost/latency/lock overhead | Deferred; no throughput claim or concurrency expansion without that study. |
+| H5 | G4 T401/T407 assesses SYSTEM only; a selected G5 domain gets its own contract, fixtures and mature baseline | Other domains and unselected G5 branches remain deferred/unsupported. |
+| H6 | G1 E001/T110/T111; descriptive cold-start success, query count, bytes and per-family results for the frozen model cohort | E001 gives both edit arms identical introspection context, so it cannot estimate introspection's causal effect; no GO means stop/revise G1. |
+| H7 | G3 E002/T309–T314; field evidence, two clean QEMU builds, closure/boot trace and Rust no_std cost | Unknown/conflicting fields, closure ambiguity, boot mismatch or high-severity false acceptance is no-go; no physical-hardware claim. |
+| H8 | G4 E003/T405 separate free-choice cohort: 60 frozen synthetic prompts × 3 families = 180 choices; descriptive task-clustered CI | CI upper bound ≤50% shows no preference signal for this cohort; all other results remain exploratory and do not unlock a gate or superiority claim. Confirmatory claim deferred pending a separately frozen protocol. |
 
 ## 4. 架構與責任分離
 ```mermaid
@@ -55,7 +55,7 @@ Engineering Model 是關聯不同 artifact 的 manifest，並不是把需求全�
 | Gate | 範圍與放行證據 | 明確不做 |
 |---|---|---|
 | G0 / Foundation | T007；威脅模型、版本鎖、CI/harness 實測、獨立 oracle、研究選型與預算 | 實作整套語言 |
-| G1 / First Computation | T109；純整數/布林/CFG、型別驗證、參考直譯、Lean 純片段、最小 Relay、First Thought pilot；1,000 seeded cases | heap、GC、泛型、async、裸機 |
+| G1 / First Computation | T109；純整數/布林/CFG、型別驗證、參考直譯、Lean 純片段、單module/單session Relay、First Thought pilot；T106 固定 1,000 個 deterministic pure-core software fixtures（不是 benchmark/model trials） | heap、GC、泛型、async、裸機、dynamic imports、registry、multi-module Atlas、shared commit、host/network/device effects |
 | G2 / Native Execution | T210；region/ownership/effect/capability，Linux x86-64/Wasm bounded native，ABI/profile，10,000 差分例且未解 mismatch=0 | 生產級 FFI、任意 raw pointer、多執行緒 |
 | G3 / First Bare Metal | T308；持久交易與安全測試、Matter、Genesis、限定 RV64I QEMU virt、First Contact、target ledger | 真機燒錄、任意硬體辨識、通用 OS |
 | G4 / Agent Superiority Experiment | T407；SYSTEM demo、60 正式題、三模型家族、First Choice、遷移與 alpha go/pivot/stop | UI/Tensor 全支援、所有 AI 首選宣稱 |
@@ -67,11 +67,13 @@ Engineering Model 是關聯不同 artifact 的 manifest，並不是把需求全�
 ## 6. 多 Agent 研發控制面
 12 角色保持原設計：ORCH、ARCH、FORMAL、IR、BACKEND、RUNTIME、AGENTAPI、QA、SEC、EVAL、DOMAIN、RELEASE。角色不等於 Agent 數或授權身份。G0 先用 1 個隔離執行器及獨立 reviewer 做驗收，然後 2–4 workers，只有在證據顯示吞吐改善時擴到 8。T004 應實作 lease、epoch、預算、crash/replay；T005 建獨立 runner。排程器權威事件狀態與 Git working tree 分離；lease 保護共享提交，worker 本地隔離不得持有整合憑證。所有者設定 project scope、預算、release policy 與實體操作權限，不參與程式撰寫。符合預先核准範圍且通過獨立 evidence gates 的 release 由 RELEASE role 執行，不逐次要求 owner 簽核；超出 scope 的發布、部署及實體操作另行授權。任務依據 execution/tasks.json（62 項；含互斥選項）、gates.json、WORKFLOW。每個任務具 write_set_repository、write_set、dependencies、requirements、deliverables、acceptance、reviewer、bounded attempts。現有任務的 write_set_repository 均指向獨立 private eonvyrt-lang/eonvyrt repo；本 public Blueprint 保存計畫及規格文件，絕不作為 execution write_set 的 fallback root。正式 repo 不可存取或驗證時，任務 BLOCKED。不得自行更改驗收、越權、以 majority vote 作證明。
 
+Owner policy 是版本化、帶digest、有限expiry與revocation sequence的可撤銷記錄；必須列明stage、repository/write set、exact destination、capability、quota/resource limit及hard budget。Task scope最長24小時、release scope最長168小時；baseline無active grant。RELEASE role可在有效policy指定的範圍內執行多個release，不逐次申請owner簽核；超出範圍的目標或能力須另行核准。scheduler缺席時以WORKFLOW定義的外部append-only manual lease退路序列化工作；無可審計tracker即BLOCKED。
+
 ## 7. 成本、資源與容量
 先批准 G0，未核准成本=不派工。以下是規劃分配，不是報價/承諾：G0 10%、G1 25%、G2 20%、G3 20%、G4 15%、reserve 10%。例如 US$5,000 上限為 $500/1250/1000/1000/750/500；G5/G6 另計。初始容量窗口可估 2/4/6/6/6 週（總 24 週）但以實際 throughput 與 gate 成果重估，非完成預測。每次 attempt 最大 90 分鐘、3 次、15 分鐘無進展停止；lease/heartbeat 見 workflow。模型、cache、工具、CI、儲存、電力及獨立驗證成本均計；80% 告警，100% 停止新工作且保留取消與收尾預算。並發必須先原子 reserve 成本，不能每個 worker 以為可使用全部剩餘金額。未知費率禁止 paid dispatch。實驗若負擔不起正式樣本，記 pilot-only，gate 不宣稱達標。
 
 ## 8. 獨立證據、驗收與退出
-R01–R24 參照 constitution；追溯矩陣是任務覆蓋，不等於已達成。證明的假設/結論與 artifact digest 綁定；Lean kernel、parser、編譯器、OS/firmware、ISA、物理假設及 CI 皆有 TCB ledger。所有必要 conformance=100%；禁止 known critical/high regression；任何 proof unknown 不能算 proven。G4 依預註冊主要指標（non-inferiority -5pp 且成本改善≥20% 或成功率提升≥10pp，配合 CI），core runtime≤1.20× / RSS≤1.25×（事前可另限定研究例外，不可勝利宣稱）。具體統計與分支決策見 benchmark、experiments、stop-conditions。若 graph 有收益但 native 無優勢則 pivot 為 Agent IR；若圖 API 無收益則維持文字 projection；若證據鏈不可信就暫停，不以增加 Agents 解決。
+R01–R24 參照 constitution；追溯矩陣是任務覆蓋，不等於已達成。Evidence分別綁定repository+commit、task/lease、policy/spec/tests、builder/workflow、expected+actual artifacts、target/profile/program digest；digest邊界見representation.md與target-verification.md。所有必要conformance=100%；Critical/High false acceptance=0，G0至少60個非等價mutants且整體mutation detection≥95%；proof unknown不能算proven。G1 E001固定4 cases × 3 model families × 2 seeds × 2 arms = 48 arm trials/24 paired blocks；GO/NO-GO/INCONCLUSIVE門檻、30分鐘/arm trial和USD budget gate見benchmark.md，null budget不可執行。G4依task-clustered 95% CI，non-inferiority -5pp且成本改善≥20%或成功率提升≥10pp；core runtime median≤1.20×、p95≤1.50×、RSS≤1.25×，超限不得GO。具體統計與停機見benchmark、experiments、stop-conditions。若graph有收益但native無優勢則pivot為Agent IR；若圖API無收益則維持文字projection；若證據鏈不可信就暫停，不以增加Agents解決。
 
 ## 9. 工程擴展與安全
 SYSTEM、WEB/UI、TENSOR、REALTIME、ROBOTICS、INDUSTRIAL、PHYSICS、CIRCUIT、AEROSPACE、MEDICAL、SEMICONDUCTOR 是願景，不是現成功能。保留 SI unit、時間、誤差、故障模型、hazard、安全 envelope、認證追溯等專域規格；共用 evidence/contract 不強行共用 opcode。G3 只在虛擬硬體；Matter unknown/矛盾 fail closed；不自動掃描、連線、試電、燒錄陌生板。G5 亦只模擬，真實醫療、航太、工控、重機及光刻設備需獨立工程責任、適用規範、授權、HIL、實體安全回路及認證。軟體 proof 無法保證物理模型真實。

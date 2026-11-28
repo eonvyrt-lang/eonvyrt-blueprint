@@ -15,11 +15,19 @@
 | Device | I/O capability scope、allowed operation、quota、interrupt、clock/reset、dependency |
 | Physical | electrical limits、units、timing uncertainty、safety envelope，G3 一律非實機，不可用虛擬資訊代替 |
 
+### Field-level evidence contract
+
+Descriptor-wide citations are insufficient to authorize a target. Every field that can affect code generation, memory layout, boot, an observable effect or a safety decision must have an explicit field-evidence record keyed by canonical JSON pointer (for example /isa or /memory/0/start). The record contains the canonical field-value digest, unit where applicable, source URI plus source artifact digest and revision, evidence artifact digest, status, verification method, reviewer identity and observed-at UTC timestamp. For measured/simulator-derived fields also bind the exact simulator binary/configuration digest. A source digest proves byte identity only; it does not prove the field is correct.
+
+Statuses are per field: declared (a named source states the value), corroborated (independent evidence agrees), tested (a reproducible test establishes only the tested observation), unknown, or conflicting. Conflicting claims retain all source refs and are not resolved by last-write-wins. Semantic validation must ensure every execution-relevant field has exactly one current claim, its value digest matches the descriptor, units are explicit for dimensional values, and its status/evidence supports the requested claim. Missing, stale, unknown or conflicting required fields fail closed. A tested simulator property never upgrades an untested physical property.
+
+For G3 bare-sim, the required field set is limited to the pinned QEMU binary/config, ISA/revision/extensions, endianness, pointer width, ABI, privilege/entry/boot firmware, RAM ranges/permissions, linker layout, and the virtual UART address/width/effects used by the fixture. Any unneeded peripherals stay absent/unknown; no generic hardware discovery or physical-board field is required. Physical electrical/timing claims are out of G3 scope.
+
 ## 3. 匯入與 trust
-可讀 DTS/DTB、SVD、Sail 等，但各自覆蓋層不同；G3 只需匯入一種有限 fixture。禁止讀取文件內指示後自行執行命令。供應商 SVD 常需修補 [S70]；issue #969 / #890 提供 range/多 bit 語義檢查案例 [S71,S72]，未重現，不泛化為所有工具故障。保存原始來源、patch、review、schema version、hash；矛盾保留原值與 conflict 記錄，不以最後寫入勝。禁止 scan、盲讀 MMIO、寫入保留位、實機連線、上電與燒錄。只允許 approved simulator target。
+可讀 DTS/DTB、SVD、Sail 等，但各自覆蓋層不同；G3 只需匯入一種有限 fixture。禁止讀取文件內指示後自行執行命令。供應商 SVD 常需修補 [S70]；issue #969 / #890 提供 range/多 bit 語義檢查案例 [S71,S72]，未重現，不泛化為所有工具故障。保存原始來源、patch、review、schema version、hash；每個execution-relevant field各自綁 field-evidence record。矛盾保留所有原值與 conflict 記錄，不以最後寫入勝。禁止 scan、盲讀 MMIO、寫入保留位、實機連線、上電與燒錄。只允許 approved simulator target。
 
 ## 4. G3 具體界面
-先 pin QEMU version、virt board、RV64 ISA subset、RAM map、privilege、boot firmware。T309 確認實際 DT/配置與官方文件，T310 檢查 descriptor 和負例，T311 生成 Genesis closure，T312 codegen，T313 獨立驗收。UART 僅用 manifest 聲明的 virtual adapter；EV0 不具 raw MMIO primitive。未定義 register effect/unknown address 必須 E_TARGET_UNKNOWN / E_EFFECT_DENIED。Sail/ACT 作有限指令 reference [S56,S66,S83]；同源 oracle 不假裝獨立。QEMU 虛擬平台不代表真實板時序、安全或合規。
+先 pin QEMU version、virt board、RV64 ISA subset、RAM map、privilege、boot firmware。T309 確認field-level evidence與實際 DT/config digest；T310 檢查descriptor和field-value digest負例，T311依Genesis resolver建立locked closure，T312 codegen，T313獨立驗收。UART僅用manifest聲明且scope允許的virtual adapter；EV0不具raw MMIO primitive。未定義register effect/unknown address必須E_TARGET_UNKNOWN / E_EFFECT_DENIED。Sail/ACT作有限指令reference [S56,S66,S83]；同源oracle不假裝獨立。QEMU虛擬平台不代表真實板時序、安全或合規。
 
 ## 5. 遠期硬體初次接觸
 使用者提供設計/規格 → read-only 資料解析 → 來源/未知清單 → 選擇既有 ISA 或提議新後端 → simulator 驗證 → 可追溯 evidence → 所有者另行授權及專家安全審查後才可能實機。若資料不全則 BLOCKED，絕不以探測物理硬體取代規格。G3 不實作任意 ISA synthesis、USB plug-and-play、韌體燒錄器或自動生成電路。

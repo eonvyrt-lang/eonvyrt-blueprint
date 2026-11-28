@@ -5,11 +5,34 @@ EV0 定義抽象機器語義；EVIR 是有型別 SSA CFG，節點與 block/edge 
 ## 2. 初代 canonical codec
 G1 先採嚴格 UTF-8 JSON 子集：duplicate keys 在 parse 前拒絕、ASCII structural IDs 與 keys、禁止 control chars in IDs、拒絕 invalid Unicode / lone surrogate；metadata text 保留原 Unicode，不自動正規化；整數常數十進位字串，0 唯一寫法，拒絕 +、leading zero、-0；JSON 數字只允許 schema 明示的非負、<=2^53-1 整數（如 index），無浮點。keys 按 ASCII lexicographic（所有 keys ASCII）；陣列依語義順序；輸出 UTF-8、無多餘空白，string escapes 需 RFC 固定並用 golden fixtures 確認；固定深度、nodes、byte budgets。借鑑 JCS [S73]，不直接宣稱兼容 RFC8785。G1 RFC 凍結 exact encoding 與 hash domain-separated bytes；舊 schema 只 inspect 或明示遷移，不默默執行。
 
-## 3. 身份與 hash
-logical ID 不等同內容 digest；變更保留節點身份時，仍產生新 digest。artifact SHA-256 為 canonical bytes；semantic digest 只依語義 fields、version、dependency/contract digests；target-specific policy 另進 build manifest。evidence digest 不放入被證明的 artifact 自己，避免自引用。hash 相等可識別內容，不等於任意程式語義等價；alpha-renaming/optimizer 的等價需要獨立驗證。
+## 3. 身份、digest 與不可混用的邊界
+
+logical ID 是穩定名稱，不等同任何內容 digest。各 digest 使用固定 hash domain/version prefix 和 canonical bytes；同一 digest 僅識別該明定位元組/輸入集合，不自動證明語義等價或可信來源。
+
+| Digest | Included inputs | Excluded inputs / meaning |
+|---|---|---|
+| Artifact/content digest | exact canonical serialized bytes | Identifies bytes only. Comments or ordering changes may change it. |
+| Interface digest | module name/version; explicit public exports; each export's type, effects, calling convention, visibility and approved contract version/digest | Private implementation bodies, evidence, target profile, compiler build. |
+| Implementation digest | canonical private/public bodies, exact imported module versions and interface digests, EV0 semantic version/opcode registry digest | Evidence, target profile and proof result. A body change changes this digest even if the interface stays compatible. |
+| EV0 semantic digest | EV0 semantics version + opcode registry digest + executable program/module closure and the exact imported interface/contract digests it relies on | Target/ABI/runtime profile, compiler/linker, test/evidence record, timestamps and nonsemantic debug metadata. |
+| Profile/target digest | target descriptor, ABI/layout, runtime/host import allowlist, boot chain, resource/time model and capability policy versions | EV0 operation meanings and proof/evidence attachments. |
+| Build digest | source commit, compiler/toolchain and linker identities, locked dependencies, flags, builder image/workflow and build inputs | It does not replace semantic/profile digests or identify the output by itself. |
+| Evidence digest | claim and scope, exact subject/artifact digest(s), semantic/profile/build digests, repository+commit/task+lease, policy/spec/test/builder/workflow digests, assumptions, verdict, logs and independent attestation | Never included in the subject it evaluates; updating evidence cannot recursively change that subject. |
+
+Changing proof, test or build evidence alone does not change EV0 semantics. Changing target/profile alone does not change EV0 semantics but requires a new build/evidence scope. Changing an import or contract changes the dependent module closure digest and requires revalidation. A matching digest is not proof that the underlying claim is correct.
 
 ## 4. 投影與交易
 text/debug export 保留 op、type、scope、edge、contract 及 source map，未來可加入 binary codec。parse/project round-trip 以同一 graph digest 與 observable behavior 判定；如果 projection 非可逆，標只讀；不能當權威輸入。Graph edit 是 typed action with precondition；partial draft 允許尚缺 terminator 但不得執行或提交。G1 local staging；G3 CAS/fencing。Projectional editing 已有 MPS [S55,S81]；實驗比較結構工具，不宣稱首創。
 
 ## 5. 驗收與拒絕
 T103 codec：合法往返、key order/Unicode/duplicate/limit 負例、cross-process determinism；T105 validator：支配/型別/CFG/invariant；T110 Relay：只提供合法候選及完整性標記；T307：版本衝突/transaction/snapshot replay；T406：migration + old artifact replay。二進位或專用 tokenization 僅在 First Thought/First Choice 資料顯示總推理成本與成功率改善後才批准。
+
+## 6. G1 module/import/interface contract
+
+G1 exchange unit is one module object per canonical file. Module ID is a stable ASCII namespace/name plus an explicit three-part semantic version. G1 visibility has only explicit public exports and module-private declarations; there is no package/friend visibility, wildcard export, dynamic import, reflection, or implicit re-export. Declarations are private by default.
+
+Imports are static, explicit, exact-version pins and name the required interface digest. Import resolution is against a frozen lock; no version ranges, registry lookup, latest-version fallback, optional import or runtime loading. The G1 module graph must be acyclic; an unresolved import, digest/version mismatch, duplicate export, or cycle is rejected before execution. Calls target a statically declared imported function and must satisfy its type/effect/contract.
+
+The interface digest covers only the sorted public export declarations, types, effect sets, visibility, ABI/calling convention and contract refs. The implementation digest covers function bodies plus exact import/interface locks. Any body edit changes implementation/content digest. Project version policy: change to exported type/effect/visibility/ABI/contract requires a MAJOR version; additive public exports require MINOR; body-only changes may use PATCH only when frozen contract obligations and compatibility checks pass. If that compatibility is unknown, treat the change as incompatible and require an explicit version migration. Importers always pin the exact version and digest.
+
+G1 supports this static bounded module contract only. Multi-module query slices, incremental package registries, cycle/SCC resolution, dynamic linking, plugin loading, package-level visibility and semantic merge are deferred to G3 or later RFCs; they are not needed for the one-module First Thought pilot.

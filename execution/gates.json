@@ -6,16 +6,76 @@
   "initial_g6_authorized": false,
   "all_status": "BACKLOG",
   "dispatch_requires_owner_authorization": true,
+  "owner_scope_contract": {
+    "contract_version": "1",
+    "active_policy": null,
+    "default": "deny",
+    "required_record_fields": [
+      "policy_id",
+      "scope_version",
+      "scope_digest",
+      "issuer_identity",
+      "issued_at_utc",
+      "expires_at_utc",
+      "revocation_sequence",
+      "allowed_stages",
+      "repository_ids",
+      "write_sets",
+      "allowed_destinations",
+      "allowed_capabilities",
+      "budget_usd",
+      "resource_limits"
+    ],
+    "maximum_validity_hours": {
+      "task_scope": 24,
+      "release_scope": 168
+    },
+    "destination_rule": "Exact repository/service/environment and ref/path identity; no wildcard or implicit destination.",
+    "capability_catalog": [
+      "repository_read",
+      "repository_branch_write",
+      "protected_merge",
+      "release_tag",
+      "package_publish",
+      "deploy_nonproduction",
+      "deploy_production",
+      "network_read_allowlisted",
+      "secret_broker_read",
+      "simulator_execute"
+    ],
+    "baseline_allowed_destinations": [],
+    "baseline_allowed_capabilities": [],
+    "physical_device_capability_allowed": false,
+    "expiry_or_revocation": "Deny every new action immediately; invalidate outstanding tokens and require a fresh policy version/digest."
+  },
+  "action_authorization": {
+    "default": "deny",
+    "check_point": "Immediately before each external or host effect.",
+    "required_intersection": [
+      "authenticated actor",
+      "current owner scope and revocation sequence",
+      "current task lease, epoch, repository and write set",
+      "exact destination allowlist",
+      "effect/capability and quota",
+      "remaining task and project budget"
+    ],
+    "durable_effect_journal": "Append-only hash-linked events conforming to schemas/effect.schema.json; missing/invalid record blocks dispatch.",
+    "unknown_outcome": "Stop the affected capability and task; no automatic retry, success claim, or presumed rollback."
+  },
   "release_policy": {
     "owner_approval_each_release": false,
-    "release_authority": "RELEASE role under project-level scope and release policy",
+    "release_authority": "RELEASE role only under a current, versioned, unexpired and unrevoked owner scope that names the exact release destination and capabilities.",
+    "active_authorization": null,
+    "allowed_destinations": [],
+    "allowed_capabilities": [],
     "required_evidence": [
       "all required gate tasks have independently reviewed evidence",
       "no unresolved critical or high security regression",
-      "release scope and limitations are recorded"
+      "release scope and limitations are recorded",
+      "evidence binds repository commit, task/lease, policy/spec/tests, builder/workflow and expected artifact"
     ],
     "external_publication_requires_prior_project_scope": true,
-    "note": "Authorization is project/scope level, not per artifact. Planning metadata only; this does not authorize execution, external publication, or deployment."
+    "note": "A valid project-level policy can authorize multiple in-scope releases without per-release owner sign-off. The policy is finite, revocable and destination/capability-specific. Planning metadata only; no current execution or release grant is present."
   },
   "main_gates": {
     "G0": {

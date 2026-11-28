@@ -30,4 +30,4 @@ The standalone Blueprint contents are licensed under Apache-2.0; see the full te
 
 The package is a research and implementation proposal. Its research includes inherited v0.1.1 records and material reviewed from public search results and indexed excerpts; URLs and claims have not all been independently revisited or reproduced. Proposed gates and measurements remain unverified. See [CHANGELOG.md](CHANGELOG.md), [VALIDATION.md](VALIDATION.md), and the [integrity manifest](SHA256SUMS).
 
-The repository URL identifies this standalone project. Work in this local revision did not push or publish files, alter GitHub settings, or change the private formal Eonvyrt project.
+The repository URL identifies this standalone project. The earlier 2026-11-29 repository-readiness and license updates were performed locally and did not push or publish files, alter GitHub settings, or change the private formal Eonvyrt project. The current review-reconciliation changes remain proposals until independently reviewed.
