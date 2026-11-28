@@ -1,0 +1,30 @@
+{
+  "schema_version": "0.2-draft",
+  "status": "illustrative",
+  "intent": {
+    "id": "example-intent",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "draft"
+  },
+  "contract": {
+    "id": "example-contract",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "draft"
+  },
+  "program": {
+    "id": "example-program",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "draft"
+  },
+  "target": {
+    "id": "example-target",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "draft"
+  },
+  "resources": {
+    "id": "example-resources",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "version": "draft"
+  },
+  "evidence": []
+}

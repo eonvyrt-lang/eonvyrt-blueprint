@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.2-draft",
+  "status": "illustrative",
+  "target_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "program_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "profile": "bare-sim-example",
+  "requested_capabilities": [
+    "entry"
+  ],
+  "components": [
+    {
+      "id": "example-startup",
+      "version": "0",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "provides": [
+        "entry"
+      ],
+      "requires": [],
+      "conflicts": [],
+      "effects": [],
+      "target_predicate": "illustrative only",
+      "memory_bound_bytes": "0"
+    }
+  ],
+  "boot_order": [
+    "example-startup"
+  ],
+  "assumptions": [
+    "not executable",
+    "zero digests are placeholders"
+  ],
+  "physical_access_allowed": false
+}

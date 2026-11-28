@@ -1,0 +1,2123 @@
+{
+  "schema_version": "0.2",
+  "project": "Eonvyrt",
+  "status": "blueprint",
+  "task_count": 62,
+  "tasks": [
+    {
+      "id": "T001",
+      "gate": "G0",
+      "owner_role": "ARCH",
+      "reviewer_role": "QA",
+      "dependencies": [],
+      "requirements": [
+        "R01",
+        "R02",
+        "R17",
+        "R18"
+      ],
+      "title": "鎖定語言範圍及 Eonvyrt 名稱清查",
+      "write_set": [
+        "adr/",
+        "scope/"
+      ],
+      "deliverables": [
+        "adr/0001-scope.md",
+        "scope/name-clearance.md"
+      ],
+      "acceptance": [
+        "核心與非目標清楚",
+        "核對 spec/identity.md；逐一紀錄網域、GitHub 組織、registry、商標及短命令查核與不確定項；衝突交由所有者裁決",
+        "核准 scope hash"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T002",
+      "gate": "G0",
+      "owner_role": "SEC",
+      "reviewer_role": "QA",
+      "dependencies": [],
+      "requirements": [
+        "R06",
+        "R09",
+        "R12",
+        "R24"
+      ],
+      "title": "威脅模型及執行權限",
+      "write_set": [
+        "security/"
+      ],
+      "deliverables": [
+        "security/threat-model.md",
+        "security/policy.json"
+      ],
+      "acceptance": [
+        "界定信任邊界與攻擊情境",
+        "預設 deny 且 owner 核准預算/權限"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T003",
+      "gate": "G0",
+      "owner_role": "EVAL",
+      "reviewer_role": "QA",
+      "dependencies": [],
+      "requirements": [
+        "R16"
+      ],
+      "title": "預註冊 pilot 與基線",
+      "write_set": [
+        "benchmarks/protocol/"
+      ],
+      "deliverables": [
+        "benchmarks/protocol/protocol.md",
+        "benchmarks/protocol/cases.jsonl"
+      ],
+      "acceptance": [
+        "至少24候選任務與公平基線",
+        "固定主要指標及 holdout 保管",
+        "不聲稱已有結果"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T004",
+      "gate": "G0",
+      "owner_role": "ORCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T002"
+      ],
+      "requirements": [
+        "R09",
+        "R11"
+      ],
+      "title": "執行 harness 與 lease 狀態機",
+      "write_set": [
+        "orchestrator/"
+      ],
+      "deliverables": [
+        "orchestrator/README.md",
+        "orchestrator/lease-tests.json",
+        "orchestrator/implementation/",
+        "orchestrator/tests/"
+      ],
+      "acceptance": [
+        "同 write scope 競爭僅一 winner",
+        "過期 epoch 拒絕",
+        "預算超限停止與 crash recovery 可重播",
+        "實際可執行 lease/epoch/budget reserve/recovery 測試，而非僅規格文件；worker 無整合憑證"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T005",
+      "gate": "G0",
+      "owner_role": "RELEASE",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T002"
+      ],
+      "requirements": [
+        "R10",
+        "R12"
+      ],
+      "title": "固定工具鏈與隔離 CI",
+      "write_set": [
+        "ci/",
+        "toolchains/"
+      ],
+      "deliverables": [
+        "ci/README.md",
+        "toolchains/lock.json",
+        "ci/scripts/"
+      ],
+      "acceptance": [
+        "工具版本/容器 digest 實際驗證",
+        "無 secrets/外網 runner",
+        "提供可執行 test command",
+        "實際執行乾淨 runner 測試、退出碼及不可變 evidence；未建立外部服務時採本地獨立 runner"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T006",
+      "gate": "G0",
+      "owner_role": "QA",
+      "reviewer_role": "ARCH",
+      "dependencies": [
+        "T001",
+        "T003"
+      ],
+      "requirements": [
+        "R01",
+        "R07",
+        "R16"
+      ],
+      "title": "建立獨立 oracle 與測試權限",
+      "write_set": [
+        "tests/oracle/"
+      ],
+      "deliverables": [
+        "tests/oracle/README.md",
+        "tests/oracle/manifest.json"
+      ],
+      "acceptance": [
+        "凍結正負例及 hidden suite 策略",
+        "作者不能改 oracle",
+        "測試故意錯誤可被抓到"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T007",
+      "gate": "G0",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "requirements": [
+        "R06",
+        "R09",
+        "R16",
+        "R24"
+      ],
+      "title": "G0 啟動 Gate",
+      "write_set": [
+        "releases/g0/"
+      ],
+      "deliverables": [
+        "releases/g0/gate.json"
+      ],
+      "acceptance": [
+        "全部七個依賴的獨立證據齊全（含 T008 新架構選型）",
+        "owner budget 已確認",
+        "無 critical 缺陷且 G1 可派工"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T008",
+      "gate": "G0",
+      "owner_role": "ARCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T001",
+        "T002"
+      ],
+      "requirements": [
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24"
+      ],
+      "title": "凍結 v0.2 架構與研究技術選型",
+      "write_set": [
+        "adr/v02/"
+      ],
+      "deliverables": [
+        "adr/v02/architecture.md",
+        "adr/v02/research-matrix.md"
+      ],
+      "acceptance": [
+        "比較 MPS/MLIR/Sail/Zephyr/Rust no_std/Unikraft；每項採用或拒絕有理由",
+        "明定 EV0/EVIR/Engineering Model/target separation 與 G3 模擬邊界",
+        "凍結 profile、TCB、原始來源 hash；無未決關鍵衝突"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T101",
+      "gate": "G1",
+      "owner_role": "ARCH",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T007"
+      ],
+      "requirements": [
+        "R01",
+        "R02",
+        "R18",
+        "R20"
+      ],
+      "title": "凍結 EV0 opcode 與 IR RFC",
+      "write_set": [
+        "spec/",
+        "adr/"
+      ],
+      "deliverables": [
+        "spec/ev0-opcodes.md",
+        "adr/0002-ir.md"
+      ],
+      "acceptance": [
+        "每 opcode 型別及 step/trap 明確",
+        "版本和 hash 正規化規則可測",
+        "G1 非目標明確"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T102",
+      "gate": "G1",
+      "owner_role": "FORMAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T101"
+      ],
+      "requirements": [
+        "R01",
+        "R07"
+      ],
+      "title": "Lean 純核心語義模型",
+      "write_set": [
+        "formal/"
+      ],
+      "deliverables": [
+        "formal/Syntax.lean",
+        "formal/Typing.lean",
+        "formal/Step.lean"
+      ],
+      "acceptance": [
+        "Lean build 成功且無未批准公理",
+        "定義 well-typed states 及 fuel",
+        "至少三個可重播樣例"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T103",
+      "gate": "G1",
+      "owner_role": "IR",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T101"
+      ],
+      "requirements": [
+        "R02",
+        "R10",
+        "R18"
+      ],
+      "title": "EVIR schema 與 canonical codec",
+      "write_set": [
+        "crates/evir-schema/"
+      ],
+      "deliverables": [
+        "crates/evir-schema/Cargo.toml",
+        "crates/evir-schema/tests/"
+      ],
+      "acceptance": [
+        "round-trip golden",
+        "拒絕 duplicate keys/unknown op/深度超額",
+        "hash 穩定"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T104",
+      "gate": "G1",
+      "owner_role": "QA",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T101"
+      ],
+      "requirements": [
+        "R01",
+        "R07"
+      ],
+      "title": "整數及 CFG conformance corpus",
+      "write_set": [
+        "tests/conformance/"
+      ],
+      "deliverables": [
+        "tests/conformance/ev0.jsonl"
+      ],
+      "acceptance": [
+        "每 opcode 正負與邊界",
+        "溢位除零分支 fixture 凍結",
+        "不依賴 implementation 產生 expected"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T105",
+      "gate": "G1",
+      "owner_role": "IR",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T103",
+        "T104"
+      ],
+      "requirements": [
+        "R01",
+        "R02",
+        "R08"
+      ],
+      "title": "型別、SSA、CFG validator",
+      "write_set": [
+        "crates/evir-validate/"
+      ],
+      "deliverables": [
+        "crates/evir-validate/Cargo.toml",
+        "crates/evir-validate/tests/"
+      ],
+      "acceptance": [
+        "拒絕錯型別/缺 terminator/未支配 uses",
+        "穩定診斷 code",
+        "全部 required 負例通過"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T106",
+      "gate": "G1",
+      "owner_role": "BACKEND",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T103",
+        "T104"
+      ],
+      "requirements": [
+        "R01",
+        "R04",
+        "R11"
+      ],
+      "title": "參考 EV0 interpreter",
+      "write_set": [
+        "crates/ev0-interp/"
+      ],
+      "deliverables": [
+        "crates/ev0-interp/Cargo.toml",
+        "crates/ev0-interp/tests/"
+      ],
+      "acceptance": [
+        "checked/wrap/div 結果符合 oracle",
+        "fuel/stack trap",
+        "1000 seeded 程式可重播"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T107",
+      "gate": "G1",
+      "owner_role": "FORMAL",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T102",
+        "T104"
+      ],
+      "requirements": [
+        "R07",
+        "R11"
+      ],
+      "title": "純片段 preservation/progress 初步證明",
+      "write_set": [
+        "formal/"
+      ],
+      "deliverables": [
+        "formal/Arithmetic.lean",
+        "formal/Safety.lean"
+      ],
+      "acceptance": [
+        "指定 theorem statements digest 凍結",
+        "kernel check 且 axiom audit",
+        "範圍及未證性質明列"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T108",
+      "gate": "G1",
+      "owner_role": "AGENTAPI",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T105",
+        "T106"
+      ],
+      "requirements": [
+        "R08",
+        "R10"
+      ],
+      "title": "最小 CLI 與 JSON diagnostics",
+      "write_set": [
+        "crates/cli/"
+      ],
+      "deliverables": [
+        "crates/cli/Cargo.toml",
+        "crates/cli/tests/"
+      ],
+      "acceptance": [
+        "validate/interpret 實際 exit codes",
+        "invalid module 不執行",
+        "golden diagnostics"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T109",
+      "gate": "G1",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T102",
+        "T103",
+        "T104",
+        "T105",
+        "T106",
+        "T107",
+        "T108",
+        "T110",
+        "T111"
+      ],
+      "requirements": [
+        "R01",
+        "R02",
+        "R07",
+        "R10",
+        "R22",
+        "R18"
+      ],
+      "title": "G1 核心 Gate",
+      "write_set": [
+        "releases/g1/"
+      ],
+      "deliverables": [
+        "releases/g1/gate.json"
+      ],
+      "acceptance": [
+        "全部預先定義 fixtures PASS",
+        "1,000 seeded cases",
+        "未完成 proof 不虛報",
+        "最小 Relay API 及 First Thought pilot evidence；冷啟動不可行則停或 RFC pivot"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T110",
+      "gate": "G1",
+      "owner_role": "AGENTAPI",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T103",
+        "T105",
+        "T106",
+        "T108"
+      ],
+      "requirements": [
+        "R02",
+        "R08",
+        "R18",
+        "R22"
+      ],
+      "title": "最小 Relay 與 self-description",
+      "write_set": [
+        "crates/relay-min/"
+      ],
+      "deliverables": [
+        "crates/relay-min/Cargo.toml",
+        "crates/relay-min/tests/"
+      ],
+      "acceptance": [
+        "describe/query/legal_ops 可查詢版本、候選、限制及 unknown",
+        "單 session staging；局部 edit 與完整 validate 分離",
+        "拒絕非法 opcode、超額查詢；工具可發現而不依賴文字教材"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T111",
+      "gate": "G1",
+      "owner_role": "EVAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T110",
+        "T003"
+      ],
+      "requirements": [
+        "R16",
+        "R22"
+      ],
+      "title": "First Thought pilot（先驗證冷啟動）",
+      "write_set": [
+        "benchmarks/first-thought/"
+      ],
+      "deliverables": [
+        "benchmarks/first-thought/protocol.json",
+        "benchmarks/first-thought/report.md"
+      ],
+      "acceptance": [
+        "至少三模型家族各完成四個新合成純核心任務的試驗；未成功計分母",
+        "同模型 JSON vs Relay；同等資訊及預算，記錄工具/修復成本",
+        "結果只作可行性，失敗須提出縮小或改善方案；不冒充正式 G4"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T201",
+      "gate": "G2",
+      "owner_role": "ARCH",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T109"
+      ],
+      "requirements": [
+        "R03",
+        "R04",
+        "R06"
+      ],
+      "title": "區域/線性資源/效果 RFC",
+      "write_set": [
+        "spec/",
+        "adr/"
+      ],
+      "deliverables": [
+        "spec/memory.md",
+        "spec/effects.md"
+      ],
+      "acceptance": [
+        "所有權與 CFG join 規則",
+        "cap authenticity/trap semantics",
+        "不承諾 general concurrency"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T202",
+      "gate": "G2",
+      "owner_role": "FORMAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T201"
+      ],
+      "requirements": [
+        "R03",
+        "R07"
+      ],
+      "title": "Lean region 模型與不變量",
+      "write_set": [
+        "formal/"
+      ],
+      "deliverables": [
+        "formal/Memory.lean"
+      ],
+      "acceptance": [
+        "allocation/live/init/borrow 規則",
+        "核准 subset 證明",
+        "假設與 checker evidence"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T203",
+      "gate": "G2",
+      "owner_role": "QA",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T201"
+      ],
+      "requirements": [
+        "R03",
+        "R06",
+        "R07"
+      ],
+      "title": "記憶體/效果負例與獨立 oracle",
+      "write_set": [
+        "tests/memory/"
+      ],
+      "deliverables": [
+        "tests/memory/fixtures.jsonl"
+      ],
+      "acceptance": [
+        "UAF/double-free/OOB/alias/未授權效果",
+        "負例不可被作者改",
+        "mutation 應拒絕"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T204",
+      "gate": "G2",
+      "owner_role": "IR",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T201",
+        "T203"
+      ],
+      "requirements": [
+        "R03",
+        "R04"
+      ],
+      "title": "線性資源及 effect checker",
+      "write_set": [
+        "crates/evir-ownership/"
+      ],
+      "deliverables": [
+        "crates/evir-ownership/Cargo.toml",
+        "crates/evir-ownership/tests/"
+      ],
+      "acceptance": [
+        "join 與 ownership transfer 驗證",
+        "拒絕資源複製與借用逃逸",
+        "負例 PASS"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T205",
+      "gate": "G2",
+      "owner_role": "RUNTIME",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T201",
+        "T203"
+      ],
+      "requirements": [
+        "R03",
+        "R04",
+        "R06",
+        "R11"
+      ],
+      "title": "runtime region/capability/host sandbox",
+      "write_set": [
+        "crates/runtime/"
+      ],
+      "deliverables": [
+        "crates/runtime/Cargo.toml",
+        "crates/runtime/tests/"
+      ],
+      "acceptance": [
+        "初始化/越界/live 檢查",
+        "capability 不可偽造/撤銷",
+        "無權限 host 操作被拒"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T206",
+      "gate": "G2",
+      "owner_role": "BACKEND",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T201",
+        "T204",
+        "T205"
+      ],
+      "requirements": [
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "title": "擴展 interpreter",
+      "write_set": [
+        "crates/ev0-interp/"
+      ],
+      "deliverables": [
+        "crates/ev0-interp/src/memory.rs",
+        "crates/ev0-interp/tests/"
+      ],
+      "acceptance": [
+        "資源及 trap 行為一致",
+        "所有 G1 regression PASS",
+        "禁止非法 graph 執行"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T207",
+      "gate": "G2",
+      "owner_role": "BACKEND",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T101",
+        "T109"
+      ],
+      "requirements": [
+        "R05",
+        "R10"
+      ],
+      "title": "Wasm 純核心 emitter POC",
+      "write_set": [
+        "crates/backend-wasm/"
+      ],
+      "deliverables": [
+        "crates/backend-wasm/Cargo.toml",
+        "crates/backend-wasm/tests/"
+      ],
+      "acceptance": [
+        "以實際 pinned engine 跑純運算",
+        "overflow trap 等價",
+        "不支援 opcode 拒絕"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T208",
+      "gate": "G2",
+      "owner_role": "BACKEND",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T101",
+        "T109"
+      ],
+      "requirements": [
+        "R05",
+        "R10"
+      ],
+      "title": "Linux x86_64 純核心 native POC",
+      "write_set": [
+        "crates/backend-native/"
+      ],
+      "deliverables": [
+        "crates/backend-native/Cargo.toml",
+        "crates/backend-native/tests/"
+      ],
+      "acceptance": [
+        "指定 ABI/target descriptor",
+        "純運算測試",
+        "列出 LLVM/其他 backend 假設"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T209",
+      "gate": "G2",
+      "owner_role": "QA",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T202",
+        "T206",
+        "T207",
+        "T208",
+        "T211"
+      ],
+      "requirements": [
+        "R05",
+        "R07",
+        "R10"
+      ],
+      "title": "跨後端差分與翻譯驗證試驗",
+      "write_set": [
+        "tests/differential/"
+      ],
+      "deliverables": [
+        "tests/differential/report.md",
+        "tests/differential/seeds.json"
+      ],
+      "acceptance": [
+        "至少10,000 bounded cases",
+        "0 unresolved mismatch",
+        "記憶體若只 interpreter 支援須明列"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T210",
+      "gate": "G2",
+      "owner_role": "RELEASE",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208",
+        "T209",
+        "T211"
+      ],
+      "requirements": [
+        "R03",
+        "R05",
+        "R07"
+      ],
+      "title": "G2 安全核心 Gate",
+      "write_set": [
+        "releases/g2/"
+      ],
+      "deliverables": [
+        "releases/g2/gate.json"
+      ],
+      "acceptance": [
+        "完整 proof/assumption ledger",
+        "所有負例與差分證據",
+        "不支援範圍明列",
+        "至少10,000限定差分案例，未解 mismatch 為0；兩 target profile 明示 ABI/host effects"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T211",
+      "gate": "G2",
+      "owner_role": "BACKEND",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T201",
+        "T207",
+        "T208"
+      ],
+      "requirements": [
+        "R05",
+        "R10",
+        "R20",
+        "R23"
+      ],
+      "title": "目標 profiles 與 ABI/boot 分離",
+      "write_set": [
+        "targets/profiles/"
+      ],
+      "deliverables": [
+        "targets/profiles/hosted.json",
+        "targets/profiles/wasm.json",
+        "targets/profiles/abi-tests.md"
+      ],
+      "acceptance": [
+        "OS/host imports、ABI、trap、pointer layout、target digest 顯式",
+        "拒絕未知 target/ABI；禁止把 target property 當 EV0 guarantee",
+        "同一純程式在兩後端保持指定可觀測行為"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T301",
+      "gate": "G3",
+      "owner_role": "ARCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T210"
+      ],
+      "requirements": [
+        "R08",
+        "R09",
+        "R17"
+      ],
+      "title": "Relay API 與 CAS RFC",
+      "write_set": [
+        "spec/",
+        "adr/"
+      ],
+      "deliverables": [
+        "spec/relay-api.md",
+        "adr/0003-transactions.md"
+      ],
+      "acceptance": [
+        "版本及 request/error schema",
+        "stale lease/transaction 明確",
+        "無 last-writer-wins"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T302",
+      "gate": "G3",
+      "owner_role": "AGENTAPI",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T301",
+        "T110"
+      ],
+      "requirements": [
+        "R02",
+        "R08",
+        "R22"
+      ],
+      "title": "Atlas 依賴索引與完整自我描述擴展",
+      "write_set": [
+        "crates/atlas/"
+      ],
+      "deliverables": [
+        "crates/atlas/Cargo.toml",
+        "crates/atlas/tests/"
+      ],
+      "acceptance": [
+        "查詢型別/契約/截斷標記",
+        "合法候選與 verifier 一致",
+        "舊 snapshot 可查",
+        "沿用 G1 API version，跨模組依賴與截斷標記；complete=false 不推論不存在"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T303",
+      "gate": "G3",
+      "owner_role": "AGENTAPI",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T301"
+      ],
+      "requirements": [
+        "R06",
+        "R09"
+      ],
+      "title": "交易、CAS、語義 diff 與 rollback",
+      "write_set": [
+        "crates/relay/"
+      ],
+      "deliverables": [
+        "crates/relay/Cargo.toml",
+        "crates/relay/tests/"
+      ],
+      "acceptance": [
+        "過期 base/lease 拒絕",
+        "同 node conflict 不覆寫",
+        "回滾並保留 audit"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T304",
+      "gate": "G3",
+      "owner_role": "ORCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T301"
+      ],
+      "requirements": [
+        "R09",
+        "R11"
+      ],
+      "title": "Agent adapter 與恢復演練",
+      "write_set": [
+        "orchestrator/"
+      ],
+      "deliverables": [
+        "orchestrator/adapters/",
+        "orchestrator/recovery-tests.md"
+      ],
+      "acceptance": [
+        "至少兩個隔離 session 或模擬 worker",
+        "重啟恢復及預算停止",
+        "不直接發布"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T305",
+      "gate": "G3",
+      "owner_role": "SEC",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T301"
+      ],
+      "requirements": [
+        "R06",
+        "R09",
+        "R12"
+      ],
+      "title": "對抗 Agent/證據/供應鏈測試",
+      "write_set": [
+        "security/",
+        "tests/adversarial/"
+      ],
+      "deliverables": [
+        "security/redteam-report.md",
+        "tests/adversarial/fixtures.jsonl"
+      ],
+      "acceptance": [
+        "外部指令注入、假證據、越權及 stale lease 負例",
+        "無 critical 未修復"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T306",
+      "gate": "G3",
+      "owner_role": "RELEASE",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T210",
+        "T301"
+      ],
+      "requirements": [
+        "R10",
+        "R12",
+        "R17"
+      ],
+      "title": "可重現套件與 provenance",
+      "write_set": [
+        "ci/release/",
+        "packaging/"
+      ],
+      "deliverables": [
+        "packaging/manifest.json",
+        "ci/release/reproduce.md"
+      ],
+      "acceptance": [
+        "兩個乾淨 runner hash 相符或列明例外",
+        "SBOM、lockfile、簽章身份隔離"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T307",
+      "gate": "G3",
+      "owner_role": "QA",
+      "reviewer_role": "ARCH",
+      "dependencies": [
+        "T302",
+        "T303",
+        "T304",
+        "T305",
+        "T306"
+      ],
+      "requirements": [
+        "R02",
+        "R08",
+        "R09",
+        "R12"
+      ],
+      "title": "跨 Agent 交易及 API 整合測試",
+      "write_set": [
+        "tests/relay/"
+      ],
+      "deliverables": [
+        "tests/relay/report.md"
+      ],
+      "acceptance": [
+        "模擬 concurrent edits/lease expiry/crash",
+        "false acceptance 測試",
+        "全 gate 重跑"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T308",
+      "gate": "G3",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T302",
+        "T303",
+        "T304",
+        "T305",
+        "T306",
+        "T307",
+        "T309",
+        "T310",
+        "T311",
+        "T312",
+        "T313",
+        "T314"
+      ],
+      "requirements": [
+        "R09",
+        "R10",
+        "R12",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24"
+      ],
+      "title": "G3 協作 Gate",
+      "write_set": [
+        "releases/g3/"
+      ],
+      "deliverables": [
+        "releases/g3/gate.json"
+      ],
+      "acceptance": [
+        "全 required security/coordination PASS",
+        "可重現包",
+        "無未授權外部動作",
+        "First Contact mandatory fixtures、兩次乾淨 build、target evidence ledger；機器碼研究 unknown 不冒充 proven"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T309",
+      "gate": "G3",
+      "owner_role": "ARCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T210",
+        "T008"
+      ],
+      "requirements": [
+        "R19",
+        "R20",
+        "R23",
+        "R24"
+      ],
+      "title": "Matter 硬體描述與信任政策",
+      "write_set": [
+        "spec/matter/",
+        "targets/matter/"
+      ],
+      "deliverables": [
+        "spec/matter/contract.md",
+        "targets/matter/qemu-virt.json"
+      ],
+      "acceptance": [
+        "鎖定單一 QEMU RISC-V virt 版本/ISA/boot mode；資料來源與未知欄位明示",
+        "規格與實際 simulator 配置一致；拒絕衝突/未核准裝置",
+        "不推測真實電路板、不允許實機操作"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T310",
+      "gate": "G3",
+      "owner_role": "IR",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T309"
+      ],
+      "requirements": [
+        "R19",
+        "R23",
+        "R24"
+      ],
+      "title": "Matter descriptor 檢查與有限匯入",
+      "write_set": [
+        "crates/matter/"
+      ],
+      "deliverables": [
+        "crates/matter/Cargo.toml",
+        "crates/matter/tests/"
+      ],
+      "acceptance": [
+        "驗證 memory ranges、access width、side effect、IRQ 與 capability closure",
+        "SVD/DT 任選一個有限匯入樣例，未知保留，不自行填值",
+        "負例：overlap、overflow、read-clear、reserved bits、digest mismatch"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T311",
+      "gate": "G3",
+      "owner_role": "RUNTIME",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T309",
+        "T310",
+        "T211"
+      ],
+      "requirements": [
+        "R20",
+        "R21",
+        "R23"
+      ],
+      "title": "Genesis 最小 boot/runtime 組合",
+      "write_set": [
+        "crates/genesis/",
+        "targets/boot/"
+      ],
+      "deliverables": [
+        "crates/genesis/Cargo.toml",
+        "targets/boot/manifest.json",
+        "targets/boot/tests/"
+      ],
+      "acceptance": [
+        "manifest 決定 startup/stack/sections/trap/uart；無 OS syscall、無動態依賴",
+        "缺件、循環、重疊、target mismatch 拒絕",
+        "獨立 build 可重現；列出 boot ROM/firmware 是否使用"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T312",
+      "gate": "G3",
+      "owner_role": "BACKEND",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T310",
+        "T311",
+        "T209"
+      ],
+      "requirements": [
+        "R05",
+        "R19",
+        "R20",
+        "R23"
+      ],
+      "title": "受限 RISC-V codegen 與啟動映像",
+      "write_set": [
+        "crates/backend-riscv/"
+      ],
+      "deliverables": [
+        "crates/backend-riscv/Cargo.toml",
+        "crates/backend-riscv/tests/"
+      ],
+      "acceptance": [
+        "只需 RV64I 或經核准較小 subset；不承諾全部 ISA",
+        "固定 linker/entry/section、精確 trap；禁止 unsupported opcode",
+        "Sail 或獨立 reference 檢查有限純指令序列，記錄未證明的 boot/外設"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T313",
+      "gate": "G3",
+      "owner_role": "QA",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T312",
+        "T311"
+      ],
+      "requirements": [
+        "R07",
+        "R19",
+        "R20",
+        "R21",
+        "R23",
+        "R24"
+      ],
+      "title": "First Contact：虛擬裸機獨立驗收",
+      "write_set": [
+        "tests/first-contact/"
+      ],
+      "deliverables": [
+        "tests/first-contact/report.md",
+        "tests/first-contact/fixtures.jsonl"
+      ],
+      "acceptance": [
+        "pin QEMU、boot path、image SHA；OS 無依賴證據",
+        "UART 輸出預先凍結的純整數結果；執行有 timeout 並保留 trace",
+        "至少 20 正負 fixture；未知 register、錯 target、超界、禁止真機、非法 manifest 均拒絕",
+        "不宣稱 simulator 等於實體硬體"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T314",
+      "gate": "G3",
+      "owner_role": "FORMAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T309",
+        "T312",
+        "T313"
+      ],
+      "requirements": [
+        "R07",
+        "R23"
+      ],
+      "title": "目標證據鏈與機器碼 refinement 小實驗",
+      "write_set": [
+        "formal/target/"
+      ],
+      "deliverables": [
+        "formal/target/README.md",
+        "formal/target/claims.json"
+      ],
+      "acceptance": [
+        "至少一段限定純算術的 machine-level 對照/證明可重播，測試與證明分類",
+        "綁定 IR/pass/ELF/ISA/boot/target digest；未證明部分明列",
+        "若機器碼證明不可行，標 unknown 並限定 release claim，不以測試冒充 proof"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T401",
+      "gate": "G4",
+      "owner_role": "DOMAIN",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T308"
+      ],
+      "requirements": [
+        "R06",
+        "R13"
+      ],
+      "title": "SYSTEM CLI demo",
+      "write_set": [
+        "demos/system/"
+      ],
+      "deliverables": [
+        "demos/system/README.md",
+        "demos/system/module.evy"
+      ],
+      "acceptance": [
+        "真實編譯及執行",
+        "受控 host input",
+        "功能及資源契約通過"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T404",
+      "gate": "G4",
+      "owner_role": "EVAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T308",
+        "T003"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "title": "Benchmark runner、模型與基線實作",
+      "write_set": [
+        "benchmarks/runner/",
+        "benchmarks/baselines/"
+      ],
+      "deliverables": [
+        "benchmarks/runner/reproduce.sh",
+        "benchmarks/baselines/lock.json"
+      ],
+      "acceptance": [
+        "實際 model/tool/price/hardware 版本",
+        "paired trials",
+        "hidden corpus 不給作者"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T405",
+      "gate": "G4",
+      "owner_role": "EVAL",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T401",
+        "T404",
+        "T111",
+        "T313"
+      ],
+      "requirements": [
+        "R16"
+      ],
+      "title": "First Choice 與正式盲測、成本/正確性分析",
+      "write_set": [
+        "benchmarks/results/"
+      ],
+      "deliverables": [
+        "benchmarks/results/raw.jsonl",
+        "benchmarks/results/report.md"
+      ],
+      "acceptance": [
+        "正式60題（40 core/20 maintenance）及預註冊樣本；資金不足 pilot-only/inconclusive，不算 superiority pass",
+        "失敗納入分母",
+        "CI 與原始資料",
+        "依門檻給 go/no-go/unknown",
+        "分離自由選擇率與強制語言比較、Relay vs JSON/結構基線",
+        "以至少60 core/maintenance 題與預先登記門檻作 G4 決策"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T406",
+      "gate": "G4",
+      "owner_role": "ARCH",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T308"
+      ],
+      "requirements": [
+        "R10",
+        "R17"
+      ],
+      "title": "語義版本、遷移及自舉策略",
+      "write_set": [
+        "spec/",
+        "adr/"
+      ],
+      "deliverables": [
+        "spec/migration.md",
+        "adr/0004-self-host.md"
+      ],
+      "acceptance": [
+        "兩版本 migration fixture",
+        "未知 op fail closed",
+        "自舉根信任與 rollback 計畫"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T407",
+      "gate": "G4",
+      "owner_role": "RELEASE",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T401",
+        "T405",
+        "T406"
+      ],
+      "requirements": [
+        "R07",
+        "R10",
+        "R12",
+        "R16",
+        "R17"
+      ],
+      "title": "Alpha release decision / G4",
+      "write_set": [
+        "releases/g4/"
+      ],
+      "deliverables": [
+        "releases/g4/gate.json",
+        "releases/g4/limitations.md"
+      ],
+      "acceptance": [
+        "依預註冊門檻",
+        "安全 regression 不放行",
+        "列出實際未完成項",
+        "在已設定的 project-level release policy 範圍內，由 RELEASE role 依 gate evidence 與獨立 review 發布；不逐次要求 owner 簽核",
+        "G4 報告不宣稱 UI/Tensor/真實硬體已完成；選擇 go/pivot/stop 並明列未達項"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": false,
+      "branch": null
+    },
+    {
+      "id": "T501",
+      "gate": "G5",
+      "owner_role": "ARCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T407"
+      ],
+      "requirements": [
+        "R14",
+        "R15",
+        "R17"
+      ],
+      "title": "核准 G5 單一研究分支與額外預算",
+      "write_set": [
+        "adr/g5/"
+      ],
+      "deliverables": [
+        "adr/g5/scope.md"
+      ],
+      "acceptance": [
+        "G4 證據支持擴張",
+        "owner 另行核准",
+        "未選分支 deferred/cancelled，而非假 DONE",
+        "只選 ui/tensor/realtime/circuit 之一；未選不派工且不宣稱完成"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": null
+    },
+    {
+      "id": "T502",
+      "gate": "G5",
+      "owner_role": "DOMAIN",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T501"
+      ],
+      "requirements": [
+        "R14"
+      ],
+      "title": "Tensor 研究 POC（有條件）",
+      "write_set": [
+        "dialects/tensor/"
+      ],
+      "deliverables": [
+        "dialects/tensor/spec.md",
+        "dialects/tensor/tests/"
+      ],
+      "acceptance": [
+        "僅在選定分支時執行",
+        "CPU reference/shape/gradient 測試",
+        "精度政策"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "tensor"
+    },
+    {
+      "id": "T503",
+      "gate": "G5",
+      "owner_role": "DOMAIN",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T501"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "title": "即時/物理控制模擬 POC（有條件）",
+      "write_set": [
+        "dialects/realtime/"
+      ],
+      "deliverables": [
+        "dialects/realtime/spec.md",
+        "dialects/realtime/simulation/"
+      ],
+      "acceptance": [
+        "僅選定時執行",
+        "tick/deadline/故障模型",
+        "無實體設備控制"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "realtime"
+    },
+    {
+      "id": "T504",
+      "gate": "G5",
+      "owner_role": "DOMAIN",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T501"
+      ],
+      "requirements": [
+        "R15"
+      ],
+      "title": "硬體電路模擬 POC（有條件）",
+      "write_set": [
+        "dialects/hw/"
+      ],
+      "deliverables": [
+        "dialects/hw/spec.md",
+        "dialects/hw/tests/"
+      ],
+      "acceptance": [
+        "僅選定時執行",
+        "clock/reset/width/等價測試",
+        "不宣稱實體工藝驗證"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "circuit"
+    },
+    {
+      "id": "T506",
+      "gate": "G5",
+      "owner_role": "DOMAIN",
+      "reviewer_role": "ARCH",
+      "dependencies": [
+        "T501"
+      ],
+      "requirements": [
+        "R13"
+      ],
+      "title": "UI state/event dialect 與瀏覽器 demo",
+      "write_set": [
+        "dialects/ui/",
+        "demos/ui/"
+      ],
+      "deliverables": [
+        "dialects/ui/spec.md",
+        "demos/ui/README.md"
+      ],
+      "acceptance": [
+        "與 TS strict 基線；狀態/事件/契約明確",
+        "瀏覽器宿主能力受限；原型不替代 DOM 標準"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "ui"
+    },
+    {
+      "id": "T507",
+      "gate": "G5",
+      "owner_role": "QA",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T506"
+      ],
+      "requirements": [
+        "R06",
+        "R13"
+      ],
+      "title": "UI 鍵盤、多尺寸與獨立安全測試",
+      "write_set": [
+        "tests/ui/"
+      ],
+      "deliverables": [
+        "tests/ui/report.md"
+      ],
+      "acceptance": [
+        "鍵盤導航、錯誤狀態、多尺寸、未授權效果負例",
+        "無障礙需實測，非僅 screenshot；與 SYSTEM 契約互通"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "ui"
+    },
+    {
+      "id": "T508",
+      "gate": "G5",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T507"
+      ],
+      "requirements": [
+        "R13",
+        "R16",
+        "R24"
+      ],
+      "title": "G5 ui 研究 Gate",
+      "write_set": [
+        "releases/g5/ui/"
+      ],
+      "deliverables": [
+        "releases/g5/ui/gate.json"
+      ],
+      "acceptance": [
+        "獨立核對單一分支 evidence、預算、域基線和 scope",
+        "未選分支標 deferred；不得宣稱跨域或安全認證全部完成"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "ui"
+    },
+    {
+      "id": "T509",
+      "gate": "G5",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T502"
+      ],
+      "requirements": [
+        "R14",
+        "R16",
+        "R24"
+      ],
+      "title": "G5 tensor 研究 Gate",
+      "write_set": [
+        "releases/g5/tensor/"
+      ],
+      "deliverables": [
+        "releases/g5/tensor/gate.json"
+      ],
+      "acceptance": [
+        "獨立核對單一分支 evidence、預算、域基線和 scope",
+        "未選分支標 deferred；不得宣稱跨域或安全認證全部完成"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "tensor"
+    },
+    {
+      "id": "T510",
+      "gate": "G5",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T503"
+      ],
+      "requirements": [
+        "R15",
+        "R16",
+        "R24"
+      ],
+      "title": "G5 realtime 研究 Gate",
+      "write_set": [
+        "releases/g5/realtime/"
+      ],
+      "deliverables": [
+        "releases/g5/realtime/gate.json"
+      ],
+      "acceptance": [
+        "獨立核對單一分支 evidence、預算、域基線和 scope",
+        "未選分支標 deferred；不得宣稱跨域或安全認證全部完成"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "realtime"
+    },
+    {
+      "id": "T511",
+      "gate": "G5",
+      "owner_role": "RELEASE",
+      "reviewer_role": "QA",
+      "dependencies": [
+        "T504"
+      ],
+      "requirements": [
+        "R15",
+        "R16",
+        "R24"
+      ],
+      "title": "G5 circuit 研究 Gate",
+      "write_set": [
+        "releases/g5/circuit/"
+      ],
+      "deliverables": [
+        "releases/g5/circuit/gate.json"
+      ],
+      "acceptance": [
+        "獨立核對單一分支 evidence、預算、域基線和 scope",
+        "未選分支標 deferred；不得宣稱跨域或安全認證全部完成"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": "circuit"
+    },
+    {
+      "id": "T601",
+      "gate": "G6",
+      "owner_role": "ARCH",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T407"
+      ],
+      "requirements": [
+        "R10",
+        "R17",
+        "R23"
+      ],
+      "title": "另行授權自舉 RFC 與信任模型",
+      "write_set": [
+        "adr/g6/"
+      ],
+      "deliverables": [
+        "adr/g6/scope.md"
+      ],
+      "acceptance": [
+        "所有者獨立批准 G6，選定單一可重寫子系統",
+        "獨立 bootstrap/checker 路徑與 rollback；禁止重寫 TCB 自我批准"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": null
+    },
+    {
+      "id": "T602",
+      "gate": "G6",
+      "owner_role": "RELEASE",
+      "reviewer_role": "FORMAL",
+      "dependencies": [
+        "T601"
+      ],
+      "requirements": [
+        "R10",
+        "R17",
+        "R23"
+      ],
+      "title": "最小自舉與獨立交叉驗證",
+      "write_set": [
+        "bootstrap/"
+      ],
+      "deliverables": [
+        "bootstrap/README.md",
+        "bootstrap/evidence.json"
+      ],
+      "acceptance": [
+        "保留舊 bootstrap；兩條途徑比較可觀測行為與 build provenance",
+        "證據不充分停止，禁止將自舉等同自證正確"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": null
+    },
+    {
+      "id": "T603",
+      "gate": "G6",
+      "owner_role": "QA",
+      "reviewer_role": "SEC",
+      "dependencies": [
+        "T602"
+      ],
+      "requirements": [
+        "R07",
+        "R10",
+        "R17"
+      ],
+      "title": "G6 自舉研究 Gate",
+      "write_set": [
+        "releases/g6/"
+      ],
+      "deliverables": [
+        "releases/g6/gate.json"
+      ],
+      "acceptance": [
+        "獨立重播及遷移/rollback；信任根未被未授權替換",
+        "明列證明/測試/假設/unknown；不自動批准發行"
+      ],
+      "max_attempts": 3,
+      "max_minutes_per_attempt": 90,
+      "budget_usd": null,
+      "status": "BACKLOG",
+      "conditional": true,
+      "branch": null
+    }
+  ],
+  "blueprint_version": "0.2.0"
+}

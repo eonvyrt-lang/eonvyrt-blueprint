@@ -1,0 +1,140 @@
+{
+  "blueprint_version": "0.2.0",
+  "repository_scope": "Standalone public Blueprint planning repository; formal Eonvyrt implementation remains a separate private project.",
+  "initial_scope": "G0",
+  "initial_branch": null,
+  "initial_g6_authorized": false,
+  "all_status": "BACKLOG",
+  "dispatch_requires_owner_authorization": true,
+  "release_policy": {
+    "owner_approval_each_release": false,
+    "release_authority": "RELEASE role under project-level scope and release policy",
+    "required_evidence": [
+      "all required gate tasks have independently reviewed evidence",
+      "no unresolved critical or high security regression",
+      "release scope and limitations are recorded"
+    ],
+    "external_publication_requires_prior_project_scope": true,
+    "note": "Authorization is project/scope level, not per artifact. Planning metadata only; this does not authorize execution, external publication, or deployment."
+  },
+  "main_gates": {
+    "G0": {
+      "gate_task": "T007",
+      "previous_gate": null,
+      "required_tasks": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T008"
+      ]
+    },
+    "G1": {
+      "gate_task": "T109",
+      "previous_gate": "G0",
+      "required_tasks": [
+        "T101",
+        "T102",
+        "T103",
+        "T104",
+        "T105",
+        "T106",
+        "T107",
+        "T108",
+        "T110",
+        "T111"
+      ]
+    },
+    "G2": {
+      "gate_task": "T210",
+      "previous_gate": "G1",
+      "required_tasks": [
+        "T201",
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208",
+        "T209",
+        "T211"
+      ]
+    },
+    "G3": {
+      "gate_task": "T308",
+      "previous_gate": "G2",
+      "required_tasks": [
+        "T301",
+        "T302",
+        "T303",
+        "T304",
+        "T305",
+        "T306",
+        "T307",
+        "T309",
+        "T310",
+        "T311",
+        "T312",
+        "T313",
+        "T314"
+      ]
+    },
+    "G4": {
+      "gate_task": "T407",
+      "previous_gate": "G3",
+      "required_tasks": [
+        "T401",
+        "T404",
+        "T405",
+        "T406"
+      ]
+    }
+  },
+  "g5": {
+    "requires": "T407",
+    "requires_decision": "go",
+    "selection_task": "T501",
+    "requires_separate_owner_approval": true,
+    "branches": {
+      "ui": {
+        "gate_task": "T508",
+        "required_tasks": [
+          "T506",
+          "T507"
+        ]
+      },
+      "tensor": {
+        "gate_task": "T509",
+        "required_tasks": [
+          "T502"
+        ]
+      },
+      "realtime": {
+        "gate_task": "T510",
+        "required_tasks": [
+          "T503"
+        ]
+      },
+      "circuit": {
+        "gate_task": "T511",
+        "required_tasks": [
+          "T504"
+        ]
+      }
+    }
+  },
+  "g6": {
+    "requires": "T407",
+    "requires_decision": "go",
+    "requires_separate_owner_approval": true,
+    "gate_task": "T603",
+    "required_tasks": [
+      "T601",
+      "T602"
+    ]
+  },
+  "note": "Planning metadata only. No execution authorization, gate approval or real evidence is present."
+}

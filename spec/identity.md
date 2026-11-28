@@ -1,0 +1,45 @@
+# Eonvyrt — Project Identity and Repository Boundary
+
+Version: Blueprint 0.2.0 · status: research and implementation proposal, not implemented.
+
+## Project purpose
+
+Eonvyrt is a proposed machine-native engineering language and toolchain. Its name and brand narrative are project choices, not claims of trademark ownership or global uniqueness. The Blueprint records proposed semantics, research, schemas, and governance; it does not contain an implemented language, compiler, scheduler, proof system, or runtime.
+
+## Canonical identity
+
+| Item | Identity / status |
+|---|---|
+| Formal project | Eonvyrt |
+| Brand / proposed CLI | `eonvyrt` |
+| Project organization | `eonvyrt-lang` |
+| Standalone Blueprint repository | `https://github.com/eonvyrt-lang/eonvyrt-blueprint` |
+| Formal implementation repository | `eonvyrt-lang/eonvyrt` — separate and private |
+| Planned website | `https://eonvyrt-lang.org` |
+| Short CLI name | `evc` — collision review pending |
+| Exchange extension | `.evy` |
+| Intermediate representation | EVIR — draft |
+| Minimal semantic core | EV0 — draft |
+| Proposed namespace | `org.eonvyrt-lang` |
+| Internal work names | Forge, Proof, Atlas, Relay, Core, Bench, Matter, Genesis |
+| Foundation | Future possibility only; no foundation is established |
+
+The Blueprint is an independently scoped public planning project. Its existence or publication does not change the private status, contents, access, or release state of the formal Eonvyrt project. Do not place formal-project source code, secrets, private data, or unreviewed artifacts in this repository.
+
+## External identity checks
+
+Name, registry, domain, trademark, DNS, and account status claims in the inherited plan are historical context, not current clearance. The package's previous notes report that the organization and domain services were set up, but this revision did not recheck them. A future G0 name review should record the query date, exact name, source URL, result, and limitations. Search absence or a GitHub 404 is not proof of registrability. Preserve the draft semantic and task IDs if a name conflict requires an RFC.
+
+## Repository and release boundaries
+
+The Blueprint repository is the standalone home for this proposal and its planning materials. Do not consolidate it with the formal implementation project. Formal Eonvyrt remains private.
+
+Project maintainers establish scope, budget, release policy, and permitted external effects at project level. Within that scope, the RELEASE role may issue an in-scope release after the required evidence gates and independent reviews pass; there is no separate owner sign-off for each such release. Public distribution beyond the established scope, production deployment, paid services, credentials, and physical operations require their own applicable authorization and safety controls. `execution/gates.json` is planning metadata and does not itself grant execution or publication permission.
+
+## License status
+
+Apache-2.0 is the owner-selected target license and remains unapplied. There is no `LICENSE` or `NOTICE` file and no repository-wide reuse grant. Independent clearance of rights holders, contributor authority, inherited v0.1.1 provenance, third-party compatibility and notice duties, and counsel review is outstanding. Hashes establish byte integrity only; they do not establish authorship, title, permission, or license compatibility. See [PROVENANCE.md](../PROVENANCE.md).
+
+## Naming and versioning
+
+Internal crates and rule IDs may use `evir-*`, `ev0-*`, and `EV0.*`. Semantic versions, exchange-format versions, compiler versions, and Blueprint versions are separate. Matter and Genesis remain internal work names pending review. Blueprint 0.2.0 is not an EVIR or compiler release.

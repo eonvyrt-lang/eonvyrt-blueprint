@@ -1,0 +1,8 @@
+# 0.2.0 — 2026-11-28
+使用者確認新方向並要求全新完整計畫；本版以 v0.1.1 ZIP 實際內容為基線。保留既有語言/社群研究、17 個舊需求（R13–15 驗收分期明確）、主要規範、模板與大部分任務身份；新增 R18–24（先前提案 R18–22，另加 target evidence 及實體授權 R23–24）。Matter、Genesis、Engineering Model、execution profiles、representation/discovery 及 target verification；G1 early Relay / First Thought，G3 QEMU bare-metal / First Contact，G4 First Choice，G5 單一 branch，G6 independent self-hosting。UI T402/T403 → T506/T507；自舉 T505 → T601–603；46 → 62 tasks（3 舊 ID 退休，19 新 ID）；12 roles 保留；54 → 83 source records（29 新記錄，含重核資料而非全數獨立來源）。G4 原 UI 承諾移至 G5，而非刪除驗收。G4 60 題改為 core/maintenance；未完成正式樣本不可宣稱優勢。改預算示例及早期驗證分配，不是已核准支出。初期 RV64I virtual profile 是新增設計選擇，不代表真實板支援。
+
+新增 machine-readable gate/branch policy、target/engineering model/Genesis schema 及示意 fixtures、migration mapping、validator 負例。原始研究檔與來源登錄保留，未全面重訪。外部狀態依先前聊天記錄，未重新驗證，不含私人目的地址。v0.2 取代 v0.1.1 研發基線；若接手 Agent 已經開始，先停止舊 dispatch 並與 owner 核對，不直接覆蓋。
+
+## Repository-readiness update — 2026-11-29
+
+Clarified that the Blueprint is a standalone public planning repository and the formal Eonvyrt implementation project remains separate and private. Added contribution, security, support, and per-file source/provenance guidance; corrected repository links; removed the initial-monorepo/no-early-split proposal and per-release owner sign-off language while preserving evidence gates and separately authorized G5/G6 scope. Apache-2.0 is recorded as the owner-selected target but remains unapplied; no LICENSE or NOTICE was added because rights-holder, contributor, inherited v0.1.1, third-party compatibility/notice, and counsel review remain unresolved. The work was local only; no project scripts/tests or external publication/settings changes were performed.

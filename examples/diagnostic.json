@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.2-draft",
+  "code": "E_TYPE_MISMATCH",
+  "severity": "error",
+  "node_id": "n1",
+  "rule": "EV0.ADD.SAME_INT_TYPE",
+  "operand_index": 1,
+  "expected": "i32",
+  "actual": "bool",
+  "status": "invalid",
+  "candidate_repairs": [
+    {
+      "kind": "replace_operand",
+      "constraint": "choose an in-scope dominating i32 SSA value"
+    }
+  ],
+  "note": "Illustrative only; no compiler has emitted this diagnostic."
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.2-draft",
+  "status": "illustrative",
+  "target_id": "example.virtual-board",
+  "version": "example-only",
+  "platform": "simulator",
+  "isa": "RV64I illustrative",
+  "extensions": [],
+  "endianness": "little",
+  "pointer_bits": 64,
+  "abi": "example-only",
+  "boot": {
+    "mode": "illustrative",
+    "entry": "0",
+    "firmware": "unknown"
+  },
+  "sources": [],
+  "memory": [
+    {
+      "id": "example-ram",
+      "start": "0",
+      "length": "4096",
+      "alignment": "8",
+      "kind": "ram",
+      "permissions": [
+        "read",
+        "write"
+      ]
+    }
+  ],
+  "registers": [],
+  "capabilities": [],
+  "unknown_fields": [
+    "actual board map",
+    "actual firmware",
+    "actual ABI"
+  ],
+  "conflicts": [],
+  "physical_access_allowed": false
+}

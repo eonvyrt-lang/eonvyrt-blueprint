@@ -1,0 +1,51 @@
+{
+  "schema_version": "0.2-draft",
+  "semantic_version": "ev0-draft",
+  "module": "org.eonvyrt-lang/example",
+  "functions": [
+    {
+      "id": "sum2",
+      "params": [
+        {
+          "id": "a",
+          "type": "i32"
+        },
+        {
+          "id": "b",
+          "type": "i32"
+        }
+      ],
+      "returns": [
+        "i32"
+      ],
+      "effects": [],
+      "blocks": [
+        {
+          "id": "entry",
+          "params": [],
+          "instructions": [
+            {
+              "id": "n1",
+              "op": "add_checked",
+              "args": [
+                "a",
+                "b"
+              ],
+              "type": "i32"
+            }
+          ],
+          "terminator": {
+            "op": "ret",
+            "args": [
+              "n1"
+            ]
+          }
+        }
+      ],
+      "contract": {
+        "status": "illustrative",
+        "postcondition": "if return, mathematical result equals a+b; otherwise Overflow if result is outside i32"
+      }
+    }
+  ]
+}

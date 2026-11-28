@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Matter target descriptor (draft illustrative; semantic checks separate)",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2-draft"
+    },
+    "status": {
+      "enum": [
+        "illustrative",
+        "candidate",
+        "approved"
+      ]
+    },
+    "target_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "platform": {
+      "enum": [
+        "simulator",
+        "hosted",
+        "physical"
+      ]
+    },
+    "isa": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extensions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "endianness": {
+      "enum": [
+        "little",
+        "big"
+      ]
+    },
+    "pointer_bits": {
+      "enum": [
+        32,
+        64
+      ]
+    },
+    "abi": {
+      "type": "string",
+      "minLength": 1
+    },
+    "boot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "firmware": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "mode",
+        "entry",
+        "firmware"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trust_status": {
+            "enum": [
+              "declared",
+              "corroborated",
+              "unknown",
+              "conflicting"
+            ]
+          }
+        },
+        "required": [
+          "uri",
+          "sha256",
+          "revision",
+          "trust_status"
+        ]
+      }
+    },
+    "memory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "length": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "alignment": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "kind": {
+            "enum": [
+              "ram",
+              "rom",
+              "mmio"
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "start",
+          "length",
+          "alignment",
+          "kind",
+          "permissions"
+        ]
+      }
+    },
+    "registers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "address": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "width_bits": {
+            "enum": [
+              8,
+              16,
+              32,
+              64
+            ]
+          },
+          "access": {
+            "enum": [
+              "read",
+              "write",
+              "read-write"
+            ]
+          },
+          "read_effect": {
+            "enum": [
+              "none",
+              "clear",
+              "set",
+              "unknown"
+            ]
+          },
+          "write_effect": {
+            "enum": [
+              "normal",
+              "one-to-clear",
+              "one-to-set",
+              "unknown"
+            ]
+          },
+          "reserved_mask": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "id",
+          "address",
+          "width_bits",
+          "access",
+          "read_effect",
+          "write_effect",
+          "reserved_mask"
+        ]
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "unknown_fields": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "physical_access_allowed": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "target_id",
+    "version",
+    "platform",
+    "isa",
+    "extensions",
+    "endianness",
+    "pointer_bits",
+    "abi",
+    "boot",
+    "sources",
+    "memory",
+    "registers",
+    "capabilities",
+    "unknown_fields",
+    "conflicts",
+    "physical_access_allowed"
+  ]
+}
