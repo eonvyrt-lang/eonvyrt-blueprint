@@ -1,6 +1,6 @@
 {
   "blueprint_version": "0.2.0",
-  "repository_scope": "Standalone public Blueprint planning repository; formal Eonvyrt implementation remains a separate private project.",
+  "repository_scope": "This public Blueprint repository holds the plan and its specifications, schemas, examples, and documentation; execution task write_set paths target the separate private eonvyrt-lang/eonvyrt repository via write_set_repository.",
   "initial_scope": "G0",
   "initial_branch": null,
   "initial_g6_authorized": false,

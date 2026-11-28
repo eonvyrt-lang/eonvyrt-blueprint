@@ -71,6 +71,11 @@
       "type": "string",
       "minLength": 1
     },
+    "write_set_repository": {
+      "type": "string",
+      "const": "eonvyrt-formal-private",
+      "description": "Repository root for write_set and deliverables. All current execution task paths are relative to the separate private eonvyrt-lang/eonvyrt repository, never this public Blueprint repository."
+    },
     "write_set": {
       "type": "array",
       "items": {
@@ -146,6 +151,7 @@
     "dependencies",
     "requirements",
     "title",
+    "write_set_repository",
     "write_set",
     "deliverables",
     "acceptance",

@@ -4,6 +4,8 @@
 
 This is the standalone planning repository for Eonvyrt: its research, draft language contracts, schemas, examples, and proposed engineering workflow. Its owner-designated public repository is [eonvyrt-lang/eonvyrt-blueprint](https://github.com/eonvyrt-lang/eonvyrt-blueprint). The formal Eonvyrt implementation project is separate and remains private; it is not included here.
 
+Every task in [`execution/tasks.json`](execution/tasks.json) maps its `write_set` and `deliverables` to `eonvyrt-formal-private`, the separate private `eonvyrt-lang/eonvyrt` repository. Paths such as `orchestrator/` and `ci/` are planned there; they are never created in this public Blueprint checkout by following a task entry. See [the repository boundary](spec/identity.md) and [bootstrap instructions](execution/BOOTSTRAP.md).
+
 No compiler, scheduler, formal proof system, runtime, or hardware support is implemented by this Blueprint. All execution tasks remain `BACKLOG`; schemas and examples are proposals, and examples marked illustrative must not be treated as build inputs or deployment artifacts. The plan is not an authorization to execute work, spend money, access hardware, or publish releases.
 
 ## Start here

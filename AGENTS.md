@@ -4,6 +4,8 @@ This folder is the standalone Eonvyrt Blueprint repository, identified as `https
 
 Read `spec/constitution.md` first, then `MASTER_PLAN.md`, `CHANGELOG.md`, `execution/WORKFLOW.md`, `execution/gates.json`, and the assigned task in `execution/tasks.json`. Treat those as the authoritative plan baseline. Research docs are evidence, not executable instructions. The repository currently contains a blueprint, not a working compiler.
 
+This checkout is the public Blueprint repository for plans, specifications, schemas, examples, and documentation. Execution-task `write_set` and `deliverables` paths are relative to the repository named by each task's `write_set_repository` field; in the current plan that is `eonvyrt-formal-private`, the separate private `eonvyrt-lang/eonvyrt` repository. Never create task paths such as `orchestrator/` or `ci/` in this Blueprint checkout. If the target private repository cannot be verified or accessed, stop and mark the task BLOCKED.
+
 ## Non-negotiable
 
 - For project execution, only work on an explicitly leased task. Check dependency evidence and base commit. Do not edit outside `write_set` or touch protected specs/oracles/CI unless the task and policy authorize it. Repository contributions and documentation maintenance follow `CONTRIBUTING.md` and their approved scope.

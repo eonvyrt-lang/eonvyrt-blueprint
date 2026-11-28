@@ -17,6 +17,7 @@
         "R18"
       ],
       "title": "鎖定語言範圍及 Eonvyrt 名稱清查",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "adr/",
         "scope/"
@@ -50,6 +51,7 @@
         "R24"
       ],
       "title": "威脅模型及執行權限",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "security/"
       ],
@@ -78,6 +80,7 @@
         "R16"
       ],
       "title": "預註冊 pilot 與基線",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "benchmarks/protocol/"
       ],
@@ -110,6 +113,7 @@
         "R11"
       ],
       "title": "執行 harness 與 lease 狀態機",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "orchestrator/"
       ],
@@ -145,6 +149,7 @@
         "R12"
       ],
       "title": "固定工具鏈與隔離 CI",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "ci/",
         "toolchains/"
@@ -182,6 +187,7 @@
         "R16"
       ],
       "title": "建立獨立 oracle 與測試權限",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/oracle/"
       ],
@@ -222,6 +228,7 @@
         "R24"
       ],
       "title": "G0 啟動 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g0/"
       ],
@@ -259,6 +266,7 @@
         "R24"
       ],
       "title": "凍結 v0.2 架構與研究技術選型",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "adr/v02/"
       ],
@@ -293,6 +301,7 @@
         "R20"
       ],
       "title": "凍結 EV0 opcode 與 IR RFC",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "spec/",
         "adr/"
@@ -326,6 +335,7 @@
         "R07"
       ],
       "title": "Lean 純核心語義模型",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "formal/"
       ],
@@ -360,6 +370,7 @@
         "R18"
       ],
       "title": "EVIR schema 與 canonical codec",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/evir-schema/"
       ],
@@ -392,6 +403,7 @@
         "R07"
       ],
       "title": "整數及 CFG conformance corpus",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/conformance/"
       ],
@@ -425,6 +437,7 @@
         "R08"
       ],
       "title": "型別、SSA、CFG validator",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/evir-validate/"
       ],
@@ -459,6 +472,7 @@
         "R11"
       ],
       "title": "參考 EV0 interpreter",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/ev0-interp/"
       ],
@@ -492,6 +506,7 @@
         "R11"
       ],
       "title": "純片段 preservation/progress 初步證明",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "formal/"
       ],
@@ -525,6 +540,7 @@
         "R10"
       ],
       "title": "最小 CLI 與 JSON diagnostics",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/cli/"
       ],
@@ -569,6 +585,7 @@
         "R18"
       ],
       "title": "G1 核心 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g1/"
       ],
@@ -606,6 +623,7 @@
         "R22"
       ],
       "title": "最小 Relay 與 self-description",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/relay-min/"
       ],
@@ -639,6 +657,7 @@
         "R22"
       ],
       "title": "First Thought pilot（先驗證冷啟動）",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "benchmarks/first-thought/"
       ],
@@ -672,6 +691,7 @@
         "R06"
       ],
       "title": "區域/線性資源/效果 RFC",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "spec/",
         "adr/"
@@ -705,6 +725,7 @@
         "R07"
       ],
       "title": "Lean region 模型與不變量",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "formal/"
       ],
@@ -737,6 +758,7 @@
         "R07"
       ],
       "title": "記憶體/效果負例與獨立 oracle",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/memory/"
       ],
@@ -769,6 +791,7 @@
         "R04"
       ],
       "title": "線性資源及 effect checker",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/evir-ownership/"
       ],
@@ -804,6 +827,7 @@
         "R11"
       ],
       "title": "runtime region/capability/host sandbox",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/runtime/"
       ],
@@ -839,6 +863,7 @@
         "R05"
       ],
       "title": "擴展 interpreter",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/ev0-interp/"
       ],
@@ -872,6 +897,7 @@
         "R10"
       ],
       "title": "Wasm 純核心 emitter POC",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/backend-wasm/"
       ],
@@ -905,6 +931,7 @@
         "R10"
       ],
       "title": "Linux x86_64 純核心 native POC",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/backend-native/"
       ],
@@ -942,6 +969,7 @@
         "R10"
       ],
       "title": "跨後端差分與翻譯驗證試驗",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/differential/"
       ],
@@ -983,6 +1011,7 @@
         "R07"
       ],
       "title": "G2 安全核心 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g2/"
       ],
@@ -1019,6 +1048,7 @@
         "R23"
       ],
       "title": "目標 profiles 與 ABI/boot 分離",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "targets/profiles/"
       ],
@@ -1053,6 +1083,7 @@
         "R17"
       ],
       "title": "Relay API 與 CAS RFC",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "spec/",
         "adr/"
@@ -1088,6 +1119,7 @@
         "R22"
       ],
       "title": "Atlas 依賴索引與完整自我描述擴展",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/atlas/"
       ],
@@ -1121,6 +1153,7 @@
         "R09"
       ],
       "title": "交易、CAS、語義 diff 與 rollback",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/relay/"
       ],
@@ -1153,6 +1186,7 @@
         "R11"
       ],
       "title": "Agent adapter 與恢復演練",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "orchestrator/"
       ],
@@ -1186,6 +1220,7 @@
         "R12"
       ],
       "title": "對抗 Agent/證據/供應鏈測試",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "security/",
         "tests/adversarial/"
@@ -1220,6 +1255,7 @@
         "R17"
       ],
       "title": "可重現套件與 provenance",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "ci/release/",
         "packaging/"
@@ -1258,6 +1294,7 @@
         "R12"
       ],
       "title": "跨 Agent 交易及 API 整合測試",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/relay/"
       ],
@@ -1306,6 +1343,7 @@
         "R24"
       ],
       "title": "G3 協作 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g3/"
       ],
@@ -1341,6 +1379,7 @@
         "R24"
       ],
       "title": "Matter 硬體描述與信任政策",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "spec/matter/",
         "targets/matter/"
@@ -1375,6 +1414,7 @@
         "R24"
       ],
       "title": "Matter descriptor 檢查與有限匯入",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/matter/"
       ],
@@ -1410,6 +1450,7 @@
         "R23"
       ],
       "title": "Genesis 最小 boot/runtime 組合",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/genesis/",
         "targets/boot/"
@@ -1448,6 +1489,7 @@
         "R23"
       ],
       "title": "受限 RISC-V codegen 與啟動映像",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "crates/backend-riscv/"
       ],
@@ -1485,6 +1527,7 @@
         "R24"
       ],
       "title": "First Contact：虛擬裸機獨立驗收",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/first-contact/"
       ],
@@ -1520,6 +1563,7 @@
         "R23"
       ],
       "title": "目標證據鏈與機器碼 refinement 小實驗",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "formal/target/"
       ],
@@ -1552,6 +1596,7 @@
         "R13"
       ],
       "title": "SYSTEM CLI demo",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "demos/system/"
       ],
@@ -1584,6 +1629,7 @@
         "R16"
       ],
       "title": "Benchmark runner、模型與基線實作",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "benchmarks/runner/",
         "benchmarks/baselines/"
@@ -1619,6 +1665,7 @@
         "R16"
       ],
       "title": "First Choice 與正式盲測、成本/正確性分析",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "benchmarks/results/"
       ],
@@ -1654,6 +1701,7 @@
         "R17"
       ],
       "title": "語義版本、遷移及自舉策略",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "spec/",
         "adr/"
@@ -1692,6 +1740,7 @@
         "R17"
       ],
       "title": "Alpha release decision / G4",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g4/"
       ],
@@ -1727,6 +1776,7 @@
         "R17"
       ],
       "title": "核准 G5 單一研究分支與額外預算",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "adr/g5/"
       ],
@@ -1758,6 +1808,7 @@
         "R14"
       ],
       "title": "Tensor 研究 POC（有條件）",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "dialects/tensor/"
       ],
@@ -1789,6 +1840,7 @@
         "R15"
       ],
       "title": "即時/物理控制模擬 POC（有條件）",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "dialects/realtime/"
       ],
@@ -1820,6 +1872,7 @@
         "R15"
       ],
       "title": "硬體電路模擬 POC（有條件）",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "dialects/hw/"
       ],
@@ -1851,6 +1904,7 @@
         "R13"
       ],
       "title": "UI state/event dialect 與瀏覽器 demo",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "dialects/ui/",
         "demos/ui/"
@@ -1883,6 +1937,7 @@
         "R13"
       ],
       "title": "UI 鍵盤、多尺寸與獨立安全測試",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "tests/ui/"
       ],
@@ -1914,6 +1969,7 @@
         "R24"
       ],
       "title": "G5 ui 研究 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g5/ui/"
       ],
@@ -1945,6 +2001,7 @@
         "R24"
       ],
       "title": "G5 tensor 研究 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g5/tensor/"
       ],
@@ -1976,6 +2033,7 @@
         "R24"
       ],
       "title": "G5 realtime 研究 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g5/realtime/"
       ],
@@ -2007,6 +2065,7 @@
         "R24"
       ],
       "title": "G5 circuit 研究 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g5/circuit/"
       ],
@@ -2038,6 +2097,7 @@
         "R23"
       ],
       "title": "另行授權自舉 RFC 與信任模型",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "adr/g6/"
       ],
@@ -2069,6 +2129,7 @@
         "R23"
       ],
       "title": "最小自舉與獨立交叉驗證",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "bootstrap/"
       ],
@@ -2101,6 +2162,7 @@
         "R17"
       ],
       "title": "G6 自舉研究 Gate",
+      "write_set_repository": "eonvyrt-formal-private",
       "write_set": [
         "releases/g6/"
       ],

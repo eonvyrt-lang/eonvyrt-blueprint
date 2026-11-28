@@ -32,7 +32,9 @@ Name, registry, domain, trademark, DNS, and account status claims in the inherit
 
 ## Repository and release boundaries
 
-The Blueprint repository is the standalone home for this proposal and its planning materials. Do not consolidate it with the formal implementation project. Formal Eonvyrt remains private.
+The public Blueprint repository is the standalone home for this proposal, including its plans, specifications, schemas, examples, and documentation. Do not consolidate it with the formal implementation project. Formal Eonvyrt remains private.
+
+Execution task paths have an explicit repository mapping. In `execution/tasks.json`, `write_set_repository: "eonvyrt-formal-private"` means that the task's `write_set` and `deliverables` are paths relative to the separate private `eonvyrt-lang/eonvyrt` repository. This applies even when a path is named `spec/`, `security/`, `orchestrator/`, or `ci/`; those task paths do not refer to similarly named directories in this public Blueprint checkout. The Blueprint's planning files remain here and are not writable through an execution task's `write_set`. If the formal repository cannot be checked out and verified, block the task rather than creating its paths in the Blueprint.
 
 Project maintainers establish scope, budget, release policy, and permitted external effects at project level. Within that scope, the RELEASE role may issue an in-scope release after the required evidence gates and independent reviews pass; there is no separate owner sign-off for each such release. Public distribution beyond the established scope, production deployment, paid services, credentials, and physical operations require their own applicable authorization and safety controls. `execution/gates.json` is planning metadata and does not itself grant execution or publication permission.
 

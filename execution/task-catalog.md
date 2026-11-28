@@ -1,5 +1,5 @@
 # 任務目錄 v0.2（由 tasks.json 生成）
-全部 BACKLOG；條件分支需另行授權。依賴為拓撲順序，不以 ID 數字順序派工。
+全部 BACKLOG；條件分支需另行授權。依賴為拓撲順序，不以 ID 數字順序派工。每項 `write_set` 與 `deliverables` 路徑均以 `write_set_repository` 指定的 `eonvyrt-formal-private`（獨立 private `eonvyrt-lang/eonvyrt`）為根；不以本 public Blueprint repo 為根。此目錄列出的 `orchestrator/`、`ci/` 等都是該 private repo 內的未來規劃路徑。無法驗證或取得 private repo 時應 BLOCKED，不可在 Blueprint checkout 建立這些路徑。
 
 ## T001 — 鎖定語言範圍及 Eonvyrt 名稱清查
 G0 / ARCH → QA | branch=- | conditional=False
