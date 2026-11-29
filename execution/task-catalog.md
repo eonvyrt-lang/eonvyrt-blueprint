@@ -421,11 +421,11 @@ G3 / ARCH → SEC+ARCH (required roles; SEC lead) | branch=- | conditional=False
 寫入：spec/matter/, targets/matter/
 交付：spec/matter/contract.md, spec/matter/bare-sim-profile.schema.json, targets/matter/qemu-virt.json, targets/matter/qemu-virt.profile.json
 驗收：
-- 鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的欄位有field path、value/source digests、revision/status/method/reviewer及適用unit/time
-- field evidence與target descriptor、simulator binary/config digest一致；required unknown/conflicting/missing欄位拒絕
-- T309同時交付bare-sim profile artifact/schema，凍結完整launch_config；config_sha256 = SHA-256(UTF-8(`eonvyrt-qemu-config-v1\n` || canonical JSON bytes))，依spec/representation.md規則（keys排序、arrays保留順序、無空白/尾換行），內容含expected resolved executable path、原樣argv、deny-ambient environment、normalized cwd及firmware/ROM/BIOS/OpenSBI/image/config profile-relative paths與actual-byte digests；禁止shell expansion或未列輸入。`-L` firmware directory需完整逐檔inventory，必需default config亦須明確列入/hash
-- target schema 0.5、profile及field evidence綁定相同QEMU executable/version/source revision/resolved path/binary/config digests；所有路徑正規化並限immutable staging root；T313 runner hash同一immutable staged object後以同identity launch，無法防止hash-to-launch替換即拒絕
-- 不推測真實電路板、不允許實機操作
+- 鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的required field具field path、value digest、source artifact digest/revision、status、verification method、reviewer及適用unit/time。
+- field evidence與target descriptor、simulator_binary_sha256及simulator_config_sha256一致；required missing/unknown/conflicting/duplicate/stale/digest-mismatched欄位拒絕。
+- 交付bare-sim profile artifact/schema並凍結完整launch_config；config_sha256 = SHA-256(UTF-8("eonvyrt-qemu-config-v1\n" || canonical JSON bytes of launch_config))，依spec/representation.md（ASCII keys排序、arrays保留語義順序、UTF-8、無多餘空白與尾端換行）。launch_config包含target-matching expected_resolved_executable_path、原樣argv token邊界/順序、明列environment allowlist且deny ambient inheritance、normalized working_directory，以及每個BIOS/-bios、OpenSBI、ROM、kernel/image/initrd/DTB/loader、explicit QEMU config file的logical name/profile-relative path/actual-byte digest；-L firmware directory列完整regular-file inventory及逐檔digest。預設/隱式QEMU config與未列輸入一律deny；若確需config，必須明確列入/hash；不得shell expansion。
+- JSON Schema只驗欄位形狀、enum、path/digest格式；獨立semantic verifier重算config與實際input hashes，檢查target/profile/field-evidence一致及normalized path。runner將profile與launch_config canonical snapshot、QEMU executable和全部input放入content-addressed immutable staging，驗證後保持同一不可變snapshot/handle直到launch；無法保證同一digest/identity則拒絕。T313須提供profile/launch_config已hash驗證後遭替換的獨立拒絕fixture。
+- target schema 0.5、profile與field evidence綁定同一QEMU executable/version/source revision/expected path/binary/config digests；不推測真實電路板、不允許實機操作。
 
 ## T310 — Matter descriptor 檢查與有限匯入
 G3 / IR → SEC+QA (required roles; SEC lead) | branch=- | conditional=False
@@ -471,7 +471,7 @@ G3 / QA → SEC+QA (required roles; SEC lead) | branch=- | conditional=False
 - 至少20正負fixture；對每個required Matter field path消費T310 duplicate/stale/unknown/conflict/digest-mismatch變體並確認在執行前拒絕，另含unknown register、錯target、超界、禁止真機及非法Genesis manifest；報告逐欄映射拒絕原因
 - field evidence/closure/build evidence綁定同一repo、commit、task/lease、policy/spec/tests、builder/workflow與expected artifact
 - 不宣稱 simulator 等於實體硬體
-- 一個positive pinned-binary/config/profile fixture；每項威脅獨立negative fixture：binary/config/profile digest drift、resolved executable path mismatch、PATH shadow、executable symlink/alias、workdir mismatch、profile-relative input traversal/alias、ambient environment injection、default-config injection、各自獨立的unlisted BIOS、OpenSBI、ROM、kernel/image/initrd/DTB/loader及explicit config input、`-L` inventory missing declared file、`-L` inventory extra undeclared file、hash後QEMU staged-object replacement、hash後firmware/input staged-object replacement；全部launch前拒絕並於G3 freeze前驗證。H7 porting-cost claim與Rust no_std comparison deferred，E002/T313僅作sampled feasibility，不代表G3 readiness
+- 一個positive pinned-binary/config/profile fixture；每項威脅獨立negative fixture：binary/config/profile digest drift、resolved executable path mismatch、PATH shadow、executable symlink/alias、workdir mismatch、profile-relative input traversal/alias、ambient environment injection、default-config injection、各自獨立的unlisted BIOS、OpenSBI、ROM、kernel/image/initrd/DTB/loader及explicit config input、`-L` inventory missing declared file、`-L` inventory extra undeclared file、hash後QEMU staged-object replacement、hash後firmware/input staged-object replacement、hash驗證後profile/launch_config snapshot替換並記錄expected/attempted digests；證明runner保留immutable validated snapshot且拒絕launch；全部launch前拒絕並於G3 freeze前驗證。H7 porting-cost claim與Rust no_std comparison deferred，E002/T313僅作sampled feasibility，不代表G3 readiness
 
 ## T314 — 目標證據鏈與機器碼 refinement 小實驗
 G3 / FORMAL → QA | branch=- | conditional=False
@@ -515,9 +515,9 @@ G4 / EVAL → QA | branch=- | conditional=False
 - 依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate
 - GO必須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；E003不測H2，T302 feature acceptance不是H2 evidence，T302/T405不得報H2 results；其他依凍結門檻給NO-GO/INCONCLUSIVE
 - 分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003
-- 首個model call前凍結60-case generator/seed/oracle與盲化difficulty review；acceptance grid只含11個可行(p0,p1) marginal cells（p0=.50時p1=.45/.50/.60/.65；.70時.65/.70/.80/.85；.90時.85/.90/1.00，排除不可能的.90→1.05），各交叉ICC{.0,.1,.3,.5}和配對依賴λ{.25,.50,.75}共132 cells。λ按Frechet-valid joint mass公式`P11=max(0,p0+p1−1)+λ(min(p0,p1)−max(0,p0+p1−1))`定義，不稱相關係數；成本grid另為ratio{.80,.70}×paired log-cost correlation{.25,.50,.75}×CV{.25,.50,1.0}共18 cells。planning scenario=.70 baseline/.85 alternate/.10 ICC/.50 λ，成本ratio=.70/.50 log-cost correlation/.50 CV；+15pp與.70路徑須≥80% sensitivity，低於門檻不得confirmatory GO
+- 在首個model call前凍結60-case generator/version/source digest/seed、candidate/rejection list、oracle digest、兩名盲化QA依固定difficulty rubric分層、10,000 replicate analysis implementation/seed digest；矩陣唯一來源為execution/t405-sensitivity-matrix.json，domain-separated canonical SHA-256 over UTF-8("eonvyrt-t405-sensitivity-v1\n" || canonical_json(artifact))=8874cb00db1b1ff7e16b14b2dcf3cd86fa3e96255dcd40edc2d5fa77ae66f895，schema=schemas/t405-sensitivity-matrix.schema.json。JSON Schema驗shape/enums/unique rows及固定counts；semantic verifier須重算axes完整Cartesian product、p1=p0+delta、p0/p1嚴格介於0與1、beta random-effect參數、條件Frechet joint masses非負及120 acceptance/18 cost cells；digest/schema/semantic mismatch均BLOCKED。p1=1.00與1.05均排除。
+- 18-cell cost_ratio定義為Eonvyrt candidate / pinned Rust baseline的mean all-in cost per assigned arm trial；paired lognormal baseline mean=1、candidate mean=ratio，CV兩臂相同，paired log-cost correlation只在matched block內，且cost draws與acceptance獨立。GO另以實際cost-per-accepted ratio=(candidate總成本/candidate accepted數)/(baseline總成本/baseline accepted數)計算，任一accepted數為0則undefined。失敗、timeout、invalid、cancelled trials均計入實際已發生成本；model prompt送達後禁止retry，若發生則完整成本保留、不替代trial、cohort INCONCLUSIVE；QA確認的prompt前harness reserve recovery成本計入USD cap並作兩arm等額shared cost分配。
 - runtime/RSS使用三fixture medians的中位數≤1.20×及最大值≤1.50×，不用三個fixture medians估p95；RSS≤1.25×。T404凍結runner/image、CPU、1-core/2-GiB boundary、tools與wrapper/input/output digests；缺pin即BLOCKED/INCONCLUSIVE
-
 ## T406 — 語義版本、遷移及自舉策略
 G4 / ARCH → FORMAL | branch=- | conditional=False
 依賴：T308；需求：R10, R17

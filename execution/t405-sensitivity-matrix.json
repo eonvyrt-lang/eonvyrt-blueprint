@@ -1,0 +1,1067 @@
+{
+  "acceptance_model": {
+    "baseline_arm": "pinned Rust",
+    "candidate_arm": "Eonvyrt",
+    "case_random_effect_model": "For each case and arm with marginal p and ICC rho, independently draw one q for every case and arm: if rho=0 set q=p; otherwise q~Beta(p*(1/rho-1),(1-p)*(1/rho-1)). Reuse q for that case across its 3 families x 5 repetitions. This gives marginal p and within-arm Bernoulli ICC rho; all marginals are strictly between 0 and 1.",
+    "cell_count": 120,
+    "cells": [
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      }
+    ],
+    "conditional_lambda_levels": [
+      "0.25",
+      "0.50",
+      "0.75"
+    ],
+    "degenerate_cells": "Exclude any marginal pair with p0 or p1 outside (0,1); therefore p1=1.00 and p1=1.05 cells are absent for every ICC/lambda.",
+    "icc_levels": [
+      "0.00",
+      "0.10",
+      "0.30",
+      "0.50"
+    ],
+    "marginal_pairs": [
+      {
+        "delta": "-0.05",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.10",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.15",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.10",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.15",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.90",
+        "p1": "0.90"
+      }
+    ],
+    "paired_outcome_model": "For each matched trial pair conditional on case-level q0,q1, set L=max(0,q0+q1-1), U=min(q0,q1), P11=L+lambda*(U-L); derive the other three joint masses from q0,q1 and require every mass >=0. Sample from this valid conditional joint table. Lambda is a Frechet interpolation coefficient, not a correlation."
+  },
+  "artifact_version": "1.0",
+  "canonicalization": "Digest bytes use UTF-8 JSON with ASCII object keys sorted, arrays in listed semantic order, no insignificant whitespace or trailing newline; exact decimals are strings; artifact-file whitespace is not hashed directly.",
+  "cost_model": {
+    "accounting": {
+      "failed_timeout_invalid_or_cancelled_trials": "include all cost incurred through stop in that assigned trial total; never impute zero.",
+      "post_prompt_retry": "prohibited; if one occurs retain its full incurred cost, do not replace the delivered trial, stop the cohort and mark INCONCLUSIVE.",
+      "pre_prompt_harness_recovery": "only blind-QA-confirmed failures may use the frozen reserve; include their incurred cost in the task USD cap and allocate any unattributable recovery cost equally across paired arms.",
+      "shared_fixed_study_cost": "allocate equally across paired arms by assigned trial; include in total cost and cap."
+    },
+    "baseline_normalized_mean_cost": "1.00",
+    "candidate_mean_cost_rule": "mean_cost_ratio_candidate_over_baseline",
+    "cell_count": 18,
+    "cells": [
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      }
+    ],
+    "cost_acceptance_dependence": "independent; cost draws are generated independently of all acceptance random effects and outcomes.",
+    "cv_levels_each_arm": [
+      "0.25",
+      "0.50",
+      "1.00"
+    ],
+    "distribution": "paired_lognormal; both arms use the stated CV; log-cost pairs for a matched case/family/repetition have the stated correlation; pairs are independent across blocks.",
+    "paired_log_cost_correlation_levels": [
+      "0.25",
+      "0.50",
+      "0.75"
+    ],
+    "ratio_basis": "mean_all_in_cost_per_assigned_arm_trial",
+    "ratio_levels": [
+      "0.70",
+      "0.80"
+    ],
+    "ratio_orientation": "candidate_over_baseline"
+  },
+  "decision_rules": {
+    "cost_go_rule": "one-sided 97.5% upper confidence bound for candidate/baseline cost-per-accepted ratio < 0.80.",
+    "cost_per_accepted_ratio": "(sum of candidate-arm assigned-trial costs / candidate accepted-trial count) divided by (sum of baseline-arm assigned-trial costs / baseline accepted-trial count).",
+    "sensitivity_target": {
+      "baseline_acceptance": "0.70",
+      "candidate_acceptance": "0.85",
+      "cv_each_arm": "0.50",
+      "icc": "0.10",
+      "lambda": "0.50",
+      "mean_cost_ratio_candidate_over_baseline": "0.70",
+      "minimum_decision_sensitivity": "0.80",
+      "paired_log_cost_correlation": "0.50"
+    },
+    "targets": "At the named +15 percentage-point acceptance and 0.70 per-assigned-trial cost-ratio alternative, each claimed GO path must reach >=0.80 simulated decision sensitivity; report the +10pp and 0.80 cost-ratio boundaries without requiring 80% sensitivity at those boundaries.",
+    "zero_accepted_denominator": "undefined; that replicate cannot satisfy the cost improvement rule."
+  },
+  "digest_domain_separator": "eonvyrt-t405-sensitivity-v1\n",
+  "digest_rule": "SHA-256(UTF-8(digest_domain_separator) || canonical_json(all artifact fields; no digest is embedded))",
+  "protocol_id": "T405-E003-SENSITIVITY-v1",
+  "schema_ref": "schemas/t405-sensitivity-matrix.schema.json",
+  "scope": "Pre-run E003 sensitivity scenarios only; this is not benchmark result data.",
+  "study_design": {
+    "arm_trials_per_replicate": 1800,
+    "case_clusters": 60,
+    "families_per_case": 3,
+    "matched_repetitions_per_family": 5,
+    "paired_blocks_per_replicate": 900,
+    "simulation_replicates": 10000
+  }
+}
