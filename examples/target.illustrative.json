@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.4-draft",
+  "schema_version": "0.5-draft",
   "status": "illustrative",
   "target_id": "example.virtual-board",
   "version": "example-only",

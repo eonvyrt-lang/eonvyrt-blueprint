@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Matter target descriptor (draft illustrative; semantic checks separate)",
+  "title": "Matter target descriptor 0.5 (draft illustrative; semantic checks separate)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.4-draft"
+      "const": "0.5-draft"
     },
     "status": {
       "enum": [
@@ -93,6 +93,12 @@
         "executable": {
           "const": "qemu-system-riscv64"
         },
+        "expected_resolved_executable_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/runner/tools/[A-Za-z0-9._/-]+$",
+          "description": "Expected normalized absolute POSIX path inside the pinned runner's immutable tool mount. The independent runner rejects dot segments/symlinks and compares the resolved path exactly before launch; the profile binds it into launch_config/config_sha256."
+        },
         "version": {
           "type": "string",
           "minLength": 1
@@ -114,6 +120,7 @@
       "required": [
         "runtime",
         "executable",
+        "expected_resolved_executable_path",
         "version",
         "source_revision",
         "binary_sha256",

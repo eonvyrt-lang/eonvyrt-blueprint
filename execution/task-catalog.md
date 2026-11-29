@@ -49,7 +49,7 @@ G0 / ORCH → SEC+QA (required roles; SEC lead) | branch=- | conditional=False
 - 測試合法/非法 state transition、prepared/dispatched crash、hash-link/sequence、同key重放及digest mismatch；unknown 的 result_sha256 必須 null，只可 read-only reconcile 並由獨立 reviewer 確認
 - manual lease 僅可產生隔離 local patch；shared push/commit/integration/merge 與外部 effect 必須重新取得 scheduler lease、核對最新 base/scope 並重跑 review/CI
 - 驗證manual expiry≤5分鐘、60秒heartbeat、不可原地續期及90分鐘/3 attempts總上限；terminal journal quota.consumed不可null
-- 每筆lease符合`schemas/lease.schema.json`；0.4 events中的lease_sha256綁完整canonical record並逐欄核對task/attempt/actor/epoch/provider/expiry/policy/scope/revocation/repository/write-set/base/reservation；runner驗expiry arithmetic、non-null budget caps/atomic reservation與provider狀態
+- 每筆lease符合`schemas/lease.schema.json` draft 0.2；provider_trust綁T008選定policy ID/version/digest、provider ID/identity、key ID及DER-SPKI public-key fingerprint；signature fields須逐欄吻合，僅接受Ed25519或ECDSA-P256-SHA256，unknown algorithm/policy/version/key於dispatch前deny。0.4 events中的lease_sha256綁完整canonical record並逐欄核對task/attempt/actor/epoch/provider/expiry/policy/scope/revocation/repository/write-set/base/reservation；runner驗expiry arithmetic、non-null budget caps/atomic reservation與provider狀態
 
 ## T005 — 固定工具鏈與隔離 CI
 G0 / RELEASE → SEC+QA (required roles; SEC lead) | branch=- | conditional=False
@@ -101,6 +101,7 @@ G0 / ARCH → ARCH+SEC (required roles; SEC floor) | branch=- | conditional=Fals
 - T008為protected architecture/trust-authority change，required roles為ARCH+SEC，須至少兩個author以外且彼此獨立的role approvals；實際review record須符合schemas/review.schema.json，其unique participant identity digests以schema位置契約強制author/reviewer separation
 - G0 execution前驗證已操作external lease provider；若無已部署且可稽核manual tracker，須選定並驗證scheduler/provider。缺少兩者或驗證失敗則G0/T004/T007 BLOCKED；manual tracker只授權local patch，shared write/integration必須scheduler lease
 - 記錄provider identity/deployment-health evidence、lease schema/version、scope/expiry/revocation、epoch/fencing、repo/write-set/base、atomic non-null budget reservation、append-only audit及shared integration authorization；不准候選scheduler自批自身首個整合
+- T008選定並固定versioned provider signing trust-policy ID/version/digest及精確provider/key identity/fingerprint；policy允許算法僅Ed25519/ECDSA-P256-SHA256，schema/runtime拒絕未知算法、policy/version/key mismatch或無效簽章，任何provider未驗證仍BLOCKED
 
 ## T101 — 凍結 EV0 opcode 與 IR RFC
 G1 / ARCH → FORMAL | branch=- | conditional=False
@@ -422,8 +423,8 @@ G3 / ARCH → SEC+ARCH (required roles; SEC lead) | branch=- | conditional=False
 驗收：
 - 鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的欄位有field path、value/source digests、revision/status/method/reviewer及適用unit/time
 - field evidence與target descriptor、simulator binary/config digest一致；required unknown/conflicting/missing欄位拒絕
-- T309同時交付bare-sim profile artifact/schema，凍結完整launch_config；config_sha256 = SHA-256(UTF-8(`eonvyrt-qemu-config-v1\n` || canonical JSON bytes))，依spec/representation.md規則（keys排序、arrays保留順序、無空白/尾換行），內容含原樣argv/允許環境/cwd及firmware/ROM/image/config輸入paths和actual-byte digests；禁止shell expansion或未列輸入
-- target schema 0.4、profile及field evidence綁定相同QEMU executable/version/source revision/binary/config digests；T313 runner重算actual bytes與profile equality
+- T309同時交付bare-sim profile artifact/schema，凍結完整launch_config；config_sha256 = SHA-256(UTF-8(`eonvyrt-qemu-config-v1\n` || canonical JSON bytes))，依spec/representation.md規則（keys排序、arrays保留順序、無空白/尾換行），內容含expected resolved executable path、原樣argv、deny-ambient environment、normalized cwd及firmware/ROM/BIOS/OpenSBI/image/config profile-relative paths與actual-byte digests；禁止shell expansion或未列輸入。`-L` firmware directory需完整逐檔inventory，必需default config亦須明確列入/hash
+- target schema 0.5、profile及field evidence綁定相同QEMU executable/version/source revision/resolved path/binary/config digests；所有路徑正規化並限immutable staging root；T313 runner hash同一immutable staged object後以同identity launch，無法防止hash-to-launch替換即拒絕
 - 不推測真實電路板、不允許實機操作
 
 ## T310 — Matter descriptor 檢查與有限匯入
@@ -465,12 +466,12 @@ G3 / QA → SEC+QA (required roles; SEC lead) | branch=- | conditional=False
 寫入：tests/first-contact/
 交付：tests/first-contact/report.md, tests/first-contact/fixtures.jsonl
 驗收：
-- pin QEMU executable/version/source revision/binary SHA-256、resolved path、exact config SHA-256、boot path與image SHA；target schema 0.4/profile digest一致
+- pin QEMU executable/version/source revision/binary SHA-256、expected resolved path、exact config SHA-256、boot path與image SHA；target schema 0.5/profile digest一致
 - UART 輸出預先凍結的純整數結果；執行有 timeout 並保留 trace
 - 至少20正負fixture；對每個required Matter field path消費T310 duplicate/stale/unknown/conflict/digest-mismatch變體並確認在執行前拒絕，另含unknown register、錯target、超界、禁止真機及非法Genesis manifest；報告逐欄映射拒絕原因
 - field evidence/closure/build evidence綁定同一repo、commit、task/lease、policy/spec/tests、builder/workflow與expected artifact
 - 不宣稱 simulator 等於實體硬體
-- positive pinned-binary fixture；分開negative fixtures測binary_sha256、canonical launch_config/config_sha256、profile artifact/profile digest drift，各自在launch前拒絕並於G3 freeze前驗證。H7 porting-cost claim與Rust no_std comparison deferred，E002/T313僅作sampled feasibility
+- 一個positive pinned-binary/config/profile fixture；每項威脅獨立negative fixture：binary/config/profile digest drift、resolved executable path mismatch、PATH shadow、executable symlink/alias、workdir mismatch、profile-relative input traversal/alias、ambient environment injection、default-config injection、各自獨立的unlisted BIOS、OpenSBI、ROM、kernel/image/initrd/DTB/loader及explicit config input、`-L` inventory missing declared file、`-L` inventory extra undeclared file、hash後QEMU staged-object replacement、hash後firmware/input staged-object replacement；全部launch前拒絕並於G3 freeze前驗證。H7 porting-cost claim與Rust no_std comparison deferred，E002/T313僅作sampled feasibility，不代表G3 readiness
 
 ## T314 — 目標證據鏈與機器碼 refinement 小實驗
 G3 / FORMAL → QA | branch=- | conditional=False
@@ -514,7 +515,7 @@ G4 / EVAL → QA | branch=- | conditional=False
 - 依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate
 - GO必須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；E003不測H2，T302 feature acceptance不是H2 evidence，T302/T405不得報H2 results；其他依凍結門檻給NO-GO/INCONCLUSIVE
 - 分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003
-- 首個model call前凍結generator/version/source digest/seed、候選與拒絕清單、oracle digest、盲化difficulty review和10,000 replicate sensitivity grid；planning scenario下+15pp與cost ratio .70各改善路徑至少80% decision sensitivity，低於門檻的路徑不得支持confirmatory GO
+- 首個model call前凍結60-case generator/seed/oracle與盲化difficulty review；acceptance grid只含11個可行(p0,p1) marginal cells（p0=.50時p1=.45/.50/.60/.65；.70時.65/.70/.80/.85；.90時.85/.90/1.00，排除不可能的.90→1.05），各交叉ICC{.0,.1,.3,.5}和配對依賴λ{.25,.50,.75}共132 cells。λ按Frechet-valid joint mass公式`P11=max(0,p0+p1−1)+λ(min(p0,p1)−max(0,p0+p1−1))`定義，不稱相關係數；成本grid另為ratio{.80,.70}×paired log-cost correlation{.25,.50,.75}×CV{.25,.50,1.0}共18 cells。planning scenario=.70 baseline/.85 alternate/.10 ICC/.50 λ，成本ratio=.70/.50 log-cost correlation/.50 CV；+15pp與.70路徑須≥80% sensitivity，低於門檻不得confirmatory GO
 - runtime/RSS使用三fixture medians的中位數≤1.20×及最大值≤1.50×，不用三個fixture medians估p95；RSS≤1.25×。T404凍結runner/image、CPU、1-core/2-GiB boundary、tools與wrapper/input/output digests；缺pin即BLOCKED/INCONCLUSIVE
 
 ## T406 — 語義版本、遷移及自舉策略

@@ -16,7 +16,7 @@ python3 tools/validate_plan.py --ready
 
 本節只指向 public Blueprint repository，裡面保存 plans、specifications、schemas、examples 及文件。`execution/tasks.json` 的每個 `write_set_repository` 目前都是 `eonvyrt-formal-private`；其 `write_set` / `deliverables`（包括 `orchestrator/`、`ci/` 等路徑）以獨立 private `eonvyrt-lang/eonvyrt` repository 為根，絕不可在 Blueprint checkout 建立。Blueprint 中的 `spec/`、`schemas/` 等是本計畫包自身的內容，不是那些 task outputs。`validate_plan.py` 和 `test_plan.py` 只處理這份計畫包；不會執行任務。
 
-實際派發 task 前，為每個 worker 建立目標 private repository 的獨立 worktree/container clone，確認 repository ID、存取權和 write_set_repository 相符，並把 lease 路徑相對該 root 正規化。Scheduler可用時由原子queue/database產生lease。如果scheduler未可用，只能使用WORKFLOW.md定義的manual fallback：一個外部append-only tracker、單repository單一active lease、每次僅一個worker、明確base commit/actor/attempt/monotonic epoch/write set/budget/expiry，並由獨立coordinator記錄heartbeat和到期。checkout lock file、聊天訊息或agent自述不構成lease；手動lease只能產生隔離local patch，不可push/shared commit、執行外部effect或merge；整合須重新取得scheduler lease並重跑驗證。expired worker只可隔離保留patch。若外部tracker、owner scope、身份或lease狀態不能驗證，標BLOCKED/read-only。若正式repo不可用或無法驗證，不可退回Blueprint checkout寫入。不要在parent初始化repository。只在正確repository、隔離工作目錄及有效lease內stage/commit；不要把ZIP、secret或private-project內容放進Blueprint。
+實際派發task前，為每個worker建立目標private repository的獨立worktree/container clone，確認repository ID、存取權和write_set_repository相符，並把lease路徑相對該root正規化。Scheduler可用時由原子queue/database產生lease。如果scheduler未可用，只能使用WORKFLOW.md定義的manual fallback：一個外部append-only tracker、單repository單一active lease、每次僅一個worker、明確base commit/actor/attempt/monotonic epoch/write set/budget/expiry，並由獨立coordinator記錄heartbeat和到期。Scheduler及manual lease均須符合`schemas/lease.schema.json` draft 0.2並由T008選定的versioned provider trust policy/key identity驗簽；只接受Ed25519與ECDSA-P256-SHA256，未知algorithm/policy/version/key或provider未驗證即BLOCKED。checkout lock file、聊天訊息或agent自述不構成lease；手動lease只能產生隔離local patch，不可push/shared commit、執行外部effect或merge；整合須重新取得scheduler lease並重跑驗證。expired worker只可隔離保留patch。若外部tracker、owner scope、身份或lease狀態不能驗證，標BLOCKED/read-only。若正式repo不可用或無法驗證，不可退回Blueprint checkout寫入。不要在parent初始化repository。只在正確repository、隔離工作目錄及有效lease內stage/commit；不要把ZIP、secret或private-project內容放進Blueprint。
 
 ## 3. 主協調 Agent 的初始任務提示（可直接貼上）
 
@@ -31,7 +31,7 @@ python3 tools/validate_plan.py --ready
 ```
 TASK: <task object from execution/tasks.json>
 REPOSITORY: <verified private checkout/root mapped from TASK.write_set_repository>
-LEASE: <record conforming to schemas/lease.schema.json: id/mode/provider/actor/attempt/monotonic epoch/repository/write_set+digest/base/policy+scope+revocation/issued+expires+TTL/heartbeat/non-null caps+atomic reservation; manual permits local patch only, shared change requires scheduler>
+LEASE: <record conforming to schemas/lease.schema.json draft 0.2: id/mode/provider/actor/attempt/monotonic epoch/repository/write_set+digest/base/policy+scope+revocation/issued+expires+TTL/heartbeat/non-null caps+atomic reservation/provider trust-policy ID+version+digest and provider/key identity+fingerprint/signature using only Ed25519 or ECDSA-P256-SHA256; unknown or unverified provider policy/key/algorithm is BLOCKED; manual permits local patch only, shared change requires scheduler>
 CONTEXT: <frozen spec + dependency artifacts + ADR digests>
 Your role is <owner_role>. Resolve write_set and deliverables only beneath REPOSITORY; never use the Blueprint checkout as a fallback. If the mapped repository is unavailable or cannot be verified, report BLOCKED and do not create the task paths.
 Acceptance is <acceptance>, evaluated by <reviewer_role> and independent CI.

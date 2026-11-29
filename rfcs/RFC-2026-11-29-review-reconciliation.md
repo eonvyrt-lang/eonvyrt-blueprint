@@ -7,6 +7,7 @@ Old baseline: public main commit fe0c557fbaf0ca52da189c964dc2156fffb97f12
 Initial reviewed proposal: 94533418e469a1d77cc38365dec5b647105e809d
 Prior frozen reconciliation head reviewed: 72f1cf8d000d5250729d2f2dbcf93d1cae84c537
 Second frozen head reviewed: 6b49244df6e041845a332f3c28bf146ebdf25885
+Third frozen head reviewed: fbb682033db8248a38e43f1dd3eddbf592cd2bc9
 Proposed digest: recorded by the reviewable pull request commit; this RFC remains unaccepted until independent review.
 
 ## Problem and falsifiable hypothesis
@@ -33,7 +34,7 @@ Alternative 1: retain ambiguous design and resolve at implementation time. Rejec
 
 Alternative 2: expand G1 into multi-module Atlas, remote transactions, capability brokering, persistent effects and general Genesis optimization. Rejected as unnecessary scope; the required behavior is deferred to named later gates.
 
-Stable task IDs, BACKLOG task statuses and the Blueprint package version remain unchanged. Evidence and effect-journal schema drafts are versioned 0.4; other schemas keep their existing versions. Older illustrative artifacts are inspect-only until an explicit migration. No compiler or formal Eonvyrt source is added. The public Blueprint/private formal-repository boundary remains intact.
+Stable task IDs, BACKLOG task statuses and the Blueprint package version remain unchanged. Evidence and effect-journal schema drafts are versioned 0.4, the lease schema is draft 0.2, and the target schema is draft 0.5; other schemas keep their existing versions. Older illustrative artifacts are inspect-only until an explicit migration. No compiler or formal Eonvyrt source is added. The public Blueprint/private formal-repository boundary remains intact.
 
 ## Proof obligations, assumptions, tests and benchmarks
 
@@ -66,3 +67,23 @@ The three read-only reviews identified a protected T008 scheduler-trust classifi
 The latest bounded consistency pass makes T006's direct dependencies exactly the four G0 oracle subjects T002/T004/T005/T008; T001/T003 are explicitly excluded as trial units and denominator sources, with Matter/Genesis evidence left to its G3 tasks. H1 cost-per-accepted includes the same direct and shared-cost allocation rule in benchmark, experiment, task and catalog text. These are planning contracts awaiting independent re-review, not implementation results.
 
 These edits do not change the prior review dispositions: Evaluation's explicit non-assent and dissent remain; architecture's support is conditional on bounded G0/G1 preparation only; execution/security readiness remains withheld. There is still no project-wide readiness consensus, owner scope or non-null USD cap. This revision is a proposal awaiting fresh review of its exact frozen commit; no readiness or implementation claim follows from these planning changes.
+
+### Bounded findings from the fresh review of frozen head `fbb682033db8248a38e43f1dd3eddbf592cd2bc9`
+
+The fresh Evaluation review found an impossible sensitivity cell (baseline acceptance .90 plus a +15pp effect gives 1.05). The benchmark, T405 JSON acceptance and task catalog now enumerate only 11 feasible baseline/effect pairs; paired binary dependence is generated from the Frechet-valid joint-probability interval, not an unconstrained correlation value, and the impossible .90→1.05 cell is excluded. Cost-correlation scenarios remain separate and unchanged.
+
+Execution/security found that the lease signature schema accepted arbitrary non-empty algorithm strings. Lease schema draft 0.2 now permits only Ed25519 and ECDSA-P256-SHA256, binds the signed canonical lease to a T008-selected versioned provider trust policy and exact provider/key identity/fingerprint, and requires T004/T008/WORKFLOW to reject unknown policy, key or algorithm before dispatch. Provider absence or unverified identity remains BLOCKED.
+
+Architecture found remaining QEMU inputs outside the prior digest checks. Target schema 0.5 and the profile/task contracts now bind the expected resolved executable path, normalized workdir and profile-relative inputs; clear ambient environment and deny implicit host/default config; identify BIOS/OpenSBI/ROM/`-L` firmware contents; and require hashing and launch from the same immutable staged bytes or equivalent. T313 names distinct rejection fixtures for path alias/traversal, environment/config injection, undeclared firmware files and hash-to-launch replacement. These contracts still require a future independent runner and do not establish G3 readiness.
+
+The review dispositions remain: architecture conditionally supports only bounded G0/G1 preparation contingent on an operational scheduler, valid owner scope and supplied budget; Evaluation did not assent and expressly dissents from being counted as assent or consensus; Evaluation and execution/security withhold readiness. There is no project-wide readiness consensus, no active owner policy/non-null USD cap, and all tasks remain BACKLOG; T111/T405 remain blocked. This is a plan-only proposal awaiting re-review of its next exact frozen commit.
+
+### Bounded findings from the fresh review of frozen head `fbb682033db8248a38e43f1dd3eddbf592cd2bc9`
+
+Evaluation found that the former `.90` baseline plus `+15pp` cell implied impossible `1.05` acceptance. Benchmark, T405 acceptance, and task catalog now share the 11 feasible baseline/effect pairs only; paired binary dependence uses the Frechet-valid joint-mass parameter `λ`, and the impossible cell is excluded. These are pre-run sensitivity scenarios, not empirical results.
+
+Execution/security found that `lease.schema.json` accepted arbitrary signature-algorithm strings. Draft 0.2 now restricts the enum to Ed25519 and ECDSA-P256-SHA256, binds signature/provider key identity and SPKI fingerprint to a versioned provider trust-policy ID/version/digest, and requires T004/T008/WORKFLOW to reject unselected policies, keys, or algorithms before execution. An absent or unverified provider remains BLOCKED.
+
+Architecture found QEMU execution inputs that were not all bound to the canonical config digest. The target/profile contract now normalizes and binds the working directory and profile-relative paths, the expected resolved executable path, argv and environment, and every BIOS/OpenSBI/ROM/image/config/`-L` firmware input identity. Ambient environment and implicit host/default config are denied; required values/configuration must be explicitly captured in the manifest. The runner hashes staged immutable executable/input bytes and launches those same bytes or refuses to launch. T313 names distinct pre-launch fixtures for path substitution, environment/default-config injection, each undeclared firmware input/inventory, and staged-object replacement, in addition to binary/config/profile digest drift.
+
+The current review dispositions remain unchanged: Architecture conditionally supports bounded G0/G1 preparation only, contingent on a verified operational scheduler, valid owner policy and a supplied non-null USD cap; Evaluation did not assent and expressly dissents from being counted as assent or consensus; Evaluation and execution/security withhold readiness. There is no current project-wide readiness consensus and no G3 readiness claim. All tasks remain BACKLOG; T111/T405 remain BLOCKED until valid owner policy and non-null USD caps are supplied. These edits are a plan-only proposal awaiting fresh review of the next exact frozen commit.
