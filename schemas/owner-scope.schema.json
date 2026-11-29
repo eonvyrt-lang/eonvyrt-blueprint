@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "owner authorization scope record 1-draft",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of canonical JSON excluding scope_digest and signature; recomputed independently."
+    },
+    "issuer_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity_provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "identity_provider",
+        "subject",
+        "key_id"
+      ]
+    },
+    "issued_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revocation_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "allowed_stages": {
+      "type": "array",
+      "items": {
+        "enum": ["G0", "G1", "G2", "G3", "G4", "G5", "G6"]
+      },
+      "uniqueItems": true
+    },
+    "repository_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "write_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repository_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": ["repository_id", "paths"]
+      },
+      "uniqueItems": true
+    },
+    "allowed_destinations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": ["repository", "service", "environment"]
+          },
+          "identity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact canonical repository/service/environment plus ref/path identity; no wildcard or implied destination."
+          }
+        },
+        "required": ["kind", "identity"]
+      },
+      "uniqueItems": true
+    },
+    "allowed_capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "repository_read",
+          "repository_branch_write",
+          "protected_merge",
+          "release_tag",
+          "package_publish",
+          "deploy_nonproduction",
+          "deploy_production",
+          "network_read_allowlisted",
+          "secret_broker_read",
+          "simulator_execute"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "budget_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "resource_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0},
+        "usd_micros": {"type": "integer", "minimum": 0},
+        "wall_ms": {"type": "integer", "minimum": 0},
+        "cpu_millis": {"type": "integer", "minimum": 0},
+        "memory_bytes": {"type": "integer", "minimum": 0},
+        "disk_bytes": {"type": "integer", "minimum": 0}
+      },
+      "required": [
+        "actions",
+        "bytes",
+        "usd_micros",
+        "wall_ms",
+        "cpu_millis",
+        "memory_bytes",
+        "disk_bytes"
+      ]
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "enum": ["Ed25519", "ECDSA-P256-SHA256"]
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signed_scope_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "value_base64": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+        }
+      },
+      "required": [
+        "algorithm",
+        "key_id",
+        "signed_scope_digest",
+        "value_base64"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "policy_id",
+    "scope_version",
+    "scope_digest",
+    "issuer_identity",
+    "issued_at_utc",
+    "expires_at_utc",
+    "revocation_sequence",
+    "allowed_stages",
+    "repository_ids",
+    "write_sets",
+    "allowed_destinations",
+    "allowed_capabilities",
+    "budget_usd",
+    "resource_limits",
+    "signature"
+  ]
+}

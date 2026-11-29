@@ -19,6 +19,7 @@ G0 / SEC → QA | branch=- | conditional=False
 驗收：
 - 界定信任邊界與攻擊情境
 - 預設 deny；owner scope record有版本/digest、有限expiry、撤銷序號、精確destination/capability/resource allowlist與逐action檢查
+- 以 public schemas/owner-scope.schema.json 驗證 security/policy.json；只接受allowlisted簽章算法並以可信身份provider核驗issuer及key，signature.key_id須等於issuer key_id、signed_scope_digest須等於重算後scope_digest（canonical JSON排除scope_digest/signature）；task scope最多24h、release scope最多168h，renewal必須建立新version/digest；每action前查fresh revocation sequence、UTC expiry、stage、精確repository/write-set/destination/capability與action/byte/USD-micro/wall-time/CPU/memory/disk limits；不匹配、超期、撤銷、缺欄位、wildcard/路徑逃逸或未知capability一律deny。
 - 無有效policy record時無dispatch、release、publish、deployment或physical capability
 
 ## T003 — 預註冊 pilot 與基線
@@ -27,7 +28,7 @@ G0 / EVAL → QA | branch=- | conditional=False
 寫入：benchmarks/protocol/
 交付：benchmarks/protocol/protocol.md, benchmarks/protocol/cases.jsonl
 驗收：
-- 凍結24個新合成候選task cases（16 core、8 maintenance）× 3個固定model families × S0/S1/S2 = 216個case-family-seed cells；僅定義完整矩陣，不執行model trials
+- 凍結恰24個新合成候選task cases（16 core、8 maintenance）× 3個固定model families × S0/S1/S2 = 216個case-family-seed cells；僅定義完整矩陣，不執行model trials
 - 從候選池事前固定4個First Thought pilot cases及20個保留案例；E001只用S0/S1，S2與保留案例不得事後替換或混入
 - 固定metrics、paired arms、budget formula、排除規則、holdout保管及go/no-go/inconclusive門檻
 - 不聲稱已有結果
@@ -44,6 +45,8 @@ G0 / ORCH → SEC | branch=- | conditional=False
 - 實際可執行 lease/epoch/budget reserve/recovery 測試，而非僅規格文件；worker 無整合憑證
 - 無可用scheduler時使用外部append-only manual lease record並序列化為每repository單一active lease；沒有可審計tracker則BLOCKED
 - 依schemas/effect.schema.json測試durable journal、per-action reauthorization、同一logical action重用idempotency key、crash後unknown outcome停止且不得auto-retry
+- 測試合法/非法 state transition、prepared/dispatched crash、hash-link/sequence、同key重放及digest mismatch；unknown 的 result_sha256 必須 null，只可 read-only reconcile 並由獨立 reviewer 確認
+- manual lease 僅可產生隔離 local patch；shared push/commit/integration/merge 與外部 effect 必須重新取得 scheduler lease、核對最新 base/scope 並重跑 review/CI
 
 ## T005 — 固定工具鏈與隔離 CI
 G0 / RELEASE → SEC | branch=- | conditional=False
@@ -56,6 +59,7 @@ G0 / RELEASE → SEC | branch=- | conditional=False
 - 提供可執行 test command
 - 實際執行乾淨 runner 測試、退出碼及不可變 evidence；未建立外部服務時採本地獨立 runner
 - build evidence綁定repo identity+commit、task/attempt/lease epoch、policy/spec/test digests、builder/workflow digests及task預期artifact identity與實際digest
+- evidence schema draft 0.4 必須要求 build_sha256（canonical build-input digest，獨立於builder/artifact digest）並綁定 task 預期 artifact name/path/kind/contract digest與實際 artifact digest；snapshot 漂移即須重跑
 
 ## T006 — 建立獨立 oracle 與測試權限
 G0 / QA → ARCH | branch=- | conditional=False
@@ -63,7 +67,7 @@ G0 / QA → ARCH | branch=- | conditional=False
 寫入：tests/oracle/
 交付：tests/oracle/README.md, tests/oracle/manifest.json
 驗收：
-- 凍結正負例、hidden suite與至少60個非等價mutants；每個mutant在執行前由獨立QA標 severity
+- 凍結正負例、hidden suite與至少70個非等價mutants；七類各至少10個：evidence/spec/artifact digest、lease epoch/expiry/write-set/CAS、owner identity/signature/expiry/revocation、capability/destination/quota、Matter stale/unknown/conflict與Genesis provider/closure、effect journal/idempotency/crash/unknown、oracle/test/policy tampering與reviewer separation；每個mutant由獨立QA事前標severity
 - 作者不能改 oracle
 - Critical/High mutant false acceptance=0，整體mutation detection至少95%；違反即G0 no-go
 
@@ -117,6 +121,7 @@ G1 / IR → QA | branch=- | conditional=False
 - round-trip golden
 - 拒絕 duplicate keys/unknown op/深度超額
 - hash 穩定
+- G1 每份 exchange unit 恰一個 module；正例僅含同module local calls/frozen EV0 intrinsics；拒絕 import 宣告與跨-module call，除非後續 RFC/task 加入對應正負 fixtures
 
 ## T104 — 整數及 CFG conformance corpus
 G1 / QA → FORMAL | branch=- | conditional=False
@@ -148,6 +153,7 @@ G1 / BACKEND → QA | branch=- | conditional=False
 - fuel/stack trap
 - 使用凍結 generator 版本與 generator seed values 0–999，重播恰好 1,000 個 bounded pure-core programs；每個 program 遵守 T103 的 byte/node/depth limits 及凍結 fuel cap
 - 這 1,000 個是 interpreter 的 deterministic software fixtures，不是 T003/E001 benchmark cases、model trials 或額外研究樣本；固定 generator/seed/input/output digests
+- G1 interpreter 僅執行單module中的 local calls/frozen EV0 intrinsics；拒絕 imported/cross-module call，1,000 fixtures 不引入多模組/import semantics
 
 ## T107 — 純片段 preservation/progress 初步證明
 G1 / FORMAL → SEC | branch=- | conditional=False
@@ -411,21 +417,22 @@ G3 / IR → SEC | branch=- | conditional=False
 寫入：crates/matter/
 交付：crates/matter/Cargo.toml, crates/matter/tests/
 驗收：
-- 驗證 memory ranges、access width、side effect、IRQ 與 capability closure
+- 驗證 memory ranges、access width、side effect、IRQ 與 capability closure；每個 execution-relevant field path 恰一個 active field-evidence claim，value digest 必須吻合 descriptor
 - SVD/DT 任選一個有限匯入樣例，未知保留，不自行填值
-- field evidence value digest須吻合target descriptor欄位
-- 負例：overlap、overflow、read-clear、reserved bits、digest mismatch
+- 每個 required field path 都有 duplicate-active-claim、stale source revision/config digest、unknown status、conflicting values、value-digest mismatch 負例；拒絕需列精確 field path/reason
 
 ## T311 — Genesis 最小 boot/runtime 組合
 G3 / RUNTIME → FORMAL | branch=- | conditional=False
 依賴：T309, T310, T211；需求：R20, R21, R23
 寫入：crates/genesis/, targets/boot/
-交付：crates/genesis/Cargo.toml, targets/boot/manifest.json, targets/boot/tests/
+交付：crates/genesis/Cargo.toml, crates/genesis/schema/catalog.schema.json, crates/genesis/schema/provider-lock.schema.json, crates/genesis/schema/boot-recipe.schema.json, targets/boot/manifest.json, targets/boot/tests/
 驗收：
 - closure由requested roots/capabilities作transitive requires；只接受approved catalog及exact component version+digest
 - missing provider、ambiguous provider、cycle、conflict、overlap、target mismatch、未核准effects均拒絕；不得以latest/highest privilege自動選擇，未解tie需明確lock
 - manifest固定catalog digest、resolver version、closure digest、component set與deterministic topological boot order
 - 無OS syscall/動態依賴；列出boot ROM/firmware
+- 交付並驗證 catalog、exact provider-lock、boot-recipe 三個獨立 schema；public schemas/genesis.schema.json 僅是 closure output schema，不替代私有專案的輸入/recipe schemas
+- boot recipe 由 frozen closure/lock/target/profile digest 重建，明示 entry/stack/sections/trap/UART/imports/ROM-firmware；schema/evidence 缺失不得進 T312
 
 ## T312 — 受限 RISC-V codegen 與啟動映像
 G3 / BACKEND → FORMAL | branch=- | conditional=False
@@ -445,7 +452,7 @@ G3 / QA → SEC | branch=- | conditional=False
 驗收：
 - pin QEMU、boot path、image SHA；OS 無依賴證據
 - UART 輸出預先凍結的純整數結果；執行有 timeout 並保留 trace
-- 至少 20 正負 fixture；未知 register、錯 target、超界、禁止真機、非法 manifest 均拒絕
+- 至少20正負fixture；對每個required Matter field path消費T310 duplicate/stale/unknown/conflict/digest-mismatch變體並確認在執行前拒絕，另含unknown register、錯target、超界、禁止真機及非法Genesis manifest；報告逐欄映射拒絕原因
 - field evidence/closure/build evidence綁定同一repo、commit、task/lease、policy/spec/tests、builder/workflow與expected artifact
 - 不宣稱 simulator 等於實體硬體
 
@@ -485,13 +492,14 @@ G4 / EVAL → QA | branch=- | conditional=False
 寫入：benchmarks/results/
 交付：benchmarks/results/raw.jsonl, benchmarks/results/report.md
 驗收：
-- 正式60個新合成cases（40 core/20 maintenance）× 3個固定model families × 5個matched repetitions R0-R4 × 2 arms，共900 paired blocks/1800 arm trials；失敗納入分母
-- Free-choice另用60個frozen synthetic prompts × 3 families = 180 choices，不混入強制比較主要終點；樣本不足只可pilot-only/inconclusive，不算superiority pass
+- 正式樣本恰為60個新合成cases（固定40 core/20 maintenance；不得用至少60、擴增或結果後替換）× 3個固定model families × 5個matched repetitions R0-R4 × 2 arms，共900 paired blocks/1800 arm trials；失敗納入分母
+- Free-choice獨立exploratory cohort恰60個frozen prompts × 3 families = 180 choices；選項限Eonvyrt/pinned Rust/兩者皆不偏好/資訊不足或無法選擇，報各選項count及占180已送達比例；無效/空白列入分母且不算有效偏好，自由文字不評分；confirmatory H8 deferred
 - T405須在第一個model call前凍結每arm time cap、含180 free-choice calls的總wall-time上限、價格鎖與非null owner-approved USD cap；目前budget_usd為null，禁止正式paid run
 - 依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate
-- GO必須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；其他依凍結門檻給NO-GO/INCONCLUSIVE
+- GO必須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；T302/H2僅對實際sampled cases下結論，廣泛泛化deferred；其他依凍結門檻給NO-GO/INCONCLUSIVE
 - 分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003
-- 以至少60 core/maintenance 題與預先登記門檻作 G4 決策
+- 首個model call前凍結generator/version/source digest/seed、候選與拒絕清單、oracle digest、兩名盲化QA按凍結三維0–2 rubric評分及難度分層（每層恰20；core/maintenance配置14/6、13/7、13/7），並提供10,000模擬資料集power/sensitivity（baseline acceptance 0.50/0.70/0.90、case-cluster ICC 0.0/0.1/0.3/0.5）；不得事後增樣本或改門檻
+- runtime/RSS使用benchmark.md列名三個凍結fixtures、pinned hyperfine與GNU /usr/bin/time -v；T404凍結Linux x86-64 runner/image、CPU、1-core/2-GiB boundary、tool binaries、wrapper/input/output digests及量測程序；缺pin即BLOCKED/INCONCLUSIVE，不可換工具或省略超限case
 
 ## T406 — 語義版本、遷移及自舉策略
 G4 / ARCH → FORMAL | branch=- | conditional=False

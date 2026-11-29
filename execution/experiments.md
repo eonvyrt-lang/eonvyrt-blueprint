@@ -27,13 +27,13 @@ Question: 在中性提示與等資源條件下，模型是否選擇 Eonvyrt，�
 | ID | Gate and evidence | Falsifier or deferral |
 |---|---|---|
 | H1 結構化 edits 減少無效修改/重試 | G1 E001/T111；paired JSON vs Relay edit arms，共享 discovery context；invalid edit、accepted rate、repair round/cost。支持需達 benchmark.md 預註冊的改善門檻。 | 未達改善門檻即不支持 H1；Relay 造成 feasibility no-go 時停 G1 或走新 RFC，不稱有益。 |
-| H2 dependency slice 降低 context | G3 T302；對同一 frozen task 比較完整 module context 與 Atlas query slice，記 input/cache bytes、延遲、遺漏依賴/錯誤率。 | 任一 required dependency 遺漏即 no-go；有效工作量下 context/cost 無改善則 H2 未獲支持。G1 不做跨模組 slice，明確 deferred 到 G3。 |
+| H2 dependency slice 降低 context | G3 T302；對 frozen sampled task cases 比較完整 module context 與 Atlas query slice，記 input/cache bytes、延遲、遺漏依賴/錯誤率。 | 任一 required dependency 遺漏即 no-go；有效工作量下 context/cost 無改善則只在該樣本不支持 H2。G1 不做跨模組 slice；對未抽樣任務的泛化與節省主張 deferred，需另有代表性母體及獨立 protocol。 |
 | H3 獨立 evidence/capability 降低逃逸 defect | G0 T004/T006、G2 T205、G3 T305/T307；frozen policy/evidence mutations、權限負例、effect journal replay、stale lease/false acceptance。 | Critical/High false acceptance 必須為 0；違規即停 gate/incidence response。此為預期風險緩解，不代表已證實一般安全性。 |
 | H4 多 Agent 提升同預算 throughput | G4 不納入主 endpoint；待 G4 後另立有固定總預算的 paired study（單 Agent vs 多 Agent），記 accepted tasks、cost/accepted、latency、handoff、lock/conflict。 | 當前明確 deferred；未完成獨立研究不宣稱 throughput 提升，也不擴並行。 |
 | H5 共用語義可跨域 | G4 T401/T407 只驗 SYSTEM core demo；若 G5 選一域，再以該域專屬 contract/fixtures 與成熟 baseline 驗證。 | G4 不支持 UI/Tensor/其他 domain 泛化。G5 未獲獨立批准或某 domain 未選，即 deferred；未過該域契約就否定該域 claim。 |
 | H6 新模型可用自我描述冷啟動 | G1 E001/T110/T111；各 frozen model family 的成功率、describe/query 使用量、context bytes、錯誤，只作描述性可行性觀察。 | E001 沒有「無 introspection」對照，不能作 introspection 的因果或增益 claim。若所需資訊無法探索或 pilot no-go/inconclusive，H6 不支持，停在 G1/縮小 Relay；結果只對凍結模型版本。 |
 | H7 hardware model + Genesis closure 降低 porting cost | G3 E002/T309–T314；同一 QEMU profile 與 Rust no_std 對照、兩次乾淨 build、target field evidence、closure/linker/import/trace 和成本。 | required field unknown/conflicting、closure 不可重播、boot mismatch 或安全 fixture false acceptance 皆 no-go；單次 QEMU pilot 不外推真實硬體。 |
-| H8 模型自由選時會選 Eonvyrt | G4 E003/T405 的 180 choice trials，與 forced arms 分開；選擇率、理由、family/task strata，以描述性 95% task-clustered CI 報告。 | 若 CI 上界 ≤50%，此 frozen cohort 未呈現偏好訊號；其他結果只屬 exploratory，不解鎖 gate 或 superiority claim。Confirmatory claim deferred，須另立 protocol 並凍結 multiple-comparison policy。 |
+| H8 模型自由選時會選 Eonvyrt | G4 E003/T405 的 180 choice trials，與 forced arms 分開；固定選項為 Eonvyrt、pinned Rust baseline、兩者都不偏好、資訊不足/無法選擇。只報每選項次數/占全部已送達 trials 比例與 60-task-clustered descriptive CI；無效/空白計入分母且沒有有效偏好，自由文字理由不評分。 | 若 CI 上界 ≤50%，此 frozen cohort 未呈現偏好訊號；其他結果只屬 exploratory，不解鎖 gate 或 superiority claim。Confirmatory H8 明確 deferred，需另立 protocol、power analysis 並凍結 multiple-comparison policy。 |
 
 ## 執行後決策與紀錄
 

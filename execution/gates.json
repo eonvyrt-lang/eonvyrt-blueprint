@@ -7,10 +7,10 @@
   "all_status": "BACKLOG",
   "dispatch_requires_owner_authorization": true,
   "owner_scope_contract": {
-    "contract_version": "1",
     "active_policy": null,
     "default": "deny",
     "required_record_fields": [
+      "schema_version",
       "policy_id",
       "scope_version",
       "scope_digest",
@@ -24,7 +24,8 @@
       "allowed_destinations",
       "allowed_capabilities",
       "budget_usd",
-      "resource_limits"
+      "resource_limits",
+      "signature"
     ],
     "maximum_validity_hours": {
       "task_scope": 24,
@@ -46,7 +47,11 @@
     "baseline_allowed_destinations": [],
     "baseline_allowed_capabilities": [],
     "physical_device_capability_allowed": false,
-    "expiry_or_revocation": "Deny every new action immediately; invalidate outstanding tokens and require a fresh policy version/digest."
+    "expiry_or_revocation": "Deny every new action immediately; invalidate outstanding tokens and require a fresh policy version/digest.",
+    "schema_ref": "../schemas/owner-scope.schema.json",
+    "signature_required": true,
+    "scope_digest_rule": "SHA-256 over canonical owner-scope JSON excluding scope_digest and signature; issuer identity and signature verification are independent runtime checks.",
+    "schema_version": "1"
   },
   "action_authorization": {
     "default": "deny",

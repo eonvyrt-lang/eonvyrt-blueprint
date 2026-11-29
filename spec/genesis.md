@@ -3,7 +3,7 @@ Genesis 不發明任意新 OS；以受控組件 manifest 產生必要 runtime cl
 
 ## Deterministic G3 closure contract
 
-Inputs are approved target/profile/program/resource-policy digests, requested root components and capabilities, a frozen approved component-catalog digest, resolver algorithm version and an exact component lock (ID/version/content digest). Catalog entries state provides/requires/conflicts, target predicate, effects/capabilities, memory bounds, boot constraints, provenance/evidence and approval status. Only entries whose digest and target predicate match and whose effects/resources fit both request and active policy are candidates.
+Inputs are approved target/profile/program/resource-policy digests, requested root components and capabilities, a frozen approved component-catalog digest, resolver algorithm version and an exact provider lock (ID/version/content digest for every selected provider). Catalog entries state provides/requires/conflicts, target predicate, effects/capabilities, memory bounds, boot constraints, provenance/evidence and approval status. Only entries whose digest and target predicate match and whose effects/resources fit both request and active policy are candidates. T311 in the separate private formal project must define and validate distinct catalog, provider-lock and boot-recipe schemas before resolver implementation. Public `schemas/genesis.schema.json` specifies only the closure output record; it is illustrative planning material, not any of those private input/recipe schemas and not an execution artifact.
 
 Resolution is deterministic and bounded:
 
@@ -18,6 +18,6 @@ The closure digest is domain-separated over the canonical inputs and selected ou
 
 Generated linker recipe/startup plan states memory initialization, stack alignment, entry, trap policy, firmware/ROM assumptions and UART I/O. No runtime requirement means no component. Requested capability does not become a runtime grant; host authorization remains an independent per-action check.
 
-Output: closure IDs/digests、catalog/resolver/target/profile/program/resource-policy digests、boot recipe、artifact digest（build 後由 evidence 外置）、map/layout、assumptions、effect/capability list、verification obligations。Build evidence亦綁repository+commit、task/lease、policy/spec/tests、builder/workflow和expected artifact。不要在 image 中嵌入自己的 hash 造成循環。兩次獨立乾淨 build 比較；不一致須解釋或fail。Fail: E_ENV_MISSING / E_ENV_AMBIGUOUS / E_ENV_CYCLE / E_ENV_CONFLICT / E_TARGET_UNKNOWN / E_CAP_DENIED / E_LAYOUT / E_BOOT_UNSUPPORTED。驗收T311/T313；schema/example只是格式示意，不是實際boot image。
+Output: closure IDs/digests、catalog/resolver/target/profile/program/resource-policy digests、schema-valid boot recipe digest、artifact digest（build 後由 evidence 外置）、map/layout、assumptions、effect/capability list、verification obligations。Build evidence亦綁repository+commit、task/lease、policy/spec/tests、builder/workflow/build digest和expected artifact。不要在 image 中嵌入自己的 hash 造成循環。兩次獨立乾淨 build 比較；不一致須解釋或fail。Fail: E_ENV_MISSING / E_ENV_AMBIGUOUS / E_ENV_CYCLE / E_ENV_CONFLICT / E_TARGET_UNKNOWN / E_CAP_DENIED / E_LAYOUT / E_BOOT_UNSUPPORTED。驗收T311/T313；公開closure schema/example只是格式示意，不是實際boot image。
 
 遠期可選 memory allocator、network stack、scheduler、driver、RTOS/LibOS；每個 component 附獨立契約及安全證據。不要把自動 runtime composition 當作自動安全性或全域最小解證明。物理部署不在本基線授權。

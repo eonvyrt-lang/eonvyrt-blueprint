@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "durable effect journal event 0.3-draft",
+  "title": "durable effect journal event 0.4-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.3-draft"
+      "const": "0.4-draft"
     },
     "journal_event_id": {
       "type": "string",
@@ -124,7 +124,8 @@
         "string",
         "null"
       ],
-      "pattern": "^[a-f0-9]{64}$"
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Null whenever state is unknown or a reconciled action is confirmed_not_applied; a confirmed_succeeded result carries its digest."
     },
     "reconciliation": {
       "type": "object",
@@ -193,19 +194,31 @@
       "additionalProperties": false,
       "properties": {
         "actions": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         },
         "bytes": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         },
         "usd_micros": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         },
         "wall_ms": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0
         }
       },
@@ -225,14 +238,124 @@
             "const": "reconciled"
           }
         },
-        "required": ["state"]
+        "required": [
+          "state"
+        ]
       },
       "then": {
-        "required": ["reconciliation"]
+        "required": [
+          "reconciliation"
+        ]
       },
       "else": {
         "not": {
-          "required": ["reconciliation"]
+          "required": [
+            "reconciliation"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "prepared",
+              "dispatched",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          },
+          "reconciliation": {
+            "properties": {
+              "outcome": {
+                "const": "confirmed_not_applied"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reconciliation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          },
+          "reconciliation": {
+            "properties": {
+              "outcome": {
+                "const": "confirmed_succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reconciliation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
         }
       }
     }

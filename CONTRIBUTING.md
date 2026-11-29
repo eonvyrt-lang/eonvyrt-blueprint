@@ -20,3 +20,18 @@ This repository's Blueprint contents are licensed under Apache-2.0; see the root
 ## Review
 
 Changes to acceptance criteria, gates, threat assumptions, schemas, or source attribution require independent review. The author does not approve their own work. Preserve stable IDs and explicit `unknown` states. A passing evidence gate does not itself authorize publication outside the project's established scope.
+
+### Review quorum and validation when CI is absent
+
+The task/policy names the required reviewer roles and risk tier before review begins. A protected authorization/effect contract or enforcement change requires two distinct reviewers who are not the author, including one SEC or FORMAL-equivalent reviewer; a lower-risk documentation-only clarification requires one independent reviewer unless it changes a protected contract. Any unresolved blocking finding means review is not complete. Additional requested reviewers are advisory unless explicitly assigned a required role; quorum does not require unanimous approval from every requested reviewer.
+
+When CI is unavailable for a documentation-only proposal, run this reproducible static path from the repository root (Python 3 available as `python` and Git required):
+
+```sh
+python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json') if '.git' not in p.parts]; print('JSON parse: PASS')"
+python -c "import csv,pathlib,sys; files={p.as_posix() for p in pathlib.Path('.').rglob('*') if p.is_file() and '.git' not in p.parts}; rows={r['path'] for r in csv.DictReader(open('research/provenance.csv',encoding='utf-8',newline=''))}; missing=sorted(files-rows); print('provenance missing:',missing); sys.exit(bool(missing))"
+python -c "import hashlib,pathlib,sys; root=pathlib.Path('.'); lines=(root/'SHA256SUMS').read_text(encoding='utf-8').splitlines(); records=[line.split('  ',1) for line in lines]; bad=[path for expected,path in records if not (root/path).is_file() or hashlib.sha256((root/path).read_bytes()).hexdigest()!=expected]; listed={path for _,path in records}; missing=sorted(p.as_posix() for p in root.rglob('*') if p.is_file() and '.git' not in p.parts and p.name!='SHA256SUMS' and p.as_posix() not in listed); print('SHA256SUMS bad:',bad,'missing:',missing); sys.exit(bool(bad or missing))"
+git diff --check
+```
+
+Record every command and exit code in the proposal. This path checks JSON syntax, provenance coverage, byte integrity and whitespace only; it is not a substitute for implementation tests, proofs, runtime evidence, or a passing project gate. Authorization/effect enforcement code and release changes remain in their risk tier and require the pinned CI/runner and protected-change review; absent CI leaves them blocked.

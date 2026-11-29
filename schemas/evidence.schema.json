@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "evidence attestation 0.3-draft",
+  "title": "evidence attestation 0.4-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -9,7 +9,7 @@
       "minLength": 1
     },
     "contract_version": {
-      "const": "0.3-draft"
+      "const": "0.4-draft"
     },
     "repository_id": {
       "type": "string",
@@ -191,6 +191,11 @@
     "source_model_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "build_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Domain-separated digest of canonical build inputs; distinct from builder_sha256 and artifact_sha256."
     }
   },
   "required": [
@@ -222,6 +227,7 @@
     "workflow_sha256",
     "builder_id",
     "builder_sha256",
-    "expected_artifact"
+    "expected_artifact",
+    "build_sha256"
   ]
 }

@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Genesis closure plan (draft illustrative)",
+  "title": "Genesis closure output record (public planning schema; draft illustrative)",
+  "description": "Public Blueprint schema for the resolved closure output only; it is not the private implementation's component catalog, exact provider-lock, or boot-recipe input schema.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
