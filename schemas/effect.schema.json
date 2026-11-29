@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "durable effect journal event 0.5-draft",
+  "title": "durable effect journal event 0.6-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.5-draft"
+      "const": "0.6-draft"
     },
     "journal_event_id": {
       "type": "string",
@@ -97,7 +97,8 @@
     },
     "action_sha256": {
       "type": "string",
-      "pattern": "^[a-f0-9]{64}$"
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For capability=model-call, SHA-256 over the exact provider_request object using the fixed T405 provider-request domain and RFC 8785 JCS UTF-8 canonicalization. Must equal the digest of the request carried by the signed call attestation and the exact observed provider request; this is the prepared action identity. Other capabilities use their separately frozen action contract."
     },
     "quota": {
       "type": "object",
@@ -163,6 +164,17 @@
         "null"
       ],
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "provider_request": {
+      "$ref": "#/$defs/canonical_provider_request"
+    },
+    "provider_request_digest_algorithm": {
+      "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+      "description": "For T405 model-call events, exact digest algorithm for provider_request and action_sha256."
+    },
+    "provider_request_digest_domain_separator": {
+      "const": "eonvyrt-t405-provider-request-v1\n",
+      "description": "For T405 model-call events, exact UTF-8 domain separator prepended to canonical provider_request bytes."
     }
   },
   "$defs": {
@@ -233,6 +245,52 @@
         "usd_micros",
         "wall_ms"
       ]
+    },
+    "canonical_provider_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Access-controlled immutable payload reference; never raw prompt or payload bytes."
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of exact provider payload bytes, retained as a digest only."
+        }
+      },
+      "required": [
+        "model_call_id",
+        "provider_id",
+        "provider_policy_sha256",
+        "model_id",
+        "model_configuration_sha256",
+        "payload_ref",
+        "payload_sha256"
+      ],
+      "description": "For T405 model-call capability this closed object is the canonical provider request identity; hash its RFC 8785 JCS UTF-8 bytes prefixed with eonvyrt-t405-provider-request-v1 plus one LF. No prompt/payload bytes are stored here."
     }
   },
   "allOf": [
@@ -407,36 +465,91 @@
       },
       "then": {
         "required": [
-          "model_call_id"
+          "model_call_id",
+          "provider_request",
+          "provider_request_digest_algorithm",
+          "provider_request_digest_domain_separator"
         ],
         "properties": {
           "quota": {
             "properties": {
               "limits": {
                 "properties": {
-                  "actions": { "const": 1 },
-                  "usd_micros": { "minimum": 1 },
-                  "wall_ms": { "minimum": 1 }
+                  "actions": {
+                    "const": 1
+                  },
+                  "usd_micros": {
+                    "minimum": 1
+                  },
+                  "wall_ms": {
+                    "minimum": 1
+                  }
                 },
-                "required": ["actions", "usd_micros", "wall_ms"]
+                "required": [
+                  "actions",
+                  "usd_micros",
+                  "wall_ms"
+                ]
               },
               "reserved": {
                 "properties": {
-                  "actions": { "const": 1 },
-                  "usd_micros": { "minimum": 1 },
-                  "wall_ms": { "minimum": 1 }
+                  "actions": {
+                    "const": 1
+                  },
+                  "usd_micros": {
+                    "minimum": 1
+                  },
+                  "wall_ms": {
+                    "minimum": 1
+                  }
                 },
-                "required": ["actions", "usd_micros", "wall_ms"]
+                "required": [
+                  "actions",
+                  "usd_micros",
+                  "wall_ms"
+                ]
               }
             },
-            "required": ["reservation_id", "limits", "reserved"]
+            "required": [
+              "reservation_id",
+              "limits",
+              "reserved"
+            ]
+          },
+          "provider_request": {
+            "$ref": "#/$defs/canonical_provider_request"
+          },
+          "provider_request_digest_algorithm": {
+            "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)"
+          },
+          "provider_request_digest_domain_separator": {
+            "const": "eonvyrt-t405-provider-request-v1\n"
           }
         }
       },
       "else": {
         "not": {
-          "required": [
-            "model_call_id"
+          "anyOf": [
+            {
+              "required": [
+                "model_call_id"
+              ]
+            },
+            {
+              "required": [
+                "provider_request"
+              ]
+            },
+            {
+              "required": [
+                "provider_request_digest_algorithm"
+              ]
+            },
+            {
+              "required": [
+                "provider_request_digest_domain_separator"
+              ]
+            }
           ]
         }
       }

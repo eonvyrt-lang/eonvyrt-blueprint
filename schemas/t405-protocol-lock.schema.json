@@ -66,29 +66,29 @@
           "const": "eonvyrt-t405-sensitivity-v1.3\n"
         },
         "expected_artifact_sha256": {
-          "const": "0adf05fae03fc4f2cfd7310a75e2b36a225b5452f597e3f4144a5c94a755d3b6"
+          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412"
         },
         "expected_matrix_schema_sha256": {
-          "const": "636f56f4084b6ba0c66c56eec513307b6f197b0027a6fe091978be99d66aedda"
+          "const": "44a9f02520cbc84fb7b4517bda5688b6c2d6f9937bfa8d8ae8a66e6dbf9654a8"
         },
         "expected_validation_report_schema_sha256": {
           "pattern": "^[a-f0-9]{64}$",
           "type": "string"
         },
         "expected_call_attestation_schema_sha256": {
-          "const": "74efc989908d186e71c66f278ac75e71fad6900bff04fca112902fd54942dc12"
+          "const": "b3821ccc54a866689239f4b8cef87c48aa4f2ee7a5027470f62f5e02932874af"
         },
         "expected_effect_schema_sha256": {
-          "const": "7b5e1a803f9660398a3048ab3514812acbbca9ddafe5166bd7dd6c139f1b5232"
+          "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
         },
         "expected_evidence_schema_sha256": {
-          "const": "feec64ae46e87174bbcfabc37ff9e81bf989a663f27ff04c3ac30e345c1eea3c"
+          "const": "b950c792c0414aec5468c3e8e3e731b3401cf8deb67db3097dad86461916048e"
         },
         "expected_review_schema_sha256": {
           "const": "bbaed3ad46de896fb200531cc015faa15fc782d762e4b94ad75615d750265feb"
         },
         "expected_task_schema_sha256": {
-          "const": "3859c3058c004b3650c57f889c9841e4d3c0bdb74de7969513b75665e9e605aa"
+          "const": "492ed8e62987f6c9f73a87372b5d69c172bc622197dccbaa1c5b0985945412b5"
         },
         "matrix_schema_path": {
           "const": "schemas/t405-sensitivity-matrix.schema.json"
@@ -142,34 +142,173 @@
     "per_call_authorization": {
       "additionalProperties": false,
       "properties": {
-        "required_before_every_model_call": { "const": true },
-        "output_path": { "const": "benchmarks/results/model-call-attestations.jsonl" },
-        "attestation_schema_path": { "const": "schemas/t405-call-attestation.schema.json" },
-        "attestation_schema_version": { "const": "1.2" },
-        "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" },
-        "deny_on_any_missing_stale_revoked_or_mismatched_field": { "const": true },
-        "expected_equals_observed_for_every_bound_value": { "const": true },
-        "each_binding_equality_must_have_machine_readable_pass_status": { "const": true },
-        "all_required_check_results_must_pass_before_allow": { "const": true },
-        "attestation_must_bind_exact_pass_matrix_validation_artifact_digest": { "const": true },
-        "one_unique_attestation_required_per_actual_model_call_id": { "const": true },
-        "one_unique_prepared_effect_reservation_required_per_actual_model_call_id": { "const": true },
-        "prepared_reservation_requires_actions_equal_one_and_positive_usd_micros_and_wall_ms": { "const": true },
-        "no_paid_provider_call_without_successful_atomic_reservation": { "const": true },
-        "call_attestation_binds_reservation_action_idempotency_and_prepared_event_digest": { "const": true },
-        "unknown_or_dispatched_outcome_cannot_be_replayed_without_independent_reconciliation": { "const": true },
-        "T405_prompt_retry_after_dispatch_makes_cohort_inconclusive": { "const": true },
-        "record_id_and_model_call_id_must_be_unique_in_jsonl": { "const": true },
-        "same_immutable_validated_snapshot_through_dispatch": { "const": true },
-        "provider_and_model_policy_must_be_current_verified_and_in_scope": { "const": true },
-        "task_usd_cap_must_be_non_null_and_positive": { "const": true },
-        "author_reviewer_principals_must_be_trusted_distinct_and_role_covered": { "const": true },
-        "attestation_must_be_authenticated_by_trusted_runner": { "const": true },
-        "signature_canonicalization": { "const": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8, duplicate JSON object keys rejected" },
-        "signature_domain_separator": { "const": "eonvyrt-t405-call-attestation-v1\n" },
-        "signature_covers_complete_record_except_signature_including_dispatch_decision": { "const": true }
+        "required_before_every_model_call": {
+          "const": true
+        },
+        "output_path": {
+          "const": "benchmarks/results/model-call-attestations.jsonl"
+        },
+        "attestation_schema_path": {
+          "const": "schemas/t405-call-attestation.schema.json"
+        },
+        "attestation_schema_version": {
+          "const": "1.3"
+        },
+        "required_check_list_sha256": {
+          "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+        },
+        "deny_on_any_missing_stale_revoked_or_mismatched_field": {
+          "const": true
+        },
+        "expected_equals_observed_for_every_bound_value": {
+          "const": true
+        },
+        "each_binding_equality_must_have_machine_readable_pass_status": {
+          "const": true
+        },
+        "all_required_check_results_must_pass_before_allow": {
+          "const": true
+        },
+        "attestation_must_bind_exact_pass_matrix_validation_artifact_digest": {
+          "const": true
+        },
+        "one_unique_attestation_required_per_actual_model_call_id": {
+          "const": true
+        },
+        "one_unique_prepared_effect_reservation_required_per_actual_model_call_id": {
+          "const": true
+        },
+        "prepared_reservation_requires_actions_equal_one_and_positive_usd_micros_and_wall_ms": {
+          "const": true
+        },
+        "no_paid_provider_call_without_successful_atomic_reservation": {
+          "const": true
+        },
+        "call_attestation_binds_reservation_action_idempotency_and_prepared_event_digest": {
+          "const": true
+        },
+        "unknown_or_dispatched_outcome_cannot_be_replayed_without_independent_reconciliation": {
+          "const": true
+        },
+        "T405_prompt_retry_after_dispatch_makes_cohort_inconclusive": {
+          "const": true
+        },
+        "record_id_and_model_call_id_must_be_unique_in_jsonl": {
+          "const": true
+        },
+        "same_immutable_validated_snapshot_through_dispatch": {
+          "const": true
+        },
+        "provider_and_model_policy_must_be_current_verified_and_in_scope": {
+          "const": true
+        },
+        "task_usd_cap_must_be_non_null_and_positive": {
+          "const": true
+        },
+        "author_reviewer_principals_must_be_trusted_distinct_and_role_covered": {
+          "const": true
+        },
+        "attestation_must_be_authenticated_by_trusted_runner": {
+          "const": true
+        },
+        "signature_canonicalization": {
+          "const": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8, duplicate JSON object keys rejected"
+        },
+        "signature_domain_separator": {
+          "const": "eonvyrt-t405-call-attestation-v1\n"
+        },
+        "signature_covers_complete_record_except_signature_including_dispatch_decision": {
+          "const": true
+        },
+        "required_check_ids_source": {
+          "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids"
+        },
+        "required_check_ids": {
+          "const": [
+            "blueprint_task_commit_matches_authorized_contract",
+            "private_repository_commit_and_write_set_match_lease",
+            "task_attempt_matches_current_lease",
+            "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+            "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+            "model_call_id_configuration_and_capability_match_scope",
+            "provider_identity_and_model_policy_are_verified",
+            "protocol_matrix_lock_and_all_schema_digests_match",
+            "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+            "runner_workflow_identity_and_digests_match",
+            "review_policy_schema_task_acceptance_and_evidence_checks_match",
+            "author_and_reviewer_identities_are_trusted_distinct_principals",
+            "validated_immutable_snapshot_is_reused_without_replacement",
+            "attestation_signature_is_trusted_and_valid",
+            "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+          ]
+        },
+        "provider_request_digest_algorithm": {
+          "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)"
+        },
+        "provider_request_digest_domain_separator": {
+          "const": "eonvyrt-t405-provider-request-v1\n"
+        },
+        "provider_request_fields": {
+          "const": [
+            "model_call_id",
+            "provider_id",
+            "provider_policy_sha256",
+            "model_id",
+            "model_configuration_sha256",
+            "payload_ref",
+            "payload_sha256"
+          ]
+        },
+        "provider_request_action_binding_rule": {
+          "const": "The exact canonical provider_request object stored in the prepared effect event and signed per-call attestation is hashed with digest_algorithm and digest_domain_separator; its digest must equal the effect event action_sha256 and the observed provider request digest before dispatch."
+        },
+        "provider_request_payload_logging_rule": {
+          "const": "Record only an access-controlled immutable payload_ref and payload_sha256; never write raw prompt or payload bytes to the effect journal, attestation, or evidence."
+        },
+        "canonical_provider_request_digest_must_equal_effect_action_sha256": {
+          "const": true
+        },
+        "provider_request_required_check_id": {
+          "const": "model_call_id_configuration_and_capability_match_scope"
+        }
       },
-      "required": ["required_before_every_model_call", "output_path", "attestation_schema_path", "attestation_schema_version", "required_check_list_sha256", "deny_on_any_missing_stale_revoked_or_mismatched_field", "expected_equals_observed_for_every_bound_value", "each_binding_equality_must_have_machine_readable_pass_status", "all_required_check_results_must_pass_before_allow", "attestation_must_bind_exact_pass_matrix_validation_artifact_digest", "one_unique_attestation_required_per_actual_model_call_id", "one_unique_prepared_effect_reservation_required_per_actual_model_call_id", "prepared_reservation_requires_actions_equal_one_and_positive_usd_micros_and_wall_ms", "no_paid_provider_call_without_successful_atomic_reservation", "call_attestation_binds_reservation_action_idempotency_and_prepared_event_digest", "unknown_or_dispatched_outcome_cannot_be_replayed_without_independent_reconciliation", "T405_prompt_retry_after_dispatch_makes_cohort_inconclusive", "record_id_and_model_call_id_must_be_unique_in_jsonl", "same_immutable_validated_snapshot_through_dispatch", "provider_and_model_policy_must_be_current_verified_and_in_scope", "task_usd_cap_must_be_non_null_and_positive", "author_reviewer_principals_must_be_trusted_distinct_and_role_covered", "attestation_must_be_authenticated_by_trusted_runner", "signature_canonicalization", "signature_domain_separator", "signature_covers_complete_record_except_signature_including_dispatch_decision"],
+      "required": [
+        "required_before_every_model_call",
+        "output_path",
+        "attestation_schema_path",
+        "attestation_schema_version",
+        "required_check_list_sha256",
+        "deny_on_any_missing_stale_revoked_or_mismatched_field",
+        "expected_equals_observed_for_every_bound_value",
+        "each_binding_equality_must_have_machine_readable_pass_status",
+        "all_required_check_results_must_pass_before_allow",
+        "attestation_must_bind_exact_pass_matrix_validation_artifact_digest",
+        "one_unique_attestation_required_per_actual_model_call_id",
+        "one_unique_prepared_effect_reservation_required_per_actual_model_call_id",
+        "prepared_reservation_requires_actions_equal_one_and_positive_usd_micros_and_wall_ms",
+        "no_paid_provider_call_without_successful_atomic_reservation",
+        "call_attestation_binds_reservation_action_idempotency_and_prepared_event_digest",
+        "unknown_or_dispatched_outcome_cannot_be_replayed_without_independent_reconciliation",
+        "T405_prompt_retry_after_dispatch_makes_cohort_inconclusive",
+        "record_id_and_model_call_id_must_be_unique_in_jsonl",
+        "same_immutable_validated_snapshot_through_dispatch",
+        "provider_and_model_policy_must_be_current_verified_and_in_scope",
+        "task_usd_cap_must_be_non_null_and_positive",
+        "author_reviewer_principals_must_be_trusted_distinct_and_role_covered",
+        "attestation_must_be_authenticated_by_trusted_runner",
+        "signature_canonicalization",
+        "signature_domain_separator",
+        "signature_covers_complete_record_except_signature_including_dispatch_decision",
+        "required_check_ids_source",
+        "required_check_ids",
+        "provider_request_digest_algorithm",
+        "provider_request_digest_domain_separator",
+        "provider_request_fields",
+        "provider_request_action_binding_rule",
+        "provider_request_payload_logging_rule",
+        "canonical_provider_request_digest_must_equal_effect_action_sha256",
+        "provider_request_required_check_id"
+      ],
       "type": "object"
     },
     "no_model_call_before_pass": {
@@ -195,35 +334,14 @@
         "id": {
           "const": "eonvyrt.t405.matrix-validation"
         },
-        "required_check_ids": {
-          "const": [
-            "call_attestation_schema_matches",
-            "evidence_schema_matches",
-            "review_schema_matches",
-            "task_schema_matches",
-            "effect_schema_matches",
-            "required_call_checks_match",
-            "validator_implementation_and_tool_digests_pinned",
-            "zero_accepted_rule_forbids_all_go_paths",
-            "acceptance_cells_exact_product",
-            "beta_random_effect_valid",
-            "conditional_frechet_masses_nonnegative",
-            "cost_gate_disabled",
-            "cost_cells_exact_product",
-            "cost_units_and_failure_rules_match",
-            "independence_assumption_disclosed",
-            "marginal_arithmetic_exact",
-            "marginal_pairs_exact",
-            "probabilities_strictly_interior",
-            "protocol_lock_matches",
-            "validator_algorithm_matches"
-          ]
-        },
         "version": {
           "const": "1.3.0"
         },
         "implementation_kind": {
-          "enum": ["SOURCE", "PINNED_IMAGE"]
+          "enum": [
+            "SOURCE",
+            "PINNED_IMAGE"
+          ]
         },
         "implementation_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -234,13 +352,40 @@
           "pattern": "^[a-f0-9]{64}$",
           "type": "string",
           "description": "Mandatory digest for the validator executable/toolchain used to produce the matrix-validation evidence."
+        },
+        "required_semantic_check_ids": {
+          "const": [
+            "marginal_pairs_exact",
+            "marginal_arithmetic_exact",
+            "probabilities_strictly_interior",
+            "acceptance_cells_exact_product",
+            "beta_random_effect_valid",
+            "conditional_frechet_masses_nonnegative",
+            "cost_cells_exact_product",
+            "cost_units_and_failure_rules_match",
+            "independence_assumption_disclosed",
+            "cost_gate_disabled",
+            "protocol_lock_matches",
+            "validator_algorithm_matches",
+            "call_attestation_schema_matches",
+            "evidence_schema_matches",
+            "validator_implementation_and_tool_digests_pinned",
+            "zero_accepted_rule_forbids_all_go_paths",
+            "review_schema_matches",
+            "task_schema_matches",
+            "effect_schema_matches"
+          ]
+        },
+        "required_semantic_check_ids_source": {
+          "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_semantic_check_ids"
         }
       },
       "required": [
         "id",
         "version",
         "algorithm_ref",
-        "required_check_ids",
+        "required_semantic_check_ids_source",
+        "required_semantic_check_ids",
         "implementation_kind",
         "implementation_sha256",
         "tool_sha256"

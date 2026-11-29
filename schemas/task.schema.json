@@ -135,7 +135,7 @@
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9_.-]*$"
       },
-      "description": "Machine-readable acceptance/evidence checks. For T405 these IDs are binding: every evidence record must report exactly this set, and the call attestation must verify the approved reviewer-policy role quorum and each check before dispatch."
+      "description": "Machine-readable task acceptance/evidence checks. For T405, the ordered 15 per-call IDs mirror execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids; they are distinct from the matrix’s 19 semantic validator checks. The canonical-request/action digest equality is included in model_call_id_configuration_and_capability_match_scope."
     },
     "required_check_list_sha256": {
       "type": "string",
@@ -145,7 +145,7 @@
     "effect_schema_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$",
-      "description": "For T405, exact byte SHA-256 of schemas/effect.schema.json 0.5-draft, pinned by the task, matrix-validation evidence and protocol lock."
+      "description": "For T405, exact byte SHA-256 of schemas/effect.schema.json 0.6-draft, pinned by the task, matrix-validation evidence and protocol lock."
     },
     "max_attempts": {
       "type": "integer",
@@ -188,16 +188,55 @@
         "realtime",
         "circuit"
       ]
+    },
+    "required_check_ids_source": {
+      "type": "string",
+      "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids",
+      "description": "For T405, identifies the canonical ordered 15-ID per-call set in the digest-pinned sensitivity matrix; it is distinct from 19 matrix semantic checks."
+    },
+    "provider_request_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "const": {
+        "canonicalization": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8; reject duplicate object keys",
+        "digest_algorithm": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+        "digest_domain_separator": "eonvyrt-t405-provider-request-v1\n",
+        "request_fields": [
+          "model_call_id",
+          "provider_id",
+          "provider_policy_sha256",
+          "model_id",
+          "model_configuration_sha256",
+          "payload_ref",
+          "payload_sha256"
+        ],
+        "action_binding": "The exact canonical provider_request object stored in the prepared effect event and signed per-call attestation is hashed with digest_algorithm and digest_domain_separator; its digest must equal the effect event action_sha256 and the observed provider request digest before dispatch.",
+        "payload_logging": "Record only an access-controlled immutable payload_ref and payload_sha256; never write raw prompt or payload bytes to the effect journal, attestation, or evidence.",
+        "required_check_id": "model_call_id_configuration_and_capability_match_scope"
+      },
+      "description": "For T405, frozen canonical provider request, required check ID and action_sha256 binding contract; request payload bytes are excluded."
     }
   },
   "allOf": [
     {
       "if": {
-        "properties": { "id": { "const": "T405" } },
-        "required": ["id"]
+        "properties": {
+          "id": {
+            "const": "T405"
+          }
+        },
+        "required": [
+          "id"
+        ]
       },
       "then": {
-        "required": ["required_check_ids", "required_check_list_sha256", "effect_schema_sha256"],
+        "required": [
+          "required_check_ids",
+          "required_check_list_sha256",
+          "effect_schema_sha256",
+          "required_check_ids_source",
+          "provider_request_contract"
+        ],
         "properties": {
           "required_check_ids": {
             "const": [
@@ -218,8 +257,12 @@
               "zero_accepted_bootstrap_rule_forbids_all_go_paths"
             ]
           },
-          "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" },
-          "effect_schema_sha256": { "const": "7b5e1a803f9660398a3048ab3514812acbbca9ddafe5166bd7dd6c139f1b5232" }
+          "required_check_list_sha256": {
+            "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+          },
+          "effect_schema_sha256": {
+            "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
+          }
         }
       }
     },

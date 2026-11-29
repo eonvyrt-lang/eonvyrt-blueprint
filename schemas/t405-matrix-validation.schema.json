@@ -44,25 +44,53 @@
             }
           },
           "call_attestation_schema_validation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "effect_schema_validation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "evidence_schema_validation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "review_schema_validation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "task_schema_validation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "validator_implementation": {
-            "properties": { "status": { "const": "PASS" } }
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
           },
           "bootstrap_policy": {
-            "properties": { "zero_accepted_rule_check": { "const": "PASS" } }
+            "properties": {
+              "zero_accepted_rule_check": {
+                "const": "PASS"
+              }
+            }
           },
           "review": {
             "properties": {
@@ -154,7 +182,7 @@
       }
     }
   ],
-  "description": "Reviewer-visible pre-call protocol validation evidence. PASS validates only the frozen protocol and schemas; it is not authorization to dispatch. Before every model call, a separate signed per-call attestation must bind current task, lease, owner policy, reviewer evidence, model configuration, runner/workflow, and immutable validated snapshot. Any missing or unequal digest, stale/revoked scope, untrusted or overlapping identity, missing check, or non-PASS result denies dispatch. Any zero-accepted bootstrap resample makes the entire T405 result INCONCLUSIVE and forbids every GO path.",
+  "description": "Reviewer-visible pre-call protocol validation evidence. PASS validates only the frozen protocol and schemas; it is not authorization to dispatch. Before every model call, a separate signed per-call attestation must bind current task, lease, owner policy, reviewer evidence, model configuration, runner/workflow, and immutable validated snapshot. Any missing or unequal digest, stale/revoked scope, untrusted or overlapping identity, missing check, or non-PASS result denies dispatch. Any zero-accepted bootstrap resample makes the entire T405 result INCONCLUSIVE and forbids every GO path. The report records exactly 19 protocol-semantic check results separately from the 15 per-call authorization IDs; it reports the ordered ID contract/digest match only and does not require per-call results before model calls. Both ordered ID lists are read from the digest-bound matrix artifact; the lock/report/schema mirrors must match them exactly.",
   "properties": {
     "artifact_validation": {
       "additionalProperties": false,
@@ -163,10 +191,10 @@
           "const": "SHA-256(UTF-8(domain_separator) || canonical_json(artifact))"
         },
         "domain_separator": {
-          "const": "eonvyrt-t405-sensitivity-v1\n"
+          "const": "eonvyrt-t405-sensitivity-v1.3\n"
         },
         "expected_sha256": {
-          "const": "0adf05fae03fc4f2cfd7310a75e2b36a225b5452f597e3f4144a5c94a755d3b6"
+          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -209,87 +237,230 @@
     "call_attestation_schema_validation": {
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "const": "74efc989908d186e71c66f278ac75e71fad6900bff04fca112902fd54942dc12" },
-        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "path": { "const": "schemas/t405-call-attestation.schema.json" },
-        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "const": "b3821ccc54a866689239f4b8cef87c48aa4f2ee7a5027470f62f5e02932874af"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/t405-call-attestation.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "path",
+        "schema_draft",
+        "status"
+      ],
       "type": "object"
     },
     "effect_schema_validation": {
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "const": "7b5e1a803f9660398a3048ab3514812acbbca9ddafe5166bd7dd6c139f1b5232" },
-        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "path": { "const": "schemas/effect.schema.json" },
-        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
-        "schema_version": { "const": "0.5-draft" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/effect.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "schema_version": {
+          "const": "0.6-draft"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "schema_version", "status"],
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "path",
+        "schema_draft",
+        "schema_version",
+        "status"
+      ],
       "type": "object"
     },
     "evidence_schema_validation": {
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "const": "feec64ae46e87174bbcfabc37ff9e81bf989a663f27ff04c3ac30e345c1eea3c" },
-        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "path": { "const": "schemas/evidence.schema.json" },
-        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "const": "b950c792c0414aec5468c3e8e3e731b3401cf8deb67db3097dad86461916048e"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/evidence.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "path",
+        "schema_draft",
+        "status"
+      ],
       "type": "object"
     },
     "review_schema_validation": {
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "const": "bbaed3ad46de896fb200531cc015faa15fc782d762e4b94ad75615d750265feb" },
-        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "path": { "const": "schemas/review.schema.json" },
-        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "const": "bbaed3ad46de896fb200531cc015faa15fc782d762e4b94ad75615d750265feb"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/review.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "path",
+        "schema_draft",
+        "status"
+      ],
       "type": "object"
     },
     "task_schema_validation": {
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "const": "3859c3058c004b3650c57f889c9841e4d3c0bdb74de7969513b75665e9e605aa" },
-        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "path": { "const": "schemas/task.schema.json" },
-        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "const": "492ed8e62987f6c9f73a87372b5d69c172bc622197dccbaa1c5b0985945412b5"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/task.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "path",
+        "schema_draft",
+        "status"
+      ],
       "type": "object"
     },
     "validator_implementation": {
       "additionalProperties": false,
       "properties": {
-        "implementation_kind": { "enum": ["SOURCE", "PINNED_IMAGE"] },
-        "expected_implementation_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "observed_implementation_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "expected_tool_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "observed_tool_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "implementation_kind": {
+          "enum": [
+            "SOURCE",
+            "PINNED_IMAGE"
+          ]
+        },
+        "expected_implementation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "observed_implementation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "expected_tool_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "observed_tool_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["implementation_kind", "expected_implementation_sha256", "observed_implementation_sha256", "expected_tool_sha256", "observed_tool_sha256", "status"],
+      "required": [
+        "implementation_kind",
+        "expected_implementation_sha256",
+        "observed_implementation_sha256",
+        "expected_tool_sha256",
+        "observed_tool_sha256",
+        "status"
+      ],
       "type": "object"
     },
     "bootstrap_policy": {
       "additionalProperties": false,
       "properties": {
-        "replicates": { "const": 10000 },
+        "replicates": {
+          "const": 10000
+        },
         "zero_accepted_rule": {
           "const": "If either arm has zero accepted trials in any fixed bootstrap resample, the affected accepted-denominator metric and its CI are unavailable; do not drop or replace the resample; report the affected count; mark the full E003/T405 outcome INCONCLUSIVE and prohibit GO by every path."
         },
-        "zero_accepted_rule_check": { "enum": ["PASS", "FAIL"] }
+        "zero_accepted_rule_check": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["replicates", "zero_accepted_rule", "zero_accepted_rule_check"],
+      "required": [
+        "replicates",
+        "zero_accepted_rule",
+        "zero_accepted_rule_check"
+      ],
       "type": "object"
     },
     "protocol_id": {
@@ -339,7 +510,7 @@
       "additionalProperties": false,
       "properties": {
         "expected_sha256": {
-          "const": "636f56f4084b6ba0c66c56eec513307b6f197b0027a6fe091978be99d66aedda"
+          "const": "44a9f02520cbc84fb7b4517bda5688b6c2d6f9937bfa8d8ae8a66e6dbf9654a8"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -385,7 +556,7 @@
           "additionalProperties": false,
           "properties": {
             "expected_sha256": {
-              "const": "52d70da2d54a8dc6e038ba209e256481d51b6f05c114f03ad0cea0d15da8c471"
+              "const": "4f38211ad825c348dbf1ee3804bbe079ccf788407a7a61ef3b8ba18304c8e13a"
             },
             "observed_sha256": {
               "pattern": "^[a-f0-9]{64}$",
@@ -537,14 +708,48 @@
             "FAIL"
           ]
         },
-        "call_attestation_schema_matches": { "enum": ["PASS", "FAIL"] },
-        "evidence_schema_matches": { "enum": ["PASS", "FAIL"] },
-        "validator_implementation_and_tool_digests_pinned": { "enum": ["PASS", "FAIL"] },
-        "required_call_checks_match": { "enum": ["PASS", "FAIL"] },
-        "zero_accepted_rule_forbids_all_go_paths": { "enum": ["PASS", "FAIL"] },
-        "review_schema_matches": { "enum": ["PASS", "FAIL"] },
-        "task_schema_matches": { "enum": ["PASS", "FAIL"] },
-        "effect_schema_matches": { "enum": ["PASS", "FAIL"] }
+        "call_attestation_schema_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "evidence_schema_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "validator_implementation_and_tool_digests_pinned": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "zero_accepted_rule_forbids_all_go_paths": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "review_schema_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "task_schema_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "effect_schema_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
       "required": [
         "marginal_pairs_exact",
@@ -562,7 +767,6 @@
         "call_attestation_schema_matches",
         "evidence_schema_matches",
         "validator_implementation_and_tool_digests_pinned",
-        "required_call_checks_match",
         "zero_accepted_rule_forbids_all_go_paths",
         "review_schema_matches",
         "task_schema_matches",
@@ -585,6 +789,75 @@
     },
     "validator_version": {
       "const": "1.3.0"
+    },
+    "required_semantic_check_ids": {
+      "const": [
+        "marginal_pairs_exact",
+        "marginal_arithmetic_exact",
+        "probabilities_strictly_interior",
+        "acceptance_cells_exact_product",
+        "beta_random_effect_valid",
+        "conditional_frechet_masses_nonnegative",
+        "cost_cells_exact_product",
+        "cost_units_and_failure_rules_match",
+        "independence_assumption_disclosed",
+        "cost_gate_disabled",
+        "protocol_lock_matches",
+        "validator_algorithm_matches",
+        "call_attestation_schema_matches",
+        "evidence_schema_matches",
+        "validator_implementation_and_tool_digests_pinned",
+        "zero_accepted_rule_forbids_all_go_paths",
+        "review_schema_matches",
+        "task_schema_matches",
+        "effect_schema_matches"
+      ]
+    },
+    "per_call_check_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids"
+        },
+        "required_check_ids": {
+          "const": [
+            "blueprint_task_commit_matches_authorized_contract",
+            "private_repository_commit_and_write_set_match_lease",
+            "task_attempt_matches_current_lease",
+            "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+            "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+            "model_call_id_configuration_and_capability_match_scope",
+            "provider_identity_and_model_policy_are_verified",
+            "protocol_matrix_lock_and_all_schema_digests_match",
+            "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+            "runner_workflow_identity_and_digests_match",
+            "review_policy_schema_task_acceptance_and_evidence_checks_match",
+            "author_and_reviewer_identities_are_trusted_distinct_principals",
+            "validated_immutable_snapshot_is_reused_without_replacement",
+            "attestation_signature_is_trusted_and_valid",
+            "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+          ]
+        },
+        "required_check_list_sha256": {
+          "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "source",
+        "required_check_ids",
+        "required_check_list_sha256",
+        "status"
+      ]
+    },
+    "required_semantic_check_ids_source": {
+      "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_semantic_check_ids"
     }
   },
   "required": [
@@ -603,6 +876,9 @@
     "review_schema_validation",
     "task_schema_validation",
     "validator_implementation",
+    "required_semantic_check_ids_source",
+    "required_semantic_check_ids",
+    "per_call_check_contract",
     "semantic_checks",
     "computed_counts",
     "cost_assumption_status",

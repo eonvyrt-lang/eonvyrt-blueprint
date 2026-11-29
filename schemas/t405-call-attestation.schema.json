@@ -1,345 +1,1220 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/eonvyrt-lang/eonvyrt-blueprint/blob/main/schemas/t405-call-attestation.schema.json",
-  "title": "T405 authenticated per-model-call authorization attestation 1.2-draft",
-  "description": "Closed record required before every T405 model call. Each call binds to exactly one durable prepared model-call effect reservation through model_call_id, reservation_id, logical_action_id, idempotency_key, prepared-event ID/digest, and positive one-action/USD/wall caps; no paid call is dispatched unless that reservation succeeds. A dispatched or unknown outcome is never replayed automatically; unknown requires independent reconciliation, and a confirmed-not-applied retry must use fresh call/action/idempotency identities and a fresh reservation. The trusted runner must recompute each expected/observed equality including the exact PASS matrix-validation artifact digest, verify live lease and policy state, trusted signatures, reviewer-policy/task/evidence check coverage, and immutable snapshot reuse. The signature covers RFC 8785 JCS UTF-8 bytes of the complete record with attestation_signature omitted and dispatch_decision included, prefixed by the fixed domain separator. JSON Schema shape validation alone never authorizes a call; any missing, stale, revoked, mismatched, untrusted, unreserved, replayed, or non-PASS value requires dispatch_decision DENY.",
+  "title": "T405 authenticated per-model-call authorization attestation 1.3-draft",
+  "description": "Closed record required before every T405 model call. Each call binds to exactly one durable prepared model-call effect reservation through model_call_id, reservation_id, logical_action_id, idempotency_key, prepared-event ID/digest, and positive one-action/USD/wall caps; no paid call is dispatched unless that reservation succeeds. A dispatched or unknown outcome is never replayed automatically; unknown requires independent reconciliation, and a confirmed-not-applied retry must use fresh call/action/idempotency identities and a fresh reservation. The trusted runner must recompute each expected/observed equality including the exact PASS matrix-validation artifact digest, verify live lease and policy state, trusted signatures, reviewer-policy/task/evidence check coverage, and immutable snapshot reuse. The signature covers RFC 8785 JCS UTF-8 bytes of the complete record with attestation_signature omitted and dispatch_decision included, prefixed by the fixed domain separator. JSON Schema shape validation alone never authorizes a call; any missing, stale, revoked, mismatched, untrusted, unreserved, replayed, or non-PASS value requires dispatch_decision DENY. The canonical provider_request object is included in the signed record; its domain-separated RFC 8785 JCS SHA-256 must equal the prepared effect action_sha256 and the observed provider request. Only an immutable payload reference and payload digest are logged; raw prompt bytes are excluded.",
   "type": "object",
   "additionalProperties": false,
   "$defs": {
-    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-    "commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
     "digest_binding": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_sha256": { "$ref": "#/$defs/sha256" },
-        "observed_sha256": { "$ref": "#/$defs/sha256" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "observed_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_sha256", "observed_sha256", "status"]
+      "required": [
+        "expected_sha256",
+        "observed_sha256",
+        "status"
+      ]
     },
     "commit_binding": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected": { "$ref": "#/$defs/commit" },
-        "observed": { "$ref": "#/$defs/commit" },
-        "status": { "enum": ["PASS", "FAIL"] }
+        "expected": {
+          "$ref": "#/$defs/commit"
+        },
+        "observed": {
+          "$ref": "#/$defs/commit"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected", "observed", "status"]
+      "required": [
+        "expected",
+        "observed",
+        "status"
+      ]
     },
-    "check_status": { "enum": ["PASS", "FAIL"] }
+    "check_status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "canonical_provider_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Access-controlled immutable payload reference; never raw prompt or payload bytes."
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of exact provider payload bytes, retained as a digest only."
+        }
+      },
+      "required": [
+        "model_call_id",
+        "provider_id",
+        "provider_policy_sha256",
+        "model_id",
+        "model_configuration_sha256",
+        "payload_ref",
+        "payload_sha256"
+      ],
+      "description": "For T405 model-call capability this closed object is the canonical provider request identity; hash its RFC 8785 JCS UTF-8 bytes prefixed with eonvyrt-t405-provider-request-v1 plus one LF. No prompt/payload bytes are stored here."
+    }
   },
   "properties": {
-    "schema_version": { "const": "1.2" },
-    "record_id": { "type": "string", "minLength": 1 },
-    "issued_at_utc": { "type": "string", "format": "date-time" },
-    "attestation_expires_at_utc": { "type": "string", "format": "date-time" },
+    "schema_version": {
+      "const": "1.3"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issued_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attestation_expires_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
     "public_blueprint": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "repository_id": { "const": "https://github.com/eonvyrt-lang/eonvyrt-blueprint" },
-        "task_commit": { "$ref": "#/$defs/commit_binding" },
-        "task_record_sha256": { "$ref": "#/$defs/digest_binding" },
-        "task_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "review_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "evidence_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "attestation_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "required_check_list_sha256": { "$ref": "#/$defs/digest_binding" }
+        "repository_id": {
+          "const": "https://github.com/eonvyrt-lang/eonvyrt-blueprint"
+        },
+        "task_commit": {
+          "$ref": "#/$defs/commit_binding"
+        },
+        "task_record_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "task_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "review_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "evidence_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "attestation_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "required_check_list_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        }
       },
-      "required": ["repository_id", "task_commit", "task_record_sha256", "task_schema_sha256", "review_schema_sha256", "evidence_schema_sha256", "attestation_schema_sha256", "required_check_list_sha256"]
+      "required": [
+        "repository_id",
+        "task_commit",
+        "task_record_sha256",
+        "task_schema_sha256",
+        "review_schema_sha256",
+        "evidence_schema_sha256",
+        "attestation_schema_sha256",
+        "required_check_list_sha256"
+      ]
     },
     "private_project": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "repository_id": { "const": "https://github.com/eonvyrt-lang/eonvyrt" },
-        "base_commit": { "$ref": "#/$defs/commit_binding" },
-        "task_write_set_sha256": { "$ref": "#/$defs/digest_binding" }
+        "repository_id": {
+          "const": "https://github.com/eonvyrt-lang/eonvyrt"
+        },
+        "base_commit": {
+          "$ref": "#/$defs/commit_binding"
+        },
+        "task_write_set_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        }
       },
-      "required": ["repository_id", "base_commit", "task_write_set_sha256"]
+      "required": [
+        "repository_id",
+        "base_commit",
+        "task_write_set_sha256"
+      ]
     },
     "task_context": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_task_id": { "const": "T405" },
-        "observed_task_id": { "const": "T405" },
-        "expected_attempt": { "type": "integer", "minimum": 1 },
-        "observed_attempt": { "type": "integer", "minimum": 1 },
-        "attempt_match": { "enum": ["PASS", "FAIL"] },
-        "expected_task_budget_usd": { "type": "number", "exclusiveMinimum": 0 },
-        "observed_task_budget_usd": { "type": "number", "exclusiveMinimum": 0 },
-        "budget_match": { "enum": ["PASS", "FAIL"] },
-        "status": { "enum": ["LEASED", "RUNNING", "STALE", "MISMATCH"] }
+        "expected_task_id": {
+          "const": "T405"
+        },
+        "observed_task_id": {
+          "const": "T405"
+        },
+        "expected_attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "expected_task_budget_usd": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "observed_task_budget_usd": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "budget_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "status": {
+          "enum": [
+            "LEASED",
+            "RUNNING",
+            "STALE",
+            "MISMATCH"
+          ]
+        }
       },
-      "required": ["expected_task_id", "observed_task_id", "expected_attempt", "observed_attempt", "attempt_match", "expected_task_budget_usd", "observed_task_budget_usd", "budget_match", "status"]
+      "required": [
+        "expected_task_id",
+        "observed_task_id",
+        "expected_attempt",
+        "observed_attempt",
+        "attempt_match",
+        "expected_task_budget_usd",
+        "observed_task_budget_usd",
+        "budget_match",
+        "status"
+      ]
     },
     "lease": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_lease_id": { "type": "string", "minLength": 1 },
-        "observed_lease_id": { "type": "string", "minLength": 1 },
-        "expected_epoch": { "type": "integer", "minimum": 1 },
-        "observed_epoch": { "type": "integer", "minimum": 1 },
-        "identity_match": { "enum": ["PASS", "FAIL"] },
-        "epoch_match": { "enum": ["PASS", "FAIL"] },
-        "lease_record_sha256": { "$ref": "#/$defs/digest_binding" },
-        "scope_sha256": { "$ref": "#/$defs/digest_binding" },
-        "base_commit": { "$ref": "#/$defs/commit_binding" },
-        "expires_at_utc": { "type": "string", "format": "date-time" },
-        "checked_at_utc": { "type": "string", "format": "date-time" },
-        "live_state": { "enum": ["ACTIVE", "EXPIRED", "REVOKED", "UNKNOWN", "MISMATCH"] }
+        "expected_lease_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_lease_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "epoch_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "lease_record_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "scope_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "base_commit": {
+          "$ref": "#/$defs/commit_binding"
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "live_state": {
+          "enum": [
+            "ACTIVE",
+            "EXPIRED",
+            "REVOKED",
+            "UNKNOWN",
+            "MISMATCH"
+          ]
+        }
       },
-      "required": ["expected_lease_id", "observed_lease_id", "expected_epoch", "observed_epoch", "identity_match", "epoch_match", "lease_record_sha256", "scope_sha256", "base_commit", "expires_at_utc", "checked_at_utc", "live_state"]
+      "required": [
+        "expected_lease_id",
+        "observed_lease_id",
+        "expected_epoch",
+        "observed_epoch",
+        "identity_match",
+        "epoch_match",
+        "lease_record_sha256",
+        "scope_sha256",
+        "base_commit",
+        "expires_at_utc",
+        "checked_at_utc",
+        "live_state"
+      ]
     },
     "owner_policy": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_policy_id": { "type": "string", "minLength": 1 },
-        "observed_policy_id": { "type": "string", "minLength": 1 },
-        "identity_match": { "enum": ["PASS", "FAIL"] },
-        "policy_sha256": { "$ref": "#/$defs/digest_binding" },
-        "expected_revocation_sequence": { "type": "integer", "minimum": 0 },
-        "observed_revocation_sequence": { "type": "integer", "minimum": 0 },
-        "revocation_sequence_match": { "enum": ["PASS", "FAIL"] },
-        "expires_at_utc": { "type": "string", "format": "date-time" },
-        "checked_at_utc": { "type": "string", "format": "date-time" },
-        "live_state": { "enum": ["ACTIVE", "EXPIRED", "REVOKED", "UNKNOWN", "MISMATCH"] },
-        "expected_remaining_usd_cap": { "type": "number", "exclusiveMinimum": 0 },
-        "observed_remaining_usd_cap": { "type": "number", "exclusiveMinimum": 0 },
-        "remaining_usd_cap_match": { "enum": ["PASS", "FAIL"] }
+        "expected_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "policy_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "expected_revocation_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_revocation_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "revocation_sequence_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "expires_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "live_state": {
+          "enum": [
+            "ACTIVE",
+            "EXPIRED",
+            "REVOKED",
+            "UNKNOWN",
+            "MISMATCH"
+          ]
+        },
+        "expected_remaining_usd_cap": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "observed_remaining_usd_cap": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "remaining_usd_cap_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["expected_policy_id", "observed_policy_id", "identity_match", "policy_sha256", "expected_revocation_sequence", "observed_revocation_sequence", "revocation_sequence_match", "expires_at_utc", "checked_at_utc", "live_state", "expected_remaining_usd_cap", "observed_remaining_usd_cap", "remaining_usd_cap_match"]
+      "required": [
+        "expected_policy_id",
+        "observed_policy_id",
+        "identity_match",
+        "policy_sha256",
+        "expected_revocation_sequence",
+        "observed_revocation_sequence",
+        "revocation_sequence_match",
+        "expires_at_utc",
+        "checked_at_utc",
+        "live_state",
+        "expected_remaining_usd_cap",
+        "observed_remaining_usd_cap",
+        "remaining_usd_cap_match"
+      ]
     },
     "model_call": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_model_call_id": { "type": "string", "minLength": 1 },
-        "observed_model_call_id": { "type": "string", "minLength": 1 },
-        "identity_match": { "enum": ["PASS", "FAIL"] },
-        "configuration_sha256": { "$ref": "#/$defs/digest_binding" },
-        "capability": { "const": "model-call" },
-        "scope_check": { "enum": ["PASS", "FAIL"] },
+        "expected_model_call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_model_call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "configuration_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "capability": {
+          "const": "model-call"
+        },
+        "scope_check": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
         "effect_reservation": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "expected_model_call_id": { "type": "string", "minLength": 1 },
-            "observed_model_call_id": { "type": "string", "minLength": 1 },
-            "expected_reservation_id": { "type": "string", "minLength": 1 },
-            "observed_reservation_id": { "type": "string", "minLength": 1 },
-            "expected_logical_action_id": { "type": "string", "minLength": 1 },
-            "observed_logical_action_id": { "type": "string", "minLength": 1 },
-            "expected_idempotency_key": { "$ref": "#/$defs/sha256" },
-            "observed_idempotency_key": { "$ref": "#/$defs/sha256" },
-            "expected_prepared_event_id": { "type": "string", "minLength": 1 },
-            "observed_prepared_event_id": { "type": "string", "minLength": 1 },
-            "prepared_event_state": { "const": "prepared" },
-            "prepared_event_sha256": { "$ref": "#/$defs/digest_binding" },
-            "expected_reserved_actions": { "const": 1 },
-            "observed_reserved_actions": { "const": 1 },
-            "expected_reserved_usd_micros": { "type": "integer", "minimum": 1 },
-            "observed_reserved_usd_micros": { "type": "integer", "minimum": 1 },
-            "expected_reserved_wall_ms": { "type": "integer", "minimum": 1 },
-            "observed_reserved_wall_ms": { "type": "integer", "minimum": 1 },
-            "call_identity_match": { "enum": ["PASS", "FAIL"] },
-            "prepared_event_identity_match": { "enum": ["PASS", "FAIL"] },
-            "reservation_identity_match": { "enum": ["PASS", "FAIL"] },
-            "reservation_cap_match": { "enum": ["PASS", "FAIL"] },
-            "one_shot_dispatch_check": { "enum": ["PASS", "FAIL"] },
-            "fresh_action_identity_check": { "enum": ["PASS", "FAIL"] },
-            "prior_outcome": { "enum": ["NONE", "CONFIRMED_NOT_APPLIED", "UNKNOWN", "CONFIRMED_SUCCEEDED"] },
+            "expected_model_call_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_model_call_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected_reservation_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_reservation_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected_logical_action_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_logical_action_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected_idempotency_key": {
+              "$ref": "#/$defs/sha256"
+            },
+            "observed_idempotency_key": {
+              "$ref": "#/$defs/sha256"
+            },
+            "expected_prepared_event_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_prepared_event_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prepared_event_state": {
+              "const": "prepared"
+            },
+            "prepared_event_sha256": {
+              "$ref": "#/$defs/digest_binding"
+            },
+            "expected_reserved_actions": {
+              "const": 1
+            },
+            "observed_reserved_actions": {
+              "const": 1
+            },
+            "expected_reserved_usd_micros": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "observed_reserved_usd_micros": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "expected_reserved_wall_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "observed_reserved_wall_ms": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "call_identity_match": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "prepared_event_identity_match": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "reservation_identity_match": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "reservation_cap_match": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "one_shot_dispatch_check": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "fresh_action_identity_check": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            },
+            "prior_outcome": {
+              "enum": [
+                "NONE",
+                "CONFIRMED_NOT_APPLIED",
+                "UNKNOWN",
+                "CONFIRMED_SUCCEEDED"
+              ]
+            },
             "reconciliation": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "prior_model_call_id": { "type": "string", "minLength": 1 },
-                "prior_logical_action_id": { "type": "string", "minLength": 1 },
-                "prior_idempotency_key": { "$ref": "#/$defs/sha256" },
-                "outcome": { "const": "confirmed_not_applied" },
-                "evidence_sha256": { "$ref": "#/$defs/digest_binding" },
-                "reviewer_identity_sha256": { "$ref": "#/$defs/sha256" },
-                "reviewer_signature_sha256": { "$ref": "#/$defs/sha256" },
-                "reviewer_trusted_and_independent": { "type": "boolean" },
-                "status": { "enum": ["PASS", "FAIL"] }
+                "prior_model_call_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "prior_logical_action_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "prior_idempotency_key": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "outcome": {
+                  "const": "confirmed_not_applied"
+                },
+                "evidence_sha256": {
+                  "$ref": "#/$defs/digest_binding"
+                },
+                "reviewer_identity_sha256": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "reviewer_signature_sha256": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "reviewer_trusted_and_independent": {
+                  "type": "boolean"
+                },
+                "status": {
+                  "enum": [
+                    "PASS",
+                    "FAIL"
+                  ]
+                }
               },
-              "required": ["prior_model_call_id", "prior_logical_action_id", "prior_idempotency_key", "outcome", "evidence_sha256", "reviewer_identity_sha256", "reviewer_signature_sha256", "reviewer_trusted_and_independent", "status"]
+              "required": [
+                "prior_model_call_id",
+                "prior_logical_action_id",
+                "prior_idempotency_key",
+                "outcome",
+                "evidence_sha256",
+                "reviewer_identity_sha256",
+                "reviewer_signature_sha256",
+                "reviewer_trusted_and_independent",
+                "status"
+              ]
+            },
+            "prepared_action_sha256": {
+              "$ref": "#/$defs/digest_binding"
+            },
+            "prepared_provider_request_sha256": {
+              "$ref": "#/$defs/digest_binding"
+            },
+            "provider_request_action_equality": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
             }
           },
-          "required": ["expected_model_call_id", "observed_model_call_id", "expected_reservation_id", "observed_reservation_id", "expected_logical_action_id", "observed_logical_action_id", "expected_idempotency_key", "observed_idempotency_key", "expected_prepared_event_id", "observed_prepared_event_id", "prepared_event_state", "prepared_event_sha256", "expected_reserved_actions", "observed_reserved_actions", "expected_reserved_usd_micros", "observed_reserved_usd_micros", "expected_reserved_wall_ms", "observed_reserved_wall_ms", "call_identity_match", "prepared_event_identity_match", "reservation_identity_match", "reservation_cap_match", "one_shot_dispatch_check", "fresh_action_identity_check", "prior_outcome"],
+          "required": [
+            "expected_model_call_id",
+            "observed_model_call_id",
+            "expected_reservation_id",
+            "observed_reservation_id",
+            "expected_logical_action_id",
+            "observed_logical_action_id",
+            "expected_idempotency_key",
+            "observed_idempotency_key",
+            "expected_prepared_event_id",
+            "observed_prepared_event_id",
+            "prepared_event_state",
+            "prepared_event_sha256",
+            "expected_reserved_actions",
+            "observed_reserved_actions",
+            "expected_reserved_usd_micros",
+            "observed_reserved_usd_micros",
+            "expected_reserved_wall_ms",
+            "observed_reserved_wall_ms",
+            "call_identity_match",
+            "prepared_event_identity_match",
+            "reservation_identity_match",
+            "reservation_cap_match",
+            "one_shot_dispatch_check",
+            "fresh_action_identity_check",
+            "prior_outcome",
+            "prepared_action_sha256",
+            "prepared_provider_request_sha256",
+            "provider_request_action_equality"
+          ],
           "allOf": [
             {
-              "if": { "properties": { "prior_outcome": { "const": "CONFIRMED_NOT_APPLIED" } }, "required": ["prior_outcome"] },
-              "then": { "required": ["reconciliation"], "properties": { "reconciliation": { "properties": { "outcome": { "const": "confirmed_not_applied" }, "evidence_sha256": { "properties": { "status": { "const": "PASS" } } }, "reviewer_trusted_and_independent": { "const": true }, "status": { "const": "PASS" } } } } }
+              "if": {
+                "properties": {
+                  "prior_outcome": {
+                    "const": "CONFIRMED_NOT_APPLIED"
+                  }
+                },
+                "required": [
+                  "prior_outcome"
+                ]
+              },
+              "then": {
+                "required": [
+                  "reconciliation"
+                ],
+                "properties": {
+                  "reconciliation": {
+                    "properties": {
+                      "outcome": {
+                        "const": "confirmed_not_applied"
+                      },
+                      "evidence_sha256": {
+                        "properties": {
+                          "status": {
+                            "const": "PASS"
+                          }
+                        }
+                      },
+                      "reviewer_trusted_and_independent": {
+                        "const": true
+                      },
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  }
+                }
+              }
             }
+          ]
+        },
+        "canonical_provider_request": {
+          "$ref": "#/$defs/canonical_provider_request"
+        },
+        "provider_request_digest_algorithm": {
+          "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)"
+        },
+        "provider_request_digest_domain_separator": {
+          "const": "eonvyrt-t405-provider-request-v1\n"
+        },
+        "provider_request_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "provider_request_matches_live_model_request": {
+          "enum": [
+            "PASS",
+            "FAIL"
           ]
         }
       },
-      "required": ["expected_model_call_id", "observed_model_call_id", "identity_match", "configuration_sha256", "capability", "scope_check", "effect_reservation"]
+      "required": [
+        "expected_model_call_id",
+        "observed_model_call_id",
+        "identity_match",
+        "configuration_sha256",
+        "capability",
+        "scope_check",
+        "effect_reservation",
+        "canonical_provider_request",
+        "provider_request_digest_algorithm",
+        "provider_request_digest_domain_separator",
+        "provider_request_sha256",
+        "provider_request_matches_live_model_request"
+      ]
     },
     "provider": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_provider_id": { "type": "string", "minLength": 1 },
-        "observed_provider_id": { "type": "string", "minLength": 1 },
-        "expected_model_id": { "type": "string", "minLength": 1 },
-        "observed_model_id": { "type": "string", "minLength": 1 },
-        "identity_match": { "enum": ["PASS", "FAIL"] },
-        "model_match": { "enum": ["PASS", "FAIL"] },
-        "provider_policy_sha256": { "$ref": "#/$defs/digest_binding" },
-        "live_state": { "enum": ["VERIFIED", "UNKNOWN", "REVOKED", "MISMATCH"] }
+        "expected_provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "model_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "provider_policy_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "live_state": {
+          "enum": [
+            "VERIFIED",
+            "UNKNOWN",
+            "REVOKED",
+            "MISMATCH"
+          ]
+        }
       },
-      "required": ["expected_provider_id", "observed_provider_id", "expected_model_id", "observed_model_id", "identity_match", "model_match", "provider_policy_sha256", "live_state"]
+      "required": [
+        "expected_provider_id",
+        "observed_provider_id",
+        "expected_model_id",
+        "observed_model_id",
+        "identity_match",
+        "model_match",
+        "provider_policy_sha256",
+        "live_state"
+      ]
     },
     "protocol": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "protocol_id": { "const": "T405-E003-SENSITIVITY-v1.3" },
-        "matrix_sha256": { "$ref": "#/$defs/digest_binding" },
-        "protocol_lock_sha256": { "$ref": "#/$defs/digest_binding" },
-        "matrix_validation_report_sha256": { "$ref": "#/$defs/digest_binding" },
-        "matrix_validation_report_status": { "const": "PASS" },
-        "matrix_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "protocol_lock_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "validation_report_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "call_attestation_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "effect_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "task_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "evidence_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "review_schema_sha256": { "$ref": "#/$defs/digest_binding" },
+        "protocol_id": {
+          "const": "T405-E003-SENSITIVITY-v1.3"
+        },
+        "matrix_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "protocol_lock_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "matrix_validation_report_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "matrix_validation_report_status": {
+          "const": "PASS"
+        },
+        "matrix_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "protocol_lock_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "validation_report_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "call_attestation_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "effect_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "task_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "evidence_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "review_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
         "validator": {
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "id": { "const": "eonvyrt.t405.matrix-validation" },
-            "version": { "const": "1.2.0" },
-            "implementation_kind": { "enum": ["SOURCE", "PINNED_IMAGE"] },
-            "implementation_sha256": { "$ref": "#/$defs/digest_binding" },
-            "tool_sha256": { "$ref": "#/$defs/digest_binding" }
+            "id": {
+              "const": "eonvyrt.t405.matrix-validation"
+            },
+            "version": {
+              "const": "1.3.0"
+            },
+            "implementation_kind": {
+              "enum": [
+                "SOURCE",
+                "PINNED_IMAGE"
+              ]
+            },
+            "implementation_sha256": {
+              "$ref": "#/$defs/digest_binding"
+            },
+            "tool_sha256": {
+              "$ref": "#/$defs/digest_binding"
+            }
           },
-          "required": ["id", "version", "implementation_kind", "implementation_sha256", "tool_sha256"]
+          "required": [
+            "id",
+            "version",
+            "implementation_kind",
+            "implementation_sha256",
+            "tool_sha256"
+          ]
         }
       },
-      "required": ["protocol_id", "matrix_sha256", "protocol_lock_sha256", "matrix_validation_report_sha256", "matrix_validation_report_status", "matrix_schema_sha256", "protocol_lock_schema_sha256", "validation_report_schema_sha256", "call_attestation_schema_sha256", "effect_schema_sha256", "task_schema_sha256", "evidence_schema_sha256", "review_schema_sha256", "validator"]
+      "required": [
+        "protocol_id",
+        "matrix_sha256",
+        "protocol_lock_sha256",
+        "matrix_validation_report_sha256",
+        "matrix_validation_report_status",
+        "matrix_schema_sha256",
+        "protocol_lock_schema_sha256",
+        "validation_report_schema_sha256",
+        "call_attestation_schema_sha256",
+        "effect_schema_sha256",
+        "task_schema_sha256",
+        "evidence_schema_sha256",
+        "review_schema_sha256",
+        "validator"
+      ]
     },
     "runner_workflow": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "expected_runner_id": { "type": "string", "minLength": 1 },
-        "observed_runner_id": { "type": "string", "minLength": 1 },
-        "runner_identity_match": { "enum": ["PASS", "FAIL"] },
-        "runner_sha256": { "$ref": "#/$defs/digest_binding" },
-        "expected_workflow_id": { "type": "string", "minLength": 1 },
-        "observed_workflow_id": { "type": "string", "minLength": 1 },
-        "workflow_identity_match": { "enum": ["PASS", "FAIL"] },
-        "workflow_sha256": { "$ref": "#/$defs/digest_binding" }
+        "expected_runner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_runner_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runner_identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "runner_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "expected_workflow_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_workflow_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workflow_identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "workflow_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        }
       },
-      "required": ["expected_runner_id", "observed_runner_id", "runner_identity_match", "runner_sha256", "expected_workflow_id", "observed_workflow_id", "workflow_identity_match", "workflow_sha256"]
+      "required": [
+        "expected_runner_id",
+        "observed_runner_id",
+        "runner_identity_match",
+        "runner_sha256",
+        "expected_workflow_id",
+        "observed_workflow_id",
+        "workflow_identity_match",
+        "workflow_sha256"
+      ]
     },
     "validated_snapshot": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "validated_snapshot_sha256": { "$ref": "#/$defs/sha256" },
-        "dispatch_snapshot_sha256": { "$ref": "#/$defs/sha256" },
-        "digest_match": { "enum": ["PASS", "FAIL"] },
-        "immutable_reuse": { "type": "boolean" },
-        "replacement_check": { "enum": ["PASS", "FAIL"] }
+        "validated_snapshot_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "dispatch_snapshot_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "digest_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "immutable_reuse": {
+          "type": "boolean"
+        },
+        "replacement_check": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["validated_snapshot_sha256", "dispatch_snapshot_sha256", "digest_match", "immutable_reuse", "replacement_check"]
+      "required": [
+        "validated_snapshot_sha256",
+        "dispatch_snapshot_sha256",
+        "digest_match",
+        "immutable_reuse",
+        "replacement_check"
+      ]
     },
     "review": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "review_record_sha256": { "$ref": "#/$defs/digest_binding" },
-        "reviewed_blueprint_commit": { "$ref": "#/$defs/commit_binding" },
-        "reviewed_private_base_commit": { "$ref": "#/$defs/commit_binding" },
-        "review_schema_sha256": { "$ref": "#/$defs/digest_binding" },
-        "reviewer_policy_id": { "type": "string", "minLength": 1 },
-        "observed_reviewer_policy_id": { "type": "string", "minLength": 1 },
-        "reviewer_policy_identity_match": { "enum": ["PASS", "FAIL"] },
-        "reviewer_policy_sha256": { "$ref": "#/$defs/digest_binding" },
-        "expected_reviewer_policy_revocation_sequence": { "type": "integer", "minimum": 0 },
-        "observed_reviewer_policy_revocation_sequence": { "type": "integer", "minimum": 0 },
-        "reviewer_policy_revocation_sequence_match": { "enum": ["PASS", "FAIL"] },
-        "reviewer_policy_state": { "enum": ["ACTIVE", "EXPIRED", "REVOKED", "UNKNOWN", "MISMATCH"] },
-        "task_required_reviewer_roles": { "const": ["QA"] },
+        "review_record_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "reviewed_blueprint_commit": {
+          "$ref": "#/$defs/commit_binding"
+        },
+        "reviewed_private_base_commit": {
+          "$ref": "#/$defs/commit_binding"
+        },
+        "review_schema_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "reviewer_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_reviewer_policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer_policy_identity_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "reviewer_policy_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "expected_reviewer_policy_revocation_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_reviewer_policy_revocation_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewer_policy_revocation_sequence_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "reviewer_policy_state": {
+          "enum": [
+            "ACTIVE",
+            "EXPIRED",
+            "REVOKED",
+            "UNKNOWN",
+            "MISMATCH"
+          ]
+        },
+        "task_required_reviewer_roles": {
+          "const": [
+            "QA"
+          ]
+        },
         "owner_policy_required_reviewer_roles": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] }
+          "items": {
+            "enum": [
+              "ARCH",
+              "SEC",
+              "EVAL",
+              "ORCH",
+              "RELEASE",
+              "QA",
+              "FORMAL",
+              "IR",
+              "BACKEND",
+              "AGENTAPI",
+              "RUNTIME",
+              "DOMAIN"
+            ]
+          }
         },
         "effective_required_reviewer_roles": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] }
+          "items": {
+            "enum": [
+              "ARCH",
+              "SEC",
+              "EVAL",
+              "ORCH",
+              "RELEASE",
+              "QA",
+              "FORMAL",
+              "IR",
+              "BACKEND",
+              "AGENTAPI",
+              "RUNTIME",
+              "DOMAIN"
+            ]
+          }
         },
         "participant_identity_sha256": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/sha256" }
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
         },
         "participant_kind": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "prefixItems": [{ "const": "AUTHOR" }, { "const": "REVIEWER" }],
-          "items": { "const": "REVIEWER" }
+          "prefixItems": [
+            {
+              "const": "AUTHOR"
+            },
+            {
+              "const": "REVIEWER"
+            }
+          ],
+          "items": {
+            "const": "REVIEWER"
+          }
         },
         "participant_role": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "prefixItems": [{ "const": "AUTHOR" }, { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] }],
-          "items": { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] },
-          "contains": { "const": "QA" },
+          "prefixItems": [
+            {
+              "const": "AUTHOR"
+            },
+            {
+              "enum": [
+                "ARCH",
+                "SEC",
+                "EVAL",
+                "ORCH",
+                "RELEASE",
+                "QA",
+                "FORMAL",
+                "IR",
+                "BACKEND",
+                "AGENTAPI",
+                "RUNTIME",
+                "DOMAIN"
+              ]
+            }
+          ],
+          "items": {
+            "enum": [
+              "ARCH",
+              "SEC",
+              "EVAL",
+              "ORCH",
+              "RELEASE",
+              "QA",
+              "FORMAL",
+              "IR",
+              "BACKEND",
+              "AGENTAPI",
+              "RUNTIME",
+              "DOMAIN"
+            ]
+          },
+          "contains": {
+            "const": "QA"
+          },
           "minContains": 1
         },
         "participant_credential_sha256": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "items": { "$ref": "#/$defs/sha256" }
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
         },
         "participant_signature_sha256": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "items": { "$ref": "#/$defs/sha256" }
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
         },
         "participant_identity_verified": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "items": { "type": "boolean" }
+          "items": {
+            "type": "boolean"
+          }
         },
         "participant_signature_verified": {
           "type": "array",
           "minItems": 2,
           "maxItems": 8,
-          "items": { "type": "boolean" }
+          "items": {
+            "type": "boolean"
+          }
         },
-        "reviewer_role_coverage": { "enum": ["PASS", "FAIL"] },
-        "participant_tuples_verified_against_policy": { "type": "boolean" },
-        "required_check_list_match": { "enum": ["PASS", "FAIL"] },
-        "author_reviewer_distinct": { "type": "boolean" },
-        "task_acceptance_sha256": { "$ref": "#/$defs/digest_binding" },
-        "evidence_required_check_list_sha256": { "$ref": "#/$defs/digest_binding" },
-        "review_status": { "enum": ["PASS", "FAIL"] }
+        "reviewer_role_coverage": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "participant_tuples_verified_against_policy": {
+          "type": "boolean"
+        },
+        "required_check_list_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "author_reviewer_distinct": {
+          "type": "boolean"
+        },
+        "task_acceptance_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "evidence_required_check_list_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "review_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
       },
-      "required": ["review_record_sha256", "reviewed_blueprint_commit", "reviewed_private_base_commit", "review_schema_sha256", "reviewer_policy_id", "observed_reviewer_policy_id", "reviewer_policy_identity_match", "reviewer_policy_sha256", "expected_reviewer_policy_revocation_sequence", "observed_reviewer_policy_revocation_sequence", "reviewer_policy_revocation_sequence_match", "reviewer_policy_state", "task_required_reviewer_roles", "owner_policy_required_reviewer_roles", "effective_required_reviewer_roles", "participant_identity_sha256", "participant_kind", "participant_role", "participant_credential_sha256", "participant_signature_sha256", "participant_identity_verified", "participant_signature_verified", "reviewer_role_coverage", "participant_tuples_verified_against_policy", "required_check_list_match", "author_reviewer_distinct", "task_acceptance_sha256", "evidence_required_check_list_sha256", "review_status"]
+      "required": [
+        "review_record_sha256",
+        "reviewed_blueprint_commit",
+        "reviewed_private_base_commit",
+        "review_schema_sha256",
+        "reviewer_policy_id",
+        "observed_reviewer_policy_id",
+        "reviewer_policy_identity_match",
+        "reviewer_policy_sha256",
+        "expected_reviewer_policy_revocation_sequence",
+        "observed_reviewer_policy_revocation_sequence",
+        "reviewer_policy_revocation_sequence_match",
+        "reviewer_policy_state",
+        "task_required_reviewer_roles",
+        "owner_policy_required_reviewer_roles",
+        "effective_required_reviewer_roles",
+        "participant_identity_sha256",
+        "participant_kind",
+        "participant_role",
+        "participant_credential_sha256",
+        "participant_signature_sha256",
+        "participant_identity_verified",
+        "participant_signature_verified",
+        "reviewer_role_coverage",
+        "participant_tuples_verified_against_policy",
+        "required_check_list_match",
+        "author_reviewer_distinct",
+        "task_acceptance_sha256",
+        "evidence_required_check_list_sha256",
+        "review_status"
+      ]
     },
     "required_check_ids": {
       "const": [
@@ -360,26 +1235,58 @@
         "zero_accepted_bootstrap_rule_forbids_all_go_paths"
       ]
     },
-    "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" },
+    "required_check_list_sha256": {
+      "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+    },
     "required_check_results": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "blueprint_task_commit_matches_authorized_contract": { "$ref": "#/$defs/check_status" },
-        "private_repository_commit_and_write_set_match_lease": { "$ref": "#/$defs/check_status" },
-        "task_attempt_matches_current_lease": { "$ref": "#/$defs/check_status" },
-        "lease_identity_epoch_digest_scope_base_and_expiry_are_current": { "$ref": "#/$defs/check_status" },
-        "owner_policy_is_current_unrevoked_unexpired_and_budgeted": { "$ref": "#/$defs/check_status" },
-        "model_call_id_configuration_and_capability_match_scope": { "$ref": "#/$defs/check_status" },
-        "provider_identity_and_model_policy_are_verified": { "$ref": "#/$defs/check_status" },
-        "protocol_matrix_lock_and_all_schema_digests_match": { "$ref": "#/$defs/check_status" },
-        "semantic_validator_source_or_image_and_tool_digests_are_pinned": { "$ref": "#/$defs/check_status" },
-        "runner_workflow_identity_and_digests_match": { "$ref": "#/$defs/check_status" },
-        "review_policy_schema_task_acceptance_and_evidence_checks_match": { "$ref": "#/$defs/check_status" },
-        "author_and_reviewer_identities_are_trusted_distinct_principals": { "$ref": "#/$defs/check_status" },
-        "validated_immutable_snapshot_is_reused_without_replacement": { "$ref": "#/$defs/check_status" },
-        "attestation_signature_is_trusted_and_valid": { "$ref": "#/$defs/check_status" },
-        "zero_accepted_bootstrap_rule_forbids_all_go_paths": { "$ref": "#/$defs/check_status" }
+        "blueprint_task_commit_matches_authorized_contract": {
+          "$ref": "#/$defs/check_status"
+        },
+        "private_repository_commit_and_write_set_match_lease": {
+          "$ref": "#/$defs/check_status"
+        },
+        "task_attempt_matches_current_lease": {
+          "$ref": "#/$defs/check_status"
+        },
+        "lease_identity_epoch_digest_scope_base_and_expiry_are_current": {
+          "$ref": "#/$defs/check_status"
+        },
+        "owner_policy_is_current_unrevoked_unexpired_and_budgeted": {
+          "$ref": "#/$defs/check_status"
+        },
+        "model_call_id_configuration_and_capability_match_scope": {
+          "$ref": "#/$defs/check_status"
+        },
+        "provider_identity_and_model_policy_are_verified": {
+          "$ref": "#/$defs/check_status"
+        },
+        "protocol_matrix_lock_and_all_schema_digests_match": {
+          "$ref": "#/$defs/check_status"
+        },
+        "semantic_validator_source_or_image_and_tool_digests_are_pinned": {
+          "$ref": "#/$defs/check_status"
+        },
+        "runner_workflow_identity_and_digests_match": {
+          "$ref": "#/$defs/check_status"
+        },
+        "review_policy_schema_task_acceptance_and_evidence_checks_match": {
+          "$ref": "#/$defs/check_status"
+        },
+        "author_and_reviewer_identities_are_trusted_distinct_principals": {
+          "$ref": "#/$defs/check_status"
+        },
+        "validated_immutable_snapshot_is_reused_without_replacement": {
+          "$ref": "#/$defs/check_status"
+        },
+        "attestation_signature_is_trusted_and_valid": {
+          "$ref": "#/$defs/check_status"
+        },
+        "zero_accepted_bootstrap_rule_forbids_all_go_paths": {
+          "$ref": "#/$defs/check_status"
+        }
       },
       "required": [
         "blueprint_task_commit_matches_authorized_contract",
@@ -403,82 +1310,696 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "algorithm": { "enum": ["Ed25519", "ECDSA-P256-SHA256"] },
-        "signer_identity_sha256": { "$ref": "#/$defs/sha256" },
-        "key_id": { "type": "string", "minLength": 1 },
-        "trusted_runner_policy_sha256": { "$ref": "#/$defs/digest_binding" },
-        "payload_canonicalization": { "const": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8, duplicate JSON object keys rejected" },
-        "payload_domain_separator": { "const": "eonvyrt-t405-call-attestation-v1\n" },
-        "signed_payload_scope": { "const": "Complete top-level record with attestation_signature omitted and dispatch_decision included; no other member may be omitted." },
-        "expected_signed_payload_sha256": { "$ref": "#/$defs/sha256" },
-        "observed_signed_payload_sha256": { "$ref": "#/$defs/sha256" },
-        "signed_payload_match": { "enum": ["PASS", "FAIL"] },
-        "attestation_freshness_check": { "enum": ["PASS", "FAIL"] },
-        "signature_base64": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$" },
-        "verified": { "type": "boolean" }
+        "algorithm": {
+          "enum": [
+            "Ed25519",
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "signer_identity_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trusted_runner_policy_sha256": {
+          "$ref": "#/$defs/digest_binding"
+        },
+        "payload_canonicalization": {
+          "const": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8, duplicate JSON object keys rejected"
+        },
+        "payload_domain_separator": {
+          "const": "eonvyrt-t405-call-attestation-v1\n"
+        },
+        "signed_payload_scope": {
+          "const": "Complete top-level record with attestation_signature omitted and dispatch_decision included; no other member may be omitted."
+        },
+        "expected_signed_payload_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "observed_signed_payload_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "signed_payload_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "attestation_freshness_check": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "signature_base64": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        "verified": {
+          "type": "boolean"
+        }
       },
-      "required": ["algorithm", "signer_identity_sha256", "key_id", "trusted_runner_policy_sha256", "payload_canonicalization", "payload_domain_separator", "signed_payload_scope", "expected_signed_payload_sha256", "observed_signed_payload_sha256", "signed_payload_match", "attestation_freshness_check", "signature_base64", "verified"]
+      "required": [
+        "algorithm",
+        "signer_identity_sha256",
+        "key_id",
+        "trusted_runner_policy_sha256",
+        "payload_canonicalization",
+        "payload_domain_separator",
+        "signed_payload_scope",
+        "expected_signed_payload_sha256",
+        "observed_signed_payload_sha256",
+        "signed_payload_match",
+        "attestation_freshness_check",
+        "signature_base64",
+        "verified"
+      ]
     },
-    "dispatch_decision": { "enum": ["ALLOW", "DENY"] }
+    "dispatch_decision": {
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "required_check_ids_source": {
+      "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids"
+    }
   },
-  "required": ["schema_version", "record_id", "issued_at_utc", "attestation_expires_at_utc", "public_blueprint", "private_project", "task_context", "lease", "owner_policy", "model_call", "provider", "protocol", "runner_workflow", "validated_snapshot", "review", "required_check_ids", "required_check_list_sha256", "required_check_results", "attestation_signature", "dispatch_decision"],
+  "required": [
+    "schema_version",
+    "record_id",
+    "issued_at_utc",
+    "attestation_expires_at_utc",
+    "public_blueprint",
+    "private_project",
+    "task_context",
+    "lease",
+    "owner_policy",
+    "model_call",
+    "provider",
+    "protocol",
+    "runner_workflow",
+    "validated_snapshot",
+    "review",
+    "required_check_ids_source",
+    "required_check_ids",
+    "required_check_list_sha256",
+    "required_check_results",
+    "attestation_signature",
+    "dispatch_decision"
+  ],
   "allOf": [
     {
-      "if": { "properties": { "dispatch_decision": { "const": "ALLOW" } }, "required": ["dispatch_decision"] },
+      "if": {
+        "properties": {
+          "dispatch_decision": {
+            "const": "ALLOW"
+          }
+        },
+        "required": [
+          "dispatch_decision"
+        ]
+      },
       "then": {
         "properties": {
-          "public_blueprint": { "properties": { "task_commit": { "properties": { "status": { "const": "PASS" } } }, "task_record_sha256": { "properties": { "status": { "const": "PASS" } } }, "task_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "review_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "evidence_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "attestation_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "required_check_list_sha256": { "properties": { "status": { "const": "PASS" } } } } },
-          "private_project": { "properties": { "base_commit": { "properties": { "status": { "const": "PASS" } } }, "task_write_set_sha256": { "properties": { "status": { "const": "PASS" } } } } },
-          "task_context": { "properties": { "status": { "enum": ["LEASED", "RUNNING"] }, "attempt_match": { "const": "PASS" }, "budget_match": { "const": "PASS" } } },
-          "lease": { "properties": { "live_state": { "const": "ACTIVE" }, "identity_match": { "const": "PASS" }, "epoch_match": { "const": "PASS" }, "lease_record_sha256": { "properties": { "status": { "const": "PASS" } } }, "scope_sha256": { "properties": { "status": { "const": "PASS" } } }, "base_commit": { "properties": { "status": { "const": "PASS" } } } } },
-          "owner_policy": { "properties": { "live_state": { "const": "ACTIVE" }, "identity_match": { "const": "PASS" }, "revocation_sequence_match": { "const": "PASS" }, "remaining_usd_cap_match": { "const": "PASS" }, "policy_sha256": { "properties": { "status": { "const": "PASS" } } } } },
-          "model_call": { "properties": { "identity_match": { "const": "PASS" }, "configuration_sha256": { "properties": { "status": { "const": "PASS" } } }, "scope_check": { "const": "PASS" }, "effect_reservation": { "properties": { "prepared_event_state": { "const": "prepared" }, "prepared_event_sha256": { "properties": { "status": { "const": "PASS" } } }, "call_identity_match": { "const": "PASS" }, "prepared_event_identity_match": { "const": "PASS" }, "reservation_identity_match": { "const": "PASS" }, "reservation_cap_match": { "const": "PASS" }, "one_shot_dispatch_check": { "const": "PASS" }, "fresh_action_identity_check": { "const": "PASS" } } } } },
-          "provider": { "properties": { "identity_match": { "const": "PASS" }, "model_match": { "const": "PASS" }, "provider_policy_sha256": { "properties": { "status": { "const": "PASS" } } }, "live_state": { "const": "VERIFIED" } } },
-          "protocol": { "properties": { "matrix_sha256": { "properties": { "status": { "const": "PASS" } } }, "protocol_lock_sha256": { "properties": { "status": { "const": "PASS" } } }, "matrix_validation_report_sha256": { "properties": { "status": { "const": "PASS" } } }, "matrix_validation_report_status": { "const": "PASS" }, "matrix_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "protocol_lock_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "validation_report_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "call_attestation_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "effect_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "task_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "evidence_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "review_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "validator": { "properties": { "implementation_sha256": { "properties": { "status": { "const": "PASS" } } }, "tool_sha256": { "properties": { "status": { "const": "PASS" } } } } } } },
-          "runner_workflow": { "properties": { "runner_identity_match": { "const": "PASS" }, "runner_sha256": { "properties": { "status": { "const": "PASS" } } }, "workflow_identity_match": { "const": "PASS" }, "workflow_sha256": { "properties": { "status": { "const": "PASS" } } } } },
-          "validated_snapshot": { "properties": { "digest_match": { "const": "PASS" }, "immutable_reuse": { "const": true }, "replacement_check": { "const": "PASS" } } },
-          "review": { "properties": { "review_record_sha256": { "properties": { "status": { "const": "PASS" } } }, "reviewed_blueprint_commit": { "properties": { "status": { "const": "PASS" } } }, "reviewed_private_base_commit": { "properties": { "status": { "const": "PASS" } } }, "review_schema_sha256": { "properties": { "status": { "const": "PASS" } } }, "reviewer_policy_identity_match": { "const": "PASS" }, "reviewer_policy_sha256": { "properties": { "status": { "const": "PASS" } } }, "reviewer_policy_revocation_sequence_match": { "const": "PASS" }, "reviewer_policy_state": { "const": "ACTIVE" }, "reviewer_role_coverage": { "const": "PASS" }, "participant_tuples_verified_against_policy": { "const": true }, "required_check_list_match": { "const": "PASS" }, "author_reviewer_distinct": { "const": true }, "task_acceptance_sha256": { "properties": { "status": { "const": "PASS" } } }, "evidence_required_check_list_sha256": { "properties": { "status": { "const": "PASS" } } }, "review_status": { "const": "PASS" }, "participant_identity_verified": { "items": { "const": true } }, "participant_signature_verified": { "items": { "const": true } } } },
-          "attestation_signature": { "properties": { "trusted_runner_policy_sha256": { "properties": { "status": { "const": "PASS" } } }, "signed_payload_match": { "const": "PASS" }, "attestation_freshness_check": { "const": "PASS" }, "verified": { "const": true } } },
-          "required_check_results": { "properties": {
-            "blueprint_task_commit_matches_authorized_contract": { "const": "PASS" },
-            "private_repository_commit_and_write_set_match_lease": { "const": "PASS" },
-            "task_attempt_matches_current_lease": { "const": "PASS" },
-            "lease_identity_epoch_digest_scope_base_and_expiry_are_current": { "const": "PASS" },
-            "owner_policy_is_current_unrevoked_unexpired_and_budgeted": { "const": "PASS" },
-            "model_call_id_configuration_and_capability_match_scope": { "const": "PASS" },
-            "provider_identity_and_model_policy_are_verified": { "const": "PASS" },
-            "protocol_matrix_lock_and_all_schema_digests_match": { "const": "PASS" },
-            "semantic_validator_source_or_image_and_tool_digests_are_pinned": { "const": "PASS" },
-            "runner_workflow_identity_and_digests_match": { "const": "PASS" },
-            "review_policy_schema_task_acceptance_and_evidence_checks_match": { "const": "PASS" },
-            "author_and_reviewer_identities_are_trusted_distinct_principals": { "const": "PASS" },
-            "validated_immutable_snapshot_is_reused_without_replacement": { "const": "PASS" },
-            "attestation_signature_is_trusted_and_valid": { "const": "PASS" },
-            "zero_accepted_bootstrap_rule_forbids_all_go_paths": { "const": "PASS" }
-          } }
+          "public_blueprint": {
+            "properties": {
+              "task_commit": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "task_record_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "task_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "review_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "evidence_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "attestation_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "required_check_list_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              }
+            }
+          },
+          "private_project": {
+            "properties": {
+              "base_commit": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "task_write_set_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              }
+            }
+          },
+          "task_context": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "LEASED",
+                  "RUNNING"
+                ]
+              },
+              "attempt_match": {
+                "const": "PASS"
+              },
+              "budget_match": {
+                "const": "PASS"
+              }
+            }
+          },
+          "lease": {
+            "properties": {
+              "live_state": {
+                "const": "ACTIVE"
+              },
+              "identity_match": {
+                "const": "PASS"
+              },
+              "epoch_match": {
+                "const": "PASS"
+              },
+              "lease_record_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "scope_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "base_commit": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              }
+            }
+          },
+          "owner_policy": {
+            "properties": {
+              "live_state": {
+                "const": "ACTIVE"
+              },
+              "identity_match": {
+                "const": "PASS"
+              },
+              "revocation_sequence_match": {
+                "const": "PASS"
+              },
+              "remaining_usd_cap_match": {
+                "const": "PASS"
+              },
+              "policy_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              }
+            }
+          },
+          "model_call": {
+            "properties": {
+              "identity_match": {
+                "const": "PASS"
+              },
+              "configuration_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "scope_check": {
+                "const": "PASS"
+              },
+              "effect_reservation": {
+                "properties": {
+                  "prepared_event_state": {
+                    "const": "prepared"
+                  },
+                  "prepared_event_sha256": {
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "call_identity_match": {
+                    "const": "PASS"
+                  },
+                  "prepared_event_identity_match": {
+                    "const": "PASS"
+                  },
+                  "reservation_identity_match": {
+                    "const": "PASS"
+                  },
+                  "reservation_cap_match": {
+                    "const": "PASS"
+                  },
+                  "one_shot_dispatch_check": {
+                    "const": "PASS"
+                  },
+                  "fresh_action_identity_check": {
+                    "const": "PASS"
+                  },
+                  "prepared_action_sha256": {
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "prepared_provider_request_sha256": {
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "provider_request_action_equality": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "provider_request_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "provider_request_matches_live_model_request": {
+                "const": "PASS"
+              }
+            }
+          },
+          "provider": {
+            "properties": {
+              "identity_match": {
+                "const": "PASS"
+              },
+              "model_match": {
+                "const": "PASS"
+              },
+              "provider_policy_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "live_state": {
+                "const": "VERIFIED"
+              }
+            }
+          },
+          "protocol": {
+            "properties": {
+              "matrix_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "protocol_lock_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "matrix_validation_report_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "matrix_validation_report_status": {
+                "const": "PASS"
+              },
+              "matrix_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "protocol_lock_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "validation_report_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "call_attestation_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "effect_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "task_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "evidence_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "review_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "validator": {
+                "properties": {
+                  "implementation_sha256": {
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  },
+                  "tool_sha256": {
+                    "properties": {
+                      "status": {
+                        "const": "PASS"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "runner_workflow": {
+            "properties": {
+              "runner_identity_match": {
+                "const": "PASS"
+              },
+              "runner_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "workflow_identity_match": {
+                "const": "PASS"
+              },
+              "workflow_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              }
+            }
+          },
+          "validated_snapshot": {
+            "properties": {
+              "digest_match": {
+                "const": "PASS"
+              },
+              "immutable_reuse": {
+                "const": true
+              },
+              "replacement_check": {
+                "const": "PASS"
+              }
+            }
+          },
+          "review": {
+            "properties": {
+              "review_record_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "reviewed_blueprint_commit": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "reviewed_private_base_commit": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "review_schema_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "reviewer_policy_identity_match": {
+                "const": "PASS"
+              },
+              "reviewer_policy_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "reviewer_policy_revocation_sequence_match": {
+                "const": "PASS"
+              },
+              "reviewer_policy_state": {
+                "const": "ACTIVE"
+              },
+              "reviewer_role_coverage": {
+                "const": "PASS"
+              },
+              "participant_tuples_verified_against_policy": {
+                "const": true
+              },
+              "required_check_list_match": {
+                "const": "PASS"
+              },
+              "author_reviewer_distinct": {
+                "const": true
+              },
+              "task_acceptance_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "evidence_required_check_list_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "review_status": {
+                "const": "PASS"
+              },
+              "participant_identity_verified": {
+                "items": {
+                  "const": true
+                }
+              },
+              "participant_signature_verified": {
+                "items": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "attestation_signature": {
+            "properties": {
+              "trusted_runner_policy_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "signed_payload_match": {
+                "const": "PASS"
+              },
+              "attestation_freshness_check": {
+                "const": "PASS"
+              },
+              "verified": {
+                "const": true
+              }
+            }
+          },
+          "required_check_results": {
+            "properties": {
+              "blueprint_task_commit_matches_authorized_contract": {
+                "const": "PASS"
+              },
+              "private_repository_commit_and_write_set_match_lease": {
+                "const": "PASS"
+              },
+              "task_attempt_matches_current_lease": {
+                "const": "PASS"
+              },
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current": {
+                "const": "PASS"
+              },
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted": {
+                "const": "PASS"
+              },
+              "model_call_id_configuration_and_capability_match_scope": {
+                "const": "PASS"
+              },
+              "provider_identity_and_model_policy_are_verified": {
+                "const": "PASS"
+              },
+              "protocol_matrix_lock_and_all_schema_digests_match": {
+                "const": "PASS"
+              },
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned": {
+                "const": "PASS"
+              },
+              "runner_workflow_identity_and_digests_match": {
+                "const": "PASS"
+              },
+              "review_policy_schema_task_acceptance_and_evidence_checks_match": {
+                "const": "PASS"
+              },
+              "author_and_reviewer_identities_are_trusted_distinct_principals": {
+                "const": "PASS"
+              },
+              "validated_immutable_snapshot_is_reused_without_replacement": {
+                "const": "PASS"
+              },
+              "attestation_signature_is_trusted_and_valid": {
+                "const": "PASS"
+              },
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths": {
+                "const": "PASS"
+              }
+            }
+          }
         }
       }
     },
     {
       "if": {
         "properties": {
-          "dispatch_decision": { "const": "ALLOW" },
+          "dispatch_decision": {
+            "const": "ALLOW"
+          },
           "model_call": {
             "properties": {
               "effect_reservation": {
                 "properties": {
-                  "prior_outcome": { "enum": ["UNKNOWN", "CONFIRMED_SUCCEEDED"] }
+                  "prior_outcome": {
+                    "enum": [
+                      "UNKNOWN",
+                      "CONFIRMED_SUCCEEDED"
+                    ]
+                  }
                 },
-                "required": ["prior_outcome"]
+                "required": [
+                  "prior_outcome"
+                ]
               }
             },
-            "required": ["effect_reservation"]
+            "required": [
+              "effect_reservation"
+            ]
           }
         },
-        "required": ["dispatch_decision", "model_call"]
+        "required": [
+          "dispatch_decision",
+          "model_call"
+        ]
       },
       "then": {
-        "properties": { "dispatch_decision": { "const": "DENY" } }
+        "properties": {
+          "dispatch_decision": {
+            "const": "DENY"
+          }
+        }
       }
     }
   ]
