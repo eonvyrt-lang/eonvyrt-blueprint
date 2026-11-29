@@ -130,6 +130,35 @@
       },
       "uniqueItems": true
     },
+    "protected_change_reviewer_roles": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ARCH",
+          "SEC",
+          "EVAL",
+          "ORCH",
+          "RELEASE",
+          "QA",
+          "FORMAL",
+          "IR",
+          "BACKEND",
+          "AGENTAPI",
+          "RUNTIME",
+          "DOMAIN"
+        ]
+      },
+      "contains": {
+        "enum": [
+          "SEC",
+          "FORMAL"
+        ]
+      },
+      "minContains": 1,
+      "description": "Policy floor for every protected change. Task-required roles must include this set; verification must bind at least two distinct reviewers other than the author, including SEC or FORMAL."
+    },
     "budget_usd": {
       "type": "number",
       "minimum": 0
@@ -199,6 +228,7 @@
     "write_sets",
     "allowed_destinations",
     "allowed_capabilities",
+    "protected_change_reviewer_roles",
     "budget_usd",
     "resource_limits",
     "signature"

@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.3-draft"
+      "const": "0.4-draft"
     },
     "status": {
       "enum": [
@@ -79,6 +79,46 @@
         "entry",
         "firmware"
       ]
+    },
+    "simulator": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "const": "qemu"
+        },
+        "executable": {
+          "const": "qemu-system-riscv64"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binary_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "runtime",
+        "executable",
+        "version",
+        "source_revision",
+        "binary_sha256",
+        "config_sha256"
+      ],
+      "description": "Exact QEMU identity and bytes/config used by an approved simulator target; null is illustrative-only and is invalid for candidate/approved simulator profiles."
     },
     "sources": {
       "type": "array",
@@ -171,8 +211,38 @@
           "simulator_config_sha256": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "simulator_binary_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "simulator_config_sha256"
+              ]
+            },
+            "then": {
+              "required": [
+                "simulator_binary_sha256"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "simulator_binary_sha256"
+              ]
+            },
+            "then": {
+              "required": [
+                "simulator_config_sha256"
+              ]
+            }
+          }
+        ],
         "required": [
           "field_path",
           "value_sha256",
@@ -322,6 +392,37 @@
       "const": false
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "candidate",
+              "approved"
+            ]
+          },
+          "platform": {
+            "const": "simulator"
+          }
+        },
+        "required": [
+          "status",
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "simulator": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "simulator"
+        ]
+      }
+    }
+  ],
   "required": [
     "schema_version",
     "status",

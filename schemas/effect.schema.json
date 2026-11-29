@@ -358,6 +358,36 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "reconciled"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "quota": {
+            "properties": {
+              "consumed": {
+                "$ref": "#/$defs/quota_dimensions"
+              }
+            },
+            "required": [
+              "consumed"
+            ]
+          }
+        }
+      }
     }
   ],
   "required": [

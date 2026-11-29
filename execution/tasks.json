@@ -9,6 +9,10 @@
       "gate": "G0",
       "owner_role": "ARCH",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [],
       "requirements": [
         "R01",
@@ -43,6 +47,11 @@
       "gate": "G0",
       "owner_role": "SEC",
       "reviewer_role": "QA",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "QA",
+        "SEC"
+      ],
       "dependencies": [],
       "requirements": [
         "R06",
@@ -63,7 +72,8 @@
         "界定信任邊界與攻擊情境",
         "預設 deny；定義owner scope record的版本/digest、有限expiry、撤銷序號、精確destination/capability/resource allowlist與逐action檢查",
         "未有有效policy record時無dispatch、release、publish、deployment或physical capability",
-        "以 public schemas/owner-scope.schema.json 驗證 security/policy.json；只接受allowlisted簽章算法並以可信身份provider核驗issuer及key，signature.key_id須等於issuer key_id、signed_scope_digest須等於重算後scope_digest（canonical JSON排除scope_digest/signature）；task scope最多24h、release scope最多168h，renewal必須建立新version/digest；每action前查fresh revocation sequence、UTC expiry、stage、精確repository/write-set/destination/capability與action/byte/USD-micro/wall-time/CPU/memory/disk limits；不匹配、超期、撤銷、缺欄位、wildcard/路徑逃逸或未知capability一律deny。"
+        "以 public schemas/owner-scope.schema.json 驗證 security/policy.json；只接受allowlisted簽章算法並以可信身份provider核驗issuer及key，signature.key_id須等於issuer key_id、signed_scope_digest須等於重算後scope_digest（canonical JSON排除scope_digest/signature）；task scope最多24h、release scope最多168h，renewal必須建立新version/digest；每action前查fresh revocation sequence、UTC expiry、stage、精確repository/write-set/destination/capability與action/byte/USD-micro/wall-time/CPU/memory/disk limits；不匹配、超期、撤銷、缺欄位、wildcard/路徑逃逸或未知capability一律deny。",
+        "以 public schemas/task.schema.json 與 owner-scope.schema.json 驗證 protected_change、required_reviewer_roles 及 policy 的 protected_change_reviewer_roles；受保護 task 至少兩個 role 並含 SEC 或 FORMAL，task roles 必須包含 policy floor；實際 diff 若受保護但 task 未標記或角色不足，一律 BLOCKED。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -77,6 +87,10 @@
       "gate": "G0",
       "owner_role": "EVAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [],
       "requirements": [
         "R16"
@@ -107,8 +121,14 @@
       "gate": "G0",
       "owner_role": "ORCH",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
-        "T002"
+        "T002",
+        "T008"
       ],
       "requirements": [
         "R09",
@@ -130,11 +150,13 @@
         "過期 epoch 拒絕",
         "預算超限停止與 crash recovery 可重播",
         "實際可執行lease/epoch/budget reserve/recovery測試，而非僅規格文件；worker無整合憑證",
-        "無可用scheduler時使用外部append-only manual lease record並序列化為每repository單一active lease；沒有可審計tracker則BLOCKED",
+        "manual lease 僅可在外部 append-only tracker 可核驗 identity/scope/expiry/revocation、同 repository 單一 active lease 且 task/project USD caps 均非 null 並已 reserve 時產生隔離 local patch；無 tracker/預算則 BLOCKED，且不能完成 T004/T007 shared integration。G0 shared updates 需 T008 選定的已操作 scheduler lease provider。",
         "依schemas/effect.schema.json測試durable journal、per-action reauthorization、同一logical action重用idempotency key、crash後unknown outcome停止且不得auto-retry",
         "effect journal transition fixture 覆蓋 prepared→dispatched→succeeded/failed/unknown、prepared crash（不得 dispatch）、dispatched crash→unknown（result_sha256=null）、unknown→reconciled 僅可由 read-only 證據+獨立 reviewer；非法/倒退/重複 sequence 與 hash-link 不符拒絕",
         "同 logical_action_id 跨 restart/attempt/lease 使用同一 idempotency key；相同 key + action/destination/capability 可對帳既有事件而不得二次 dispatch；不同 digest 必須拒絕；unknown 禁止 retry/success/rollback claim並停止 action/task",
-        "manual lease 只可產生隔離 local patch；shared push/commit/integration/merge 與外部 effect 必須在 scheduler lease 下重新核對 base/scope 並重跑 required review/CI"
+        "manual lease 只能產生隔離 local patch；shared push/commit/integration/merge 與 external effect 必須使用當前 scheduler lease 並重新核對 base/scope、budget 和 required review/CI。",
+        "測試 manual lease UTC expiry 不超過 issued_at+5分鐘、獨立60秒 heartbeat、不得原地續期（續期須先終結舊 lease 再新增 lease ID/epoch 並重驗 scope/預算）；attempt 仍受90分鐘與3次總上限約束。",
+        "journal 在 succeeded/failed/reconciled terminal event 必須有非null quota.consumed 的 actions/bytes/usd_micros/wall_ms；unknown 允許未知消耗但不得派發新 action，直到 read-only reconciliation 結束。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -148,6 +170,11 @@
       "gate": "G0",
       "owner_role": "RELEASE",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
         "T002"
       ],
@@ -186,13 +213,23 @@
       "gate": "G0",
       "owner_role": "QA",
       "reviewer_role": "ARCH",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "ARCH",
+        "SEC"
+      ],
       "dependencies": [
         "T001",
-        "T003"
+        "T003",
+        "T004",
+        "T005"
       ],
       "requirements": [
         "R01",
         "R07",
+        "R09",
+        "R10",
+        "R12",
         "R16"
       ],
       "title": "建立獨立 oracle 與測試權限",
@@ -207,7 +244,8 @@
       "acceptance": [
         "凍結正負例與 hidden suite；至少70個非等價mutants，七個威脅類別各至少10個（evidence/spec/artifact digest、lease epoch/expiry/write-set/CAS、owner identity/signature/expiry/revocation、capability/destination/quota、Matter stale/unknown/conflict與Genesis provider/closure、effect journal/idempotency/crash/unknown、oracle/test/policy tampering與reviewer separation）；每個mutant由獨立QA事前標severity",
         "作者不能改 oracle",
-        "Critical/High mutant false acceptance=0，整體mutation detection至少95%；違反即G0 no-go"
+        "Critical/High mutant false acceptance=0，整體mutation detection至少95%；違反即G0 no-go",
+        "G0 oracle 的明確 subject 是 T002 policy 檢查、T004 lease/effect-journal 行為及 T005 runner/build-evidence 驗證；以獨立 oracle 對其凍結正負 fixtures 和 mutants 驗收，不能由 subject implementation 生成 expected verdict，也不能由作者修改 oracle。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -221,6 +259,11 @@
       "gate": "G0",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "QA",
+        "SEC"
+      ],
       "dependencies": [
         "T001",
         "T002",
@@ -248,7 +291,9 @@
         "全部七個依賴的獨立證據齊全（含 T008 新架構選型）",
         "owner budget 已確認",
         "owner policy scope有精確stage/repository/destination/capability/resource清單、scope version/digest、UTC expiry及revocation sequence；過期即deny",
-        "無 critical 缺陷且 G1 可派工"
+        "無 critical 缺陷且 G1 可派工",
+        "G0 completion 必須有 T008 選定且已操作的 scheduler provider、由其核發的有效 lease 與 T004 expiry/fencing/budget/replay evidence；manual lease 不滿足 shared completion。",
+        "在有效 owner scope 及非null owner-approved G0 USD cap、各task非null cap/atomic reserve、完整取消與證據保留成本預算存在前不得 GO；缺任一項保持 BLOCKED，所有 baseline task status 仍是 BACKLOG。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -262,6 +307,10 @@
       "gate": "G0",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T001",
         "T002"
@@ -287,7 +336,8 @@
       "acceptance": [
         "比較 MPS/MLIR/Sail/Zephyr/Rust no_std/Unikraft；每項採用或拒絕有理由",
         "明定 EV0/EVIR/Engineering Model/target separation 與 G3 模擬邊界",
-        "凍結 profile、TCB、原始來源 hash；無未決關鍵衝突"
+        "凍結 profile、TCB、原始來源 hash；無未決關鍵衝突",
+        "在允許任何 G0 shared implementation 前，選定並驗證已可操作的 host/control-plane scheduler lease authority：可核驗 identity、active lease/epoch/expiry/revocation、write scope、atomic budget reservation、append-only audit event 及 shared integration authorization；若不存在，明記 T004/T007 BLOCKED，不得把 manual lease 當 scheduler。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -301,6 +351,10 @@
       "gate": "G1",
       "owner_role": "ARCH",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T007"
       ],
@@ -337,6 +391,10 @@
       "gate": "G1",
       "owner_role": "FORMAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T101"
       ],
@@ -371,6 +429,10 @@
       "gate": "G1",
       "owner_role": "IR",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T101"
       ],
@@ -406,6 +468,10 @@
       "gate": "G1",
       "owner_role": "QA",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T101"
       ],
@@ -438,6 +504,10 @@
       "gate": "G1",
       "owner_role": "IR",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T103",
         "T104"
@@ -473,6 +543,10 @@
       "gate": "G1",
       "owner_role": "BACKEND",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T103",
         "T104"
@@ -510,6 +584,10 @@
       "gate": "G1",
       "owner_role": "FORMAL",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T102",
         "T104"
@@ -544,6 +622,10 @@
       "gate": "G1",
       "owner_role": "AGENTAPI",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T105",
         "T106"
@@ -578,6 +660,10 @@
       "gate": "G1",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T102",
         "T103",
@@ -609,7 +695,7 @@
         "全部預先定義fixtures PASS；T106同一組1,000個deterministic pure-core software fixtures全數可重播；不另加1,000個G1 benchmark cases或model trials；未完成proof不虛報",
         "E001使用4個凍結cases × 3 model families × S0/S1 × JSON/Relay paired arms，共24 blocks/48 arm trials；每trial最多30分鐘，所有已啟動失敗計入分母",
         "兩arms收到相同describe/query/legal-ops資訊、compiler/validator版本與feedback規則；各arm diagnostics按當前edit產生；僅編輯表示/呼叫方式不同，故E001不估計introspection的因果效果",
-        "依benchmark.md預註冊GO/NO-GO/INCONCLUSIVE thresholds；只有GO可派G2，其他結果BLOCKED或需新RFC",
+        "T109 GO 必須同時滿足 benchmark.md 的 E001 feasibility GO 與 H1 預註冊效益門檻；若 feasibility 門檻通過但 H1 未支持，結果為 PIVOT，保留 JSON/text projection 且不得按 Relay 路徑派發 G2。任何改走文字投影的 G2 proposal 需新 RFC、凍結 scope/protocol 及有效 owner scope/non-null USD cap；其他 outcome 為 BLOCKED/INCONCLUSIVE/NO-GO，不能自動派 G2。",
         "T111 budget_usd必須在派工前為非null的owner-approved上限；目前null時不得執行paid model calls"
       ],
       "max_attempts": 3,
@@ -624,6 +710,10 @@
       "gate": "G1",
       "owner_role": "AGENTAPI",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T103",
         "T105",
@@ -662,6 +752,10 @@
       "gate": "G1",
       "owner_role": "EVAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T110",
         "T003"
@@ -684,7 +778,8 @@
         "一個凍結cohort；送達後不得重試/替換trial。T111 task attempts只可恢復未送達的cells；QA確認的pre-input故障只按frozen exclusion/reserve規則處理，不能完成24 blocks即INCONCLUSIVE；全cohort重開需要新task/protocol digest/scope/budget",
         "JSON與Relay arms收到完全相同的describe/query/legal-ops回應、規格、model settings及oracle，並使用相同compiler/validator版本與feedback規則；diagnostics按當前arm edit產生；只比較edit representation/transport，不估計introspection的因果效果",
         "記錄model/task/seed、實際費用、wall time、tool/repair成本、raw failure與runner/workflow digests",
-        "依execution/benchmark.md預註冊門檻決策；未達GO或USD cap為null時BLOCKED/INCONCLUSIVE，不冒充正式G4或superiority"
+        "依execution/benchmark.md預註冊門檻決策；未達GO或USD cap為null時BLOCKED/INCONCLUSIVE，不冒充正式G4或superiority",
+        "T111 必須在派工前有涵蓋 G1/EVAL/repository/destination/model-call capability 的有效 owner scope，且 budget_usd 為不高於 scope 剩餘額度的非null USD cap；目前無 active scope 且 cap 為 null，故保持 BACKLOG/BLOCKED，禁止付費 model calls。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -698,6 +793,10 @@
       "gate": "G2",
       "owner_role": "ARCH",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T109"
       ],
@@ -733,6 +832,10 @@
       "gate": "G2",
       "owner_role": "FORMAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T201"
       ],
@@ -765,6 +868,10 @@
       "gate": "G2",
       "owner_role": "QA",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T201"
       ],
@@ -798,6 +905,10 @@
       "gate": "G2",
       "owner_role": "IR",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T201",
         "T203"
@@ -832,6 +943,11 @@
       "gate": "G2",
       "owner_role": "RUNTIME",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
         "T201",
         "T203"
@@ -868,6 +984,10 @@
       "gate": "G2",
       "owner_role": "BACKEND",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T201",
         "T204",
@@ -904,6 +1024,10 @@
       "gate": "G2",
       "owner_role": "BACKEND",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T101",
         "T109"
@@ -938,6 +1062,10 @@
       "gate": "G2",
       "owner_role": "BACKEND",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T101",
         "T109"
@@ -972,6 +1100,10 @@
       "gate": "G2",
       "owner_role": "QA",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T202",
         "T206",
@@ -1010,6 +1142,10 @@
       "gate": "G2",
       "owner_role": "RELEASE",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T202",
         "T203",
@@ -1052,6 +1188,10 @@
       "gate": "G2",
       "owner_role": "BACKEND",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T201",
         "T207",
@@ -1090,6 +1230,10 @@
       "gate": "G3",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T210"
       ],
@@ -1125,6 +1269,10 @@
       "gate": "G3",
       "owner_role": "AGENTAPI",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T301",
         "T110"
@@ -1161,6 +1309,10 @@
       "gate": "G3",
       "owner_role": "AGENTAPI",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T301"
       ],
@@ -1194,6 +1346,10 @@
       "gate": "G3",
       "owner_role": "ORCH",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T301"
       ],
@@ -1227,6 +1383,11 @@
       "gate": "G3",
       "owner_role": "SEC",
       "reviewer_role": "QA",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
         "T301"
       ],
@@ -1261,6 +1422,10 @@
       "gate": "G3",
       "owner_role": "RELEASE",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T210",
         "T301"
@@ -1296,6 +1461,11 @@
       "gate": "G3",
       "owner_role": "QA",
       "reviewer_role": "ARCH",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "QA",
+        "SEC"
+      ],
       "dependencies": [
         "T302",
         "T303",
@@ -1335,6 +1505,10 @@
       "gate": "G3",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T302",
         "T303",
@@ -1385,6 +1559,11 @@
       "gate": "G3",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "ARCH"
+      ],
       "dependencies": [
         "T210",
         "T008"
@@ -1407,8 +1586,9 @@
       ],
       "acceptance": [
         "鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的欄位具field path、value digest、source digest/revision、status、驗證方法、reviewer及適用的unit/time",
-        "field evidence與target descriptor、精確simulator config digest一致；required unknown/conflicting/missing欄位拒絕",
-        "不推測真實電路板、不允許實機操作"
+        "field evidence與target descriptor、simulator_binary_sha256及simulator_config_sha256一致；required unknown/conflicting/missing欄位拒絕",
+        "不推測真實電路板、不允許實機操作",
+        "T309 的 target schema 0.4 欄位需鎖 exact QEMU executable 名稱、version/source revision、binary_sha256、config_sha256；bare-sim profile 與適用 field-evidence records 重複並綁定完全相同的 target digests。JSON schema 驗欄位形狀/hash格式；實際 executable/config bytes 重算及 profile equality 由獨立 runner/T313 驗證。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1422,6 +1602,11 @@
       "gate": "G3",
       "owner_role": "IR",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
         "T309"
       ],
@@ -1441,8 +1626,8 @@
       ],
       "acceptance": [
         "驗證 memory ranges、access width、side effect、IRQ 與 capability closure；每個 execution-relevant field path 僅一個active field-evidence claim，value digest與descriptor欄位相符",
-        "SVD/DT 任選一個有限匯入樣例，未知保留，不自行填值；把source revision及精確 simulator/config digest 綁至每個適用 field record",
-        "對每個required field path各有 duplicate-active-claim、stale source revision/config digest、unknown status、conflicting values及value-digest mismatch負例；每種拒絕回報精確field path/reason，歷史來源不得被當active claim"
+        "SVD/DT 任選一個有限匯入樣例，未知保留，不自行填值；把source revision及精確 simulator binary/config digest 綁至每個適用 field record",
+        "對每個required field path各有 duplicate-active-claim、stale source revision/config/binary digest、unknown status、conflicting values及value-digest mismatch負例；每種拒絕回報精確field path/reason，歷史來源不得被當active claim"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1456,6 +1641,11 @@
       "gate": "G3",
       "owner_role": "RUNTIME",
       "reviewer_role": "FORMAL",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "FORMAL",
+        "SEC"
+      ],
       "dependencies": [
         "T309",
         "T310",
@@ -1500,6 +1690,10 @@
       "gate": "G3",
       "owner_role": "BACKEND",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T310",
         "T311",
@@ -1537,6 +1731,11 @@
       "gate": "G3",
       "owner_role": "QA",
       "reviewer_role": "SEC",
+      "protected_change": true,
+      "required_reviewer_roles": [
+        "SEC",
+        "QA"
+      ],
       "dependencies": [
         "T312",
         "T311"
@@ -1559,11 +1758,13 @@
         "tests/first-contact/fixtures.jsonl"
       ],
       "acceptance": [
-        "pin QEMU、boot path、image SHA；OS 無依賴證據",
+        "pin QEMU executable=qemu-system-riscv64、version/source revision、binary SHA-256、resolved executable path、exact config SHA-256、boot path與image SHA；target schema 0.4及profile digest必須相符，OS無依賴證據。",
         "UART 輸出預先凍結的純整數結果；執行有 timeout 並保留 trace",
         "至少20正負fixture；對每個required Matter field path消費T310 duplicate/stale/unknown/conflict/digest-mismatch變體並確認在執行前拒絕，另含unknown register、錯target、超界、禁止真機及非法Genesis manifest；報告逐欄映射拒絕原因",
         "field evidence、Genesis closure、build evidence綁定一致的repo/commit/task/lease/policy/spec/tests/builder/workflow/expected artifact",
-        "不宣稱 simulator 等於實體硬體"
+        "不宣稱 simulator 等於實體硬體",
+        "至少一個 positive fixture 使用已 pin 的 QEMU binary/config；negative drift fixture 改變 binary、config 或 profile 任一 digest，必須在 simulator launch 前拒絕並留 report，且在 G3 freeze 前通過。Schema 可核對欄位/digest 格式；runner 必須 hash 實際 resolved bytes 並做 cross-record semantic equality check。",
+        "H7 的 Rust no_std 成本比較明確 deferred；本 task 只驗證 sampled simulator First Contact，不作 Eonvyrt/Rust cost、性能、真實硬體或一般化 claim。恢復該比較須由新 RFC/task 凍結同一 workload、toolchain/profile、cost metrics 與預算。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1577,6 +1778,10 @@
       "gate": "G3",
       "owner_role": "FORMAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T309",
         "T312",
@@ -1612,6 +1817,10 @@
       "gate": "G4",
       "owner_role": "DOMAIN",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T308"
       ],
@@ -1645,6 +1854,10 @@
       "gate": "G4",
       "owner_role": "EVAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T308",
         "T003"
@@ -1679,6 +1892,10 @@
       "gate": "G4",
       "owner_role": "EVAL",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T401",
         "T404",
@@ -1700,12 +1917,12 @@
       "acceptance": [
         "正式樣本恰為60個新合成cases（固定40 core/20 maintenance，不得用至少60、擴增或結果後替換）× 3個固定model families × 5個matched repetitions R0-R4 × 2 arms，共900 paired blocks/1800 arm trials；失敗納入分母",
         "Free-choice是獨立exploratory cohort，恰60個frozen synthetic prompts × 3 families = 180 choices；選項限Eonvyrt/pinned Rust/兩者皆不偏好/資訊不足或無法選擇，report各選項count及占180已送達試驗比例，無效/空白列入分母且不計有效偏好，自由文字不評分；confirmatory H8 deferred",
-        "T405必須在第一個model call前凍結每arm time cap、包含180 free-choice calls的總wall-time上限、價格鎖與非null owner-approved USD cap；目前budget_usd為null，禁止正式paid run",
+        "T405 必須在第一個 model call 前有涵蓋 G4/EVAL/repository/destination/model-call capability 的有效 owner scope；凍結每arm time cap、含180 free-choice calls的總wall-time上限、價格鎖、工具/runner/取消/保留費與 non-null owner-approved USD cap。現無 active owner scope 且 budget_usd 為 null，保持 BACKLOG/BLOCKED 並禁止正式 paid run。",
         "依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate",
         "GO須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；T302/H2只可對實際sampled cases下結論，廣泛泛化deferred；其他依凍結門檻給NO-GO/INCONCLUSIVE",
         "分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003",
-        "在首個model call前凍結60-case generator/version/source digest/seed、候選與拒絕清單、oracle digest、兩名盲化QA依凍結三維0–2 rubric評分及難度分層（每層恰20；core/maintenance配置14/6、13/7、13/7）、以及10,000模擬資料集power/sensitivity報告；報告覆蓋baseline acceptance 0.50/0.70/0.90及case-cluster ICC 0.0/0.1/0.3/0.5對既定NI和改善門檻的能力，不可事後增樣本或更改難度/門檻",
-        "runtime/RSS使用benchmark.md列名三個凍結fixtures、pinned hyperfine與GNU /usr/bin/time -v；T404須凍結Linux x86-64 runner/image、CPU、1-core/2-GiB boundary、tool binaries、wrapper/input/output digests與warm-up/paired measurements，缺任一pin即BLOCKED/INCONCLUSIVE，不得換工具或省略超限case"
+        "在首個 model call 前凍結 60-case generator/version/source digest/seed、候選與拒絕清單、oracle digest、兩名盲化 QA 依三維 0–2 rubric 評分及難度分層（每層恰20；core/maintenance為14/6、13/7、13/7）、10,000 replicate power/sensitivity 報告與分析 digest。敏感度情境固定：baseline acceptance .50/.70/.90、case ICC .0/.1/.3/.5、真實接受率差 -5/0/+10/+15pp、配對 Bernoulli correlation .25/.50/.75；成本 ratio .80/.70、配對 log-cost correlation .25/.50/.75、cost CV .25/.50/1.0。planning scenario=.70 baseline/.10 ICC/.50 paired correlation/.50 cost CV；在 +15pp 與 .70 cost-ratio alternative 下每個被宣稱改善路徑須達至少80% decision sensitivity；+10pp/.80 threshold 情境仍須報告但不要求在邊界有80% power。低於80%的改善路徑不得支持 confirmatory GO，unsupported assumptions 或合理情境會反轉結論則限 sampled-case/pilot 或 INCONCLUSIVE；不得事後改 N、門檻或假設。",
+        "runtime/RSS使用benchmark.md列名三個 fixtures、pinned hyperfine 與 GNU /usr/bin/time -v；T404 凍結 Linux x86-64 runner/image、CPU、1-core/2-GiB boundary、tool binaries、wrapper/input/output digests；每fixture/arm 5次warm-up後至少30次paired measurements。用三個fixture median ratios 的中位數≤1.20×與最大值≤1.50×作 wall-time gate（不用3個fixture medians估p95），每個fixture RSS≤Rust的1.25×；缺pin或resource boundary即 BLOCKED/INCONCLUSIVE，不得換工具或省略超限case。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1719,6 +1936,10 @@
       "gate": "G4",
       "owner_role": "ARCH",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T308"
       ],
@@ -1753,6 +1974,10 @@
       "gate": "G4",
       "owner_role": "RELEASE",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T401",
         "T405",
@@ -1793,6 +2018,10 @@
       "gate": "G5",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T407"
       ],
@@ -1827,6 +2056,10 @@
       "gate": "G5",
       "owner_role": "DOMAIN",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T501"
       ],
@@ -1859,6 +2092,10 @@
       "gate": "G5",
       "owner_role": "DOMAIN",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T501"
       ],
@@ -1891,6 +2128,10 @@
       "gate": "G5",
       "owner_role": "DOMAIN",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T501"
       ],
@@ -1923,6 +2164,10 @@
       "gate": "G5",
       "owner_role": "DOMAIN",
       "reviewer_role": "ARCH",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "ARCH"
+      ],
       "dependencies": [
         "T501"
       ],
@@ -1955,6 +2200,10 @@
       "gate": "G5",
       "owner_role": "QA",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T506"
       ],
@@ -1986,6 +2235,10 @@
       "gate": "G5",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T507"
       ],
@@ -2018,6 +2271,10 @@
       "gate": "G5",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T502"
       ],
@@ -2050,6 +2307,10 @@
       "gate": "G5",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T503"
       ],
@@ -2082,6 +2343,10 @@
       "gate": "G5",
       "owner_role": "RELEASE",
       "reviewer_role": "QA",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "QA"
+      ],
       "dependencies": [
         "T504"
       ],
@@ -2114,6 +2379,10 @@
       "gate": "G6",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T407"
       ],
@@ -2146,6 +2415,10 @@
       "gate": "G6",
       "owner_role": "RELEASE",
       "reviewer_role": "FORMAL",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "FORMAL"
+      ],
       "dependencies": [
         "T601"
       ],
@@ -2179,6 +2452,10 @@
       "gate": "G6",
       "owner_role": "QA",
       "reviewer_role": "SEC",
+      "protected_change": false,
+      "required_reviewer_roles": [
+        "SEC"
+      ],
       "dependencies": [
         "T602"
       ],
