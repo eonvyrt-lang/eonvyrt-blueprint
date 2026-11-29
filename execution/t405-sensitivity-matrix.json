@@ -1072,9 +1072,15 @@
     "simulation_replicates": 10000
   },
   "validation_contract": {
-    "authorization_limit": "A validation PASS certifies only that the frozen matrix contract was checked; it grants no owner scope, budget, model-call capability, task authorization, or gate readiness.",
-    "fail_closed_rule": "Missing protocol lock or report, FAIL status, any failed or omitted check, digest/schema mismatch, validator ID/version mismatch, or non-PASS reviewer result blocks before the first model call; no fallback, retry, or assumed PASS.",
-    "pass_rule": "Overall PASS requires the frozen protocol lock and report to match their schemas and pinned digests, and every artifact digest, schema, arithmetic, cell-product, beta-parameter, Frechet-mass, cost-unit, cost-accounting, and unsupported-independence disclosure check to PASS; otherwise overall FAIL.",
+    "authorization_limit": "A matrix-validation PASS certifies only the frozen protocol and schema checks; it grants no owner scope, budget, provider approval, model-call capability, task authorization, or gate readiness. A separate authenticated per-call attestation is required before every model call.",
+    "call_attestation_output_path": "benchmarks/results/model-call-attestations.jsonl",
+    "call_attestation_schema_ref": "schemas/t405-call-attestation.schema.json",
+    "evidence_schema_ref": "schemas/evidence.schema.json",
+    "review_schema_ref": "schemas/review.schema.json",
+    "required_check_list_sha256": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4",
+    "per_call_authorization_rule": "Before every model call, the trusted runner must consume and verify exactly one fresh authenticated t405-call-attestation record for that unique model-call ID and bind the exact PASS matrix-validation.json artifact digest into the signed record. Recompute each field-level expected/observed digest and commit equality and require every corresponding equality status and required check to PASS; verify current task/attempt, unexpired lease ID/epoch/record/scope/base, current unexpired and unrevoked owner-policy ID/digest/revocation sequence, positive non-null USD cap, verified provider/model policy, task acceptance and evidence-check set, validator source-or-pinned-image and tool digests, runner/workflow identities and digests, trusted reviewer-policy credentials/signatures, distinct author/reviewer principals with required role coverage, signature over the canonical complete record and reuse of the exact immutable validated snapshot through dispatch. Missing, duplicate, stale, revoked, unknown, mismatched, unauthenticated or non-PASS state DENIES dispatch before that call; no fallback.",
+    "fail_closed_rule": "Missing protocol lock, validation report, call attestation or required schema; FAIL status; omitted check; digest/schema mismatch; validator implementation/tool digest mismatch; stale/revoked lease, policy or provider; untrusted or overlapping author/reviewer identity; or non-PASS reviewer/check result blocks dispatch before each model call; no fallback, retry, or assumed PASS.",
+    "pass_rule": "Pre-call matrix-validation PASS requires the frozen protocol lock and report plus matrix, task, evidence, review and call-attestation schemas to match their pinned digests, the validator implementation and tool digests to match, and every arithmetic, cell-product, beta-parameter, Frechet-mass, cost-unit, cost-accounting, unsupported-independence, exact required-check-list and zero-accepted no-GO rule check to PASS. It does not authorize any model call.",
     "protocol_lock_output_path": "benchmarks/results/protocol-lock.json",
     "protocol_lock_schema_ref": "schemas/t405-protocol-lock.schema.json",
     "report_schema_ref": "schemas/t405-matrix-validation.schema.json",
@@ -1082,12 +1088,14 @@
     "validation_order": [
       "Read exact artifact bytes with duplicate JSON object keys rejected; canonicalize with the declared representation rule and recompute the domain-separated SHA-256.",
       "Compare observed artifact, matrix-schema, protocol-lock-schema, and validation-report-schema byte digests to the exact pins in the pre-run protocol lock or the T405 task contract as applicable; reject missing, malformed, or unequal digests.",
-      "Validate the protocol lock, matrix artifact, and validation report against their pinned JSON Schema drafts and byte digests; reject schema failure before any model call.",
+      "Validate the protocol lock, matrix artifact, validation report, call-attestation schema, evidence schema, review schema, task schema, and their pinned JSON Schema drafts and byte digests; reject schema failure before any model call.",
+      "Verify the exact T405 required_check_ids and domain-separated required-check-list digest against the frozen task contract, task schema, evidence contract, protocol lock, call-attestation schema and validation report; reject any missing, extra, or unequal ID before model calls.",
       "Recompute all 10 marginal pairs and exact 120-cell Cartesian product; verify p1=p0+delta exactly and 0<p0,p1<1; verify positive beta parameters and the conditional Frechet joint table has four nonnegative masses for every cell.",
       "Recompute the exact 18-cell cost product and verify per-assigned-arm-trial units, all failure/retry cost rules, the unsupported independence assumption, and the disabled cost-superiority gate.",
-      "Emit matrix-validation.json before any model call with expected/observed lock, artifact and schema digests; validator algorithm ID/version; every named semantic check status; computed counts; timestamp; and independent reviewer identity."
+      "Emit matrix-validation.json before any model call with expected/observed lock, artifact, task, evidence, review, call-attestation and schema digests; validator algorithm ID/version/source-or-image/tool digests; exact required-check-list digest; every named semantic check status; computed counts; timestamp; and independently verified reviewer identity.",
+      "Before every individual model call, verify exactly one fresh signed call-attestation for that unique model-call ID; verify that its expected and observed SHA-256 values bind the exact PASS matrix-validation.json bytes and all schema, lock, task, lease, policy, validator, runner, workflow and reviewer records; verify the trusted signature over canonical complete attestation bytes and every expected/observed status and required check is PASS; then reuse the same immutable validated snapshot through dispatch. Any missing, duplicate, stale, expired, revoked, UNKNOWN, mismatched, untrusted or non-PASS value denies that model call."
     ],
     "validator_id": "eonvyrt.t405.matrix-validation",
-    "validator_version": "1.1.0"
+    "validator_version": "1.2.0"
   }
 }

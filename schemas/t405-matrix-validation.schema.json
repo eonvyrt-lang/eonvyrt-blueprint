@@ -43,6 +43,24 @@
               }
             }
           },
+          "call_attestation_schema_validation": {
+            "properties": { "status": { "const": "PASS" } }
+          },
+          "evidence_schema_validation": {
+            "properties": { "status": { "const": "PASS" } }
+          },
+          "review_schema_validation": {
+            "properties": { "status": { "const": "PASS" } }
+          },
+          "task_schema_validation": {
+            "properties": { "status": { "const": "PASS" } }
+          },
+          "validator_implementation": {
+            "properties": { "status": { "const": "PASS" } }
+          },
+          "bootstrap_policy": {
+            "properties": { "zero_accepted_rule_check": { "const": "PASS" } }
+          },
           "review": {
             "properties": {
               "status": {
@@ -102,6 +120,27 @@
               },
               "validator_algorithm_matches": {
                 "const": "PASS"
+              },
+              "call_attestation_schema_matches": {
+                "const": "PASS"
+              },
+              "evidence_schema_matches": {
+                "const": "PASS"
+              },
+              "validator_implementation_and_tool_digests_pinned": {
+                "const": "PASS"
+              },
+              "required_call_checks_match": {
+                "const": "PASS"
+              },
+              "zero_accepted_rule_forbids_all_go_paths": {
+                "const": "PASS"
+              },
+              "review_schema_matches": {
+                "const": "PASS"
+              },
+              "task_schema_matches": {
+                "const": "PASS"
               }
             }
           }
@@ -109,7 +148,7 @@
       }
     }
   ],
-  "description": "Reviewer-visible pre-call evidence for the frozen T405 protocol lock and matrix. PASS requires observed lock, matrix, and schema digests to match their pre-run pins; the named validator algorithm/version and every required semantic check to pass; and computed counts to match. A mismatch blocks every model call; owner authorization and budget remain separate prerequisites.",
+  "description": "Reviewer-visible pre-call protocol validation evidence. PASS validates only the frozen protocol and schemas; it is not authorization to dispatch. Before every model call, a separate signed per-call attestation must bind current task, lease, owner policy, reviewer evidence, model configuration, runner/workflow, and immutable validated snapshot. Any missing or unequal digest, stale/revoked scope, untrusted or overlapping identity, missing check, or non-PASS result denies dispatch. Any zero-accepted bootstrap resample makes the entire T405 result INCONCLUSIVE and forbids every GO path.",
   "properties": {
     "artifact_validation": {
       "additionalProperties": false,
@@ -121,7 +160,7 @@
           "const": "eonvyrt-t405-sensitivity-v1\n"
         },
         "expected_sha256": {
-          "const": "6d3b80ba72e073d70b2fea2328f06d7018bbff78286e6eb30e2bfce4125b68c8"
+          "const": "1314dfe31b593de0948a244e97527ada6e3fa3c1a29044e176ce55a8808d1c0a"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -161,11 +200,87 @@
     "cost_gate_status": {
       "const": "DISABLED_SENSITIVITY_ONLY"
     },
+    "call_attestation_schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": { "const": "e8c65ddb8558de1b29bd6c6ed02d93dddf904efe44a7c297af8d9c643705c623" },
+        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "path": { "const": "schemas/t405-call-attestation.schema.json" },
+        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "status": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "type": "object"
+    },
+    "evidence_schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": { "const": "24af2a317d9d01a8cbb85a0d09cd87ea6521992f22994cbf69da054db4214b9b" },
+        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "path": { "const": "schemas/evidence.schema.json" },
+        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "status": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "type": "object"
+    },
+    "review_schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": { "const": "bbaed3ad46de896fb200531cc015faa15fc782d762e4b94ad75615d750265feb" },
+        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "path": { "const": "schemas/review.schema.json" },
+        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "status": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "type": "object"
+    },
+    "task_schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": { "const": "f07832e04d04c9527152fd117940cbb3e80a8540e2ae0e9bb64b6e83f648dd6d" },
+        "observed_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "path": { "const": "schemas/task.schema.json" },
+        "schema_draft": { "const": "https://json-schema.org/draft/2020-12/schema" },
+        "status": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["expected_sha256", "observed_sha256", "path", "schema_draft", "status"],
+      "type": "object"
+    },
+    "validator_implementation": {
+      "additionalProperties": false,
+      "properties": {
+        "implementation_kind": { "enum": ["SOURCE", "PINNED_IMAGE"] },
+        "expected_implementation_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "observed_implementation_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "expected_tool_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "observed_tool_sha256": { "pattern": "^[a-f0-9]{64}$", "type": "string" },
+        "status": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["implementation_kind", "expected_implementation_sha256", "observed_implementation_sha256", "expected_tool_sha256", "observed_tool_sha256", "status"],
+      "type": "object"
+    },
+    "bootstrap_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "replicates": { "const": 10000 },
+        "zero_accepted_rule": {
+          "const": "If either arm has zero accepted trials in any fixed bootstrap resample, the affected accepted-denominator metric and its CI are unavailable; do not drop or replace the resample; report the affected count; mark the full E003/T405 outcome INCONCLUSIVE and prohibit GO by every path."
+        },
+        "zero_accepted_rule_check": { "enum": ["PASS", "FAIL"] }
+      },
+      "required": ["replicates", "zero_accepted_rule", "zero_accepted_rule_check"],
+      "type": "object"
+    },
     "protocol_id": {
       "const": "T405-E003-SENSITIVITY-v1.2"
     },
+    "required_check_list_sha256": {
+      "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+    },
     "report_version": {
-      "const": "1.1"
+      "const": "1.2"
     },
     "review": {
       "additionalProperties": false,
@@ -205,7 +320,7 @@
       "additionalProperties": false,
       "properties": {
         "expected_sha256": {
-          "const": "1710eae3ce1724ec38d3398086b0a906c68a76d0450af3e7be2e702a83f71e08"
+          "const": "4db247f82debffeb390b4b6def949a4df62655002e2af82706d205e9ee04ec7b"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -251,7 +366,7 @@
           "additionalProperties": false,
           "properties": {
             "expected_sha256": {
-              "const": "de43047e79024c58e44b55cf1b2d1606218fb5615cc5a0a946412c7147212b83"
+              "const": "5822d1a7373fa3a4384ecc87848077991011b7e7cf8e156de1ab424ae05420c8"
             },
             "observed_sha256": {
               "pattern": "^[a-f0-9]{64}$",
@@ -402,7 +517,14 @@
             "PASS",
             "FAIL"
           ]
-        }
+        },
+        "call_attestation_schema_matches": { "enum": ["PASS", "FAIL"] },
+        "evidence_schema_matches": { "enum": ["PASS", "FAIL"] },
+        "validator_implementation_and_tool_digests_pinned": { "enum": ["PASS", "FAIL"] },
+        "required_call_checks_match": { "enum": ["PASS", "FAIL"] },
+        "zero_accepted_rule_forbids_all_go_paths": { "enum": ["PASS", "FAIL"] },
+        "review_schema_matches": { "enum": ["PASS", "FAIL"] },
+        "task_schema_matches": { "enum": ["PASS", "FAIL"] }
       },
       "required": [
         "marginal_pairs_exact",
@@ -416,7 +538,14 @@
         "independence_assumption_disclosed",
         "cost_gate_disabled",
         "protocol_lock_matches",
-        "validator_algorithm_matches"
+        "validator_algorithm_matches",
+        "call_attestation_schema_matches",
+        "evidence_schema_matches",
+        "validator_implementation_and_tool_digests_pinned",
+        "required_call_checks_match",
+        "zero_accepted_rule_forbids_all_go_paths",
+        "review_schema_matches",
+        "task_schema_matches"
       ],
       "type": "object"
     },
@@ -434,7 +563,7 @@
       "const": "eonvyrt.t405.matrix-validation"
     },
     "validator_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     }
   },
   "required": [
@@ -447,13 +576,19 @@
     "schema_validation",
     "protocol_lock_validation",
     "report_schema_validation",
+    "call_attestation_schema_validation",
+    "evidence_schema_validation",
+    "review_schema_validation",
+    "task_schema_validation",
+    "validator_implementation",
     "semantic_checks",
     "computed_counts",
     "cost_assumption_status",
     "cost_gate_status",
+    "bootstrap_policy",
     "validated_at_utc",
     "review"
   ],
-  "title": "T405 matrix validation evidence 1.1-draft",
+  "title": "T405 protocol and schema validation evidence 1.2-draft",
   "type": "object"
 }

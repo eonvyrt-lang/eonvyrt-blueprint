@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "evidence attestation 0.4-draft",
+  "title": "evidence attestation 0.5-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -9,7 +9,7 @@
       "minLength": 1
     },
     "contract_version": {
-      "const": "0.4-draft"
+      "const": "0.5-draft"
     },
     "repository_id": {
       "type": "string",
@@ -196,8 +196,121 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$",
       "description": "Domain-separated digest of canonical build inputs; distinct from builder_sha256 and artifact_sha256."
+    },
+    "required_check_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "description": "Machine-readable IDs copied exactly from the frozen task acceptance and required-check contract."
+    },
+    "required_check_list_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Domain-separated SHA-256 of the canonical required_check_ids array; task-specific verification checks it against the frozen task contract."
+    },
+    "required_check_results": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9_.-]*$": {
+          "enum": ["PASS", "FAIL", "INCONCLUSIVE", "UNKNOWN"]
+        }
+      },
+      "additionalProperties": false,
+      "description": "The evidence verifier must require exact key-set equality with required_check_ids and the frozen task's required checks. Missing, extra, FAIL, INCONCLUSIVE, or UNKNOWN means deny; schema shape alone does not establish the equality."
+    },
+    "model_call_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the unique model-call identity recorded in the corresponding authenticated call-attestation record."
+    },
+    "call_attestation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, SHA-256 of the exact canonical authenticated per-call attestation record."
+    },
+    "matrix_validation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, SHA-256 of the exact PASS matrix-validation.json artifact consumed by the per-call attestation."
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "task_id": { "const": "T405" } },
+        "required": ["task_id"]
+      },
+      "then": {
+        "required": ["model_call_id", "call_attestation_sha256", "matrix_validation_sha256", "required_check_ids", "required_check_list_sha256", "required_check_results"],
+        "properties": {
+          "required_check_ids": {
+            "const": [
+              "blueprint_task_commit_matches_authorized_contract",
+              "private_repository_commit_and_write_set_match_lease",
+              "task_attempt_matches_current_lease",
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+              "model_call_id_configuration_and_capability_match_scope",
+              "provider_identity_and_model_policy_are_verified",
+              "protocol_matrix_lock_and_all_schema_digests_match",
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+              "runner_workflow_identity_and_digests_match",
+              "review_policy_schema_task_acceptance_and_evidence_checks_match",
+              "author_and_reviewer_identities_are_trusted_distinct_principals",
+              "validated_immutable_snapshot_is_reused_without_replacement",
+              "attestation_signature_is_trusted_and_valid",
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+            ]
+          },
+          "required_check_list_sha256": {
+            "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+          },
+          "required_check_results": {
+            "properties": {
+              "blueprint_task_commit_matches_authorized_contract": { "const": "PASS" },
+              "private_repository_commit_and_write_set_match_lease": { "const": "PASS" },
+              "task_attempt_matches_current_lease": { "const": "PASS" },
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current": { "const": "PASS" },
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted": { "const": "PASS" },
+              "model_call_id_configuration_and_capability_match_scope": { "const": "PASS" },
+              "provider_identity_and_model_policy_are_verified": { "const": "PASS" },
+              "protocol_matrix_lock_and_all_schema_digests_match": { "const": "PASS" },
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned": { "const": "PASS" },
+              "runner_workflow_identity_and_digests_match": { "const": "PASS" },
+              "review_policy_schema_task_acceptance_and_evidence_checks_match": { "const": "PASS" },
+              "author_and_reviewer_identities_are_trusted_distinct_principals": { "const": "PASS" },
+              "validated_immutable_snapshot_is_reused_without_replacement": { "const": "PASS" },
+              "attestation_signature_is_trusted_and_valid": { "const": "PASS" },
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths": { "const": "PASS" }
+            },
+            "required": [
+              "blueprint_task_commit_matches_authorized_contract",
+              "private_repository_commit_and_write_set_match_lease",
+              "task_attempt_matches_current_lease",
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+              "model_call_id_configuration_and_capability_match_scope",
+              "provider_identity_and_model_policy_are_verified",
+              "protocol_matrix_lock_and_all_schema_digests_match",
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+              "runner_workflow_identity_and_digests_match",
+              "review_policy_schema_task_acceptance_and_evidence_checks_match",
+              "author_and_reviewer_identities_are_trusted_distinct_principals",
+              "validated_immutable_snapshot_is_reused_without_replacement",
+              "attestation_signature_is_trusted_and_valid",
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ],
   "required": [
     "evidence_id",
     "contract_version",
@@ -228,6 +341,9 @@
     "builder_id",
     "builder_sha256",
     "expected_artifact",
-    "build_sha256"
+    "build_sha256",
+    "required_check_ids",
+    "required_check_list_sha256",
+    "required_check_results"
   ]
 }

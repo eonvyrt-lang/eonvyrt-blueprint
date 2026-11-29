@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Pre-model-call lock for the canonical T405 sensitivity matrix, its schemas, validator algorithm, fixed cell counts, and fail-closed decision limits. This schema grants no owner scope, budget, model-call authority, or gate readiness.",
+  "description": "Pre-model-call lock for the canonical T405 sensitivity matrix, call-attestation and evidence schemas, validator implementation, fixed cell counts, and fail-closed decision limits. This schema grants no owner scope, budget, model-call authority, or gate readiness.",
   "properties": {
     "bootstrap_policy": {
       "additionalProperties": false,
@@ -48,7 +48,7 @@
       "type": "string"
     },
     "lock_version": {
-      "const": "1.0"
+      "const": "1.2"
     },
     "matrix_binding": {
       "additionalProperties": false,
@@ -66,14 +66,26 @@
           "const": "eonvyrt-t405-sensitivity-v1\n"
         },
         "expected_artifact_sha256": {
-          "const": "6d3b80ba72e073d70b2fea2328f06d7018bbff78286e6eb30e2bfce4125b68c8"
+          "const": "1314dfe31b593de0948a244e97527ada6e3fa3c1a29044e176ce55a8808d1c0a"
         },
         "expected_matrix_schema_sha256": {
-          "const": "1710eae3ce1724ec38d3398086b0a906c68a76d0450af3e7be2e702a83f71e08"
+          "const": "4db247f82debffeb390b4b6def949a4df62655002e2af82706d205e9ee04ec7b"
         },
         "expected_validation_report_schema_sha256": {
           "pattern": "^[a-f0-9]{64}$",
           "type": "string"
+        },
+        "expected_call_attestation_schema_sha256": {
+          "const": "e8c65ddb8558de1b29bd6c6ed02d93dddf904efe44a7c297af8d9c643705c623"
+        },
+        "expected_evidence_schema_sha256": {
+          "const": "24af2a317d9d01a8cbb85a0d09cd87ea6521992f22994cbf69da054db4214b9b"
+        },
+        "expected_review_schema_sha256": {
+          "const": "bbaed3ad46de896fb200531cc015faa15fc782d762e4b94ad75615d750265feb"
+        },
+        "expected_task_schema_sha256": {
+          "const": "f07832e04d04c9527152fd117940cbb3e80a8540e2ae0e9bb64b6e83f648dd6d"
         },
         "matrix_schema_path": {
           "const": "schemas/t405-sensitivity-matrix.schema.json"
@@ -83,6 +95,18 @@
         },
         "validation_report_schema_path": {
           "const": "schemas/t405-matrix-validation.schema.json"
+        },
+        "call_attestation_schema_path": {
+          "const": "schemas/t405-call-attestation.schema.json"
+        },
+        "evidence_schema_path": {
+          "const": "schemas/evidence.schema.json"
+        },
+        "review_schema_path": {
+          "const": "schemas/review.schema.json"
+        },
+        "task_schema_path": {
+          "const": "schemas/task.schema.json"
         }
       },
       "required": [
@@ -95,8 +119,43 @@
         "expected_matrix_schema_sha256",
         "protocol_lock_schema_path",
         "validation_report_schema_path",
-        "expected_validation_report_schema_sha256"
+        "expected_validation_report_schema_sha256",
+        "call_attestation_schema_path",
+        "expected_call_attestation_schema_sha256",
+        "evidence_schema_path",
+        "expected_evidence_schema_sha256",
+        "review_schema_path",
+        "expected_review_schema_sha256",
+        "task_schema_path",
+        "expected_task_schema_sha256"
       ],
+      "type": "object"
+    },
+    "per_call_authorization": {
+      "additionalProperties": false,
+      "properties": {
+        "required_before_every_model_call": { "const": true },
+        "output_path": { "const": "benchmarks/results/model-call-attestations.jsonl" },
+        "attestation_schema_path": { "const": "schemas/t405-call-attestation.schema.json" },
+        "attestation_schema_version": { "const": "1.1" },
+        "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" },
+        "deny_on_any_missing_stale_revoked_or_mismatched_field": { "const": true },
+        "expected_equals_observed_for_every_bound_value": { "const": true },
+        "each_binding_equality_must_have_machine_readable_pass_status": { "const": true },
+        "all_required_check_results_must_pass_before_allow": { "const": true },
+        "attestation_must_bind_exact_pass_matrix_validation_artifact_digest": { "const": true },
+        "one_unique_attestation_required_per_actual_model_call_id": { "const": true },
+        "record_id_and_model_call_id_must_be_unique_in_jsonl": { "const": true },
+        "same_immutable_validated_snapshot_through_dispatch": { "const": true },
+        "provider_and_model_policy_must_be_current_verified_and_in_scope": { "const": true },
+        "task_usd_cap_must_be_non_null_and_positive": { "const": true },
+        "author_reviewer_principals_must_be_trusted_distinct_and_role_covered": { "const": true },
+        "attestation_must_be_authenticated_by_trusted_runner": { "const": true },
+        "signature_canonicalization": { "const": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8, duplicate JSON object keys rejected" },
+        "signature_domain_separator": { "const": "eonvyrt-t405-call-attestation-v1\n" },
+        "signature_covers_complete_record_except_signature_including_dispatch_decision": { "const": true }
+      },
+      "required": ["required_before_every_model_call", "output_path", "attestation_schema_path", "attestation_schema_version", "required_check_list_sha256", "deny_on_any_missing_stale_revoked_or_mismatched_field", "expected_equals_observed_for_every_bound_value", "each_binding_equality_must_have_machine_readable_pass_status", "all_required_check_results_must_pass_before_allow", "attestation_must_bind_exact_pass_matrix_validation_artifact_digest", "one_unique_attestation_required_per_actual_model_call_id", "record_id_and_model_call_id_must_be_unique_in_jsonl", "same_immutable_validated_snapshot_through_dispatch", "provider_and_model_policy_must_be_current_verified_and_in_scope", "task_usd_cap_must_be_non_null_and_positive", "author_reviewer_principals_must_be_trusted_distinct_and_role_covered", "attestation_must_be_authenticated_by_trusted_runner", "signature_canonicalization", "signature_domain_separator", "signature_covers_complete_record_except_signature_including_dispatch_decision"],
       "type": "object"
     },
     "no_model_call_before_pass": {
@@ -124,6 +183,13 @@
         },
         "required_check_ids": {
           "const": [
+            "call_attestation_schema_matches",
+            "evidence_schema_matches",
+            "review_schema_matches",
+            "task_schema_matches",
+            "required_call_checks_match",
+            "validator_implementation_and_tool_digests_pinned",
+            "zero_accepted_rule_forbids_all_go_paths",
             "acceptance_cells_exact_product",
             "beta_random_effect_valid",
             "conditional_frechet_masses_nonnegative",
@@ -139,14 +205,30 @@
           ]
         },
         "version": {
-          "const": "1.1.0"
+          "const": "1.2.0"
+        },
+        "implementation_kind": {
+          "enum": ["SOURCE", "PINNED_IMAGE"]
+        },
+        "implementation_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string",
+          "description": "Mandatory digest of validator source or the pinned image containing the exact implementation; ID/version alone is insufficient."
+        },
+        "tool_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string",
+          "description": "Mandatory digest for the validator executable/toolchain used to produce the matrix-validation evidence."
         }
       },
       "required": [
         "id",
         "version",
         "algorithm_ref",
-        "required_check_ids"
+        "required_check_ids",
+        "implementation_kind",
+        "implementation_sha256",
+        "tool_sha256"
       ],
       "type": "object"
     }
@@ -160,8 +242,9 @@
     "validator",
     "required_counts",
     "bootstrap_policy",
-    "cost_assumption"
+    "cost_assumption",
+    "per_call_authorization"
   ],
-  "title": "T405 pre-run protocol lock 1.0-draft",
+  "title": "T405 pre-run protocol lock 1.2-draft",
   "type": "object"
 }
