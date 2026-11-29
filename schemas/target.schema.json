@@ -107,7 +107,8 @@
         },
         "config_sha256": {
           "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 over the domain-separated canonical UTF-8 JSON bytes of the complete bare-sim launch_config manifest, as specified in spec/execution-profiles.md; runner rehashes all resolved input files before launch."
         }
       },
       "required": [
@@ -118,7 +119,7 @@
         "binary_sha256",
         "config_sha256"
       ],
-      "description": "Exact QEMU identity and bytes/config used by an approved simulator target; null is illustrative-only and is invalid for candidate/approved simulator profiles."
+      "description": "Exact QEMU identity and canonical launch_config digest used by an approved simulator target; null is illustrative-only and is invalid for candidate/approved simulator profiles."
     },
     "sources": {
       "type": "array",

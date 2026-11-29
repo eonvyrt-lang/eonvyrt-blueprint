@@ -11,6 +11,9 @@
 | false acceptance mutation detection <95% 或任一 Critical/High mutant 被接受 | no-go；原始 mutant corpus 及 verifier output 凍結；不可重分類 | 新版本 verifier/contract 及獨立 frozen test run 通過 |
 | G1 E001 Relay <12/24、任一家族 <3/8，或安全 false acceptance 非零 | no-go，停在 G1；先縮小/修正 Relay 或走 pivot RFC，不派 G2 | 新 protocol + budget + model/arm 版本後重試；舊結果保留 |
 | G1 E001 介於 go/no-go 門檻、樣本不足、或沒有有效 USD cap | inconclusive / BLOCKED；G1 不得 pass、不派 G2 | 為同 protocol 提供有效 cap 或走新 RFC；不降低樣本或門檻 |
+| E001/H1 prompt delivered 後發生額外 model-trial retry、替換已送達trial、或cohort protocol breach | 保留原始trial、retry及cost；立即停止cohort並記 INCONCLUSIVE，T109不得GO | 新task、protocol digest、owner scope與non-null USD cap；不能以retry取代原trial |
+| E001 feasibility GO但固定24-trial/arm H1改善指標未達任一凍結門檻 | 記錄 H1 unsupported 並 PIVOT 到 JSON/text projection；Relay路徑不得派發G2 | 新RFC明確接受文字投影並凍結新scope/protocol、owner scope和non-null USD cap；不得把未支持結果改為GO |
+| E001 H1分母不完整、invalid-edit/repair/cost inputs缺失或公式無法重播 | INCONCLUSIVE/BLOCKED；缺失值不刪除trial、不調整分母、不視為改善 | 補齊允許的pre-input fixture/harness證據，或以新task/protocol重開；不得事後補估 |
 | G1 required semantic fixture / proof check fail | 不放行 G1；unknown 不算 pass | 修復於新 lease，重跑所有 required checks |
 | G2 target/ABI/effect/ownership mismatch 或 differential unresolved | 不放行 G2；支援範圍縮小需 RFC | 固定 profile、獨立 oracle/負例與 required differential 通過 |
 | G3 Matter 欄位 required evidence missing/unknown/conflicting，Genesis ambiguity/cycle/conflict 或 boot mismatch | 拒絕 target/closure/image；只可 inspect，不能 execute | 改善 descriptor/catalogue/lock，重新產生 field evidence 和 closure manifest 後獨立重播 |

@@ -24,14 +24,14 @@ python3 tools/validate_plan.py --ready
 
 ## 4. 第一批工作
 
-在 Blueprint checkout 執行 `--ready` 只能取得規劃中的 G0 候選清單。實際派發前，先為其 `write_set_repository` 指定的 private formal repository 驗證存取與身份，並在該 repo 的隔離工作區作業；若無法驗證，BLOCKED。先啟動研究/名稱清查、範圍與信任模型、執行環境規格；無完整 scheduler 時以 owner 授權的手動隔離工作區與外部 tracker 驗證 bootstrapping，不能假裝已有 lease service。建立 G0 fixture 後，試行兩個模擬 worker 對同一 repository + write_set 的競爭、過期 lease、CI 偽造、成本超額、crash recovery。全部通過且實際 G0 gate 核准後才進 G1。
+在 Blueprint checkout 執行 `--ready` 只能取得規劃中的 G0 候選清單。實際派發前，先為其 `write_set_repository` 指定的 private formal repository 驗證存取與身份，並在該 repo 的隔離工作區作業；若無法驗證，BLOCKED。T008須在G0 execution前驗證已操作的external lease provider；若沒有已部署且可稽核的manual tracker，先選定並驗證scheduler/provider，兩者皆缺則G0 BLOCKED。Manual tracker依`schemas/lease.schema.json`只能簽發隔離local patch，不授權shared write/integration；T004/T007 shared completion必須scheduler lease。不能假裝已有lease service。建立G0 fixture後，試行兩個模擬worker對同一repository+write_set的競爭、過期lease、CI偽造、成本超額、crash recovery。全部通過且實際G0 gate核准後才進G1。
 
 ## 5. 每個 Agent 的任務提示生成
 
 ```
 TASK: <task object from execution/tasks.json>
 REPOSITORY: <verified private checkout/root mapped from TASK.write_set_repository>
-LEASE: <scheduler or audited manual lease: id/actor/attempt/monotonic epoch/base/repository/write_set/policy digest/expiry/budget>
+LEASE: <record conforming to schemas/lease.schema.json: id/mode/provider/actor/attempt/monotonic epoch/repository/write_set+digest/base/policy+scope+revocation/issued+expires+TTL/heartbeat/non-null caps+atomic reservation; manual permits local patch only, shared change requires scheduler>
 CONTEXT: <frozen spec + dependency artifacts + ADR digests>
 Your role is <owner_role>. Resolve write_set and deliverables only beneath REPOSITORY; never use the Blueprint checkout as a fallback. If the mapped repository is unavailable or cannot be verified, report BLOCKED and do not create the task paths.
 Acceptance is <acceptance>, evaluated by <reviewer_role> and independent CI.

@@ -1,9 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "execution event 0.3-draft",
+  "title": "execution event 0.4-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "schema_version": {
+      "const": "0.4"
+    },
     "event_id": {
       "type": "string",
       "minLength": 1
@@ -40,7 +43,28 @@
     },
     "lease_sha256": {
       "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the complete canonical record conforming to schemas/lease.schema.json; event lease/task/actor/provider/expiry/policy/scope/revocation/reservation/repository/write-set/base fields must match that record exactly."
+    },
+    "lease_provider_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_expires_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "owner_scope_sha256": {
+      "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "revocation_sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "budget_reservation_id": {
+      "type": "string",
+      "minLength": 1
     },
     "policy_sha256": {
       "type": "string",
@@ -88,6 +112,7 @@
     }
   },
   "required": [
+    "schema_version",
     "event_id",
     "timestamp_utc",
     "task_id",
@@ -97,7 +122,12 @@
     "lease_id",
     "lease_mode",
     "lease_sha256",
+    "lease_provider_id",
+    "lease_expires_at_utc",
     "policy_sha256",
+    "owner_scope_sha256",
+    "revocation_sequence",
+    "budget_reservation_id",
     "repository_id",
     "write_set_sha256",
     "event_type",

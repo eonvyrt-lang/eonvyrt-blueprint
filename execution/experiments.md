@@ -10,13 +10,17 @@
 
 GO/NO-GO/INCONCLUSIVE、false acceptance 及 H1 支持門檻以 execution/benchmark.md 為準。GO 是 G1 feasibility evidence，不是 language/Relay superiority claim；若沒有 gate GO，不自動進 G2。需報每個 family、case type、arm 的 accepted rate、invalid edit、修復輪次、查詢數、輸入/cache/tool bytes、費用與 timeout。
 
+H1欄位共用benchmark.md公式：每arm `invalid_edit_incidence = delivered assigned trials with ≥1 validator-rejected edit / 24`；額外被拒edit另報event數，不擴大primary分母。prompt送達後額外model trial/retry是protocol breach，保留其cost並使cohort INCONCLUSIVE；timeout/tool denial/budget stop/無輸出仍是未accepted且留在24-trial acceptance denominator。`repair_rounds`只計同一trial在validator reject後的下一次edit submission；每arm `sum(repair_rounds)/24`。cost per accepted涵蓋 frozen cost ledger 中所有delivered trial的model/tool/runner/CI/storage cost（含失敗，直接成本歸該arm，共享固定成本依預先凍結規則平均分配至paired arms）除以accepted數，accepted=0即undefined。這些規則在JSON/Relay arms完全一致。
+
 ## E002 First Contact (T313, G3)
 
 問題：固定虛擬 target data 是否足以建立可重播的無通用 OS 執行映像？僅限核准 QEMU RV64I simulator fixture；無物理硬體、實機探測、MMIO 操作或燒錄。T309/T310 必須先提供 target descriptor 內每個 codegen/boot/memory/effect 相關欄位的 field evidence；值、來源 digest、來源 revision、驗證狀態/方法、units（適用時）、reviewer、時間及 simulator configuration digest 必須可對應到精確 field path。unknown/conflicting/missing required field = reject，不能用品牌/board name 推論。
 
+T309交付bare-sim profile schema/artifact。`config_sha256 = SHA-256(UTF-8("eonvyrt-qemu-config-v1\n" || canonical_json(launch_config)))`；launch_config的canonical bytes及允許欄位見spec/execution-profiles.md。T313分別拒絕binary bytes/digest drift、launch_config bytes/config digest drift、profile artifact/profile digest drift，均須在QEMU啟動前拒絕。
+
 T311 closure 輸入必須鎖定 target/profile/program/resource-policy digest、approved component catalog digest、resolver version、requested roots/capabilities 和 exact component IDs+versions+digests。Resolver 按 genesis.md 的規則建立依賴 closure；歧義不能選權限較高或最新版本，無唯一明確 lock 即拒絕。保存 component closure、boot order、linker/entry/layout、firmware/ROM 使用狀態、imports、ELF/image digest、QEMU binary/config digest、命令參數、stdout/stderr、timeout/trap 和 trace；build evidence 同時遵守 spec/target-verification.md。
 
-比較限一個預先凍結純整數 workload 與 Rust no_std 同一 simulator/firmware，量測 image bytes、build wall time、Agent/tool/verification cost。G3 是虛擬平台 feasibility，不代表物理 target 或穩定移植收益。要求兩個乾淨 runner 的 image/config digests 重現、全部 required positive/negative fixtures pass、no OS imports（除明列 host adapter）、無 unknown/conflicting required fields、無 Critical/High false acceptance。至少 20 fixtures； fixture corpus、時間上限及費用 cap 由 T313 在執行前另存 protocol，不用事後改結果。機器碼 refinement 若不可完成，依 T314 標 unknown 並縮小 claim，不能將 simulator tests 稱作 proof。
+E002只驗證一個凍結純整數workload在指定QEMU bare-sim profile上的field/closure/boot/build evidence及可重播feasibility；不做Rust no_std對照，不測porting-cost reduction，也不支持H7比較結論。要求兩個乾淨runner的image/config digests重現、全部required positive/negative fixtures pass、no OS imports（除明列host adapter）、無unknown/conflicting required fields、無Critical/High false acceptance。T313至少20個positive/negative fixtures，fixture corpus、時間上限及費用cap須在執行前凍結；機器碼refinement若不可完成，依T314標unknown並縮小claim，不能將simulator tests稱作proof。恢復H7 comparison需new RFC/task先凍結同workload、matched Rust no_std baseline、toolchain/profile、cost metrics、analysis protocol及non-null owner-approved budget。
 
 ## E003 First Choice (T405, G4)
 
@@ -27,12 +31,12 @@ Question: 在中性提示與等資源條件下，模型是否選擇 Eonvyrt，�
 | ID | Gate and evidence | Falsifier or deferral |
 |---|---|---|
 | H1 結構化 edits 減少無效修改/重試 | G1 E001/T111；paired JSON vs Relay edit arms，共享 discovery context；invalid edit、accepted rate、repair round/cost。支持需達 benchmark.md 預註冊的改善門檻。 | 未達改善門檻即不支持 H1；Relay 造成 feasibility no-go 時停 G1 或走新 RFC，不稱有益。 |
-| H2 dependency slice 降低 context | G3 T302；對 frozen sampled task cases 比較完整 module context 與 Atlas query slice，記 input/cache bytes、延遲、遺漏依賴/錯誤率。 | 任一 required dependency 遺漏即 no-go；有效工作量下 context/cost 無改善則只在該樣本不支持 H2。G1 不做跨模組 slice；對未抽樣任務的泛化與節省主張 deferred，需另有代表性母體及獨立 protocol。 |
-| H3 獨立 evidence/capability 降低逃逸 defect | G0 T004/T006、G2 T205、G3 T305/T307；frozen policy/evidence mutations、權限負例、effect journal replay、stale lease/false acceptance。 | Critical/High false acceptance 必須為 0；違規即停 gate/incidence response。此為預期風險緩解，不代表已證實一般安全性。 |
+| H2 dependency slice 降低 context | Deferred；T302是Atlas implementation/feature work，不是EVAL benchmark；T302/T405不產生H2結果或比較。 | 尚無matched baseline、抽樣框、omission falsifier、benchmark acceptance或budget。須先有獨立EVAL task及凍結protocol才可測試；G1跨模組slice和一般化主張仍deferred。 |
+| H3 G0 control-plane mutant detection | G0 T006只測T002 policy、T004 lease/effect journal、T005 runner/build evidence及T008 scheduler/provider trust；報七個G0類別的非等價mutant detection和false acceptance。 | 至少70 mutants、每個G0類別至少10；Critical/High false acceptance=0且overall detection≥95%。Matter/Genesis類別排除於T006 score並延至G3 T310/T311/T313。此只支持 frozen G0 fixtures，不支持「減少逃逸缺陷」的一般或G2/G3比較claim。 |
 | H4 多 Agent 提升同預算 throughput | G4 不納入主 endpoint；待 G4 後另立有固定總預算的 paired study（單 Agent vs 多 Agent），記 accepted tasks、cost/accepted、latency、handoff、lock/conflict。 | 當前明確 deferred；未完成獨立研究不宣稱 throughput 提升，也不擴並行。 |
 | H5 共用語義可跨域 | G4 T401/T407 只驗 SYSTEM core demo；若 G5 選一域，再以該域專屬 contract/fixtures 與成熟 baseline 驗證。 | G4 不支持 UI/Tensor/其他 domain 泛化。G5 未獲獨立批准或某 domain 未選，即 deferred；未過該域契約就否定該域 claim。 |
 | H6 新模型可用自我描述冷啟動 | G1 E001/T110/T111；各 frozen model family 的成功率、describe/query 使用量、context bytes、錯誤，只作描述性可行性觀察。 | E001 沒有「無 introspection」對照，不能作 introspection 的因果或增益 claim。若所需資訊無法探索或 pilot no-go/inconclusive，H6 不支持，停在 G1/縮小 Relay；結果只對凍結模型版本。 |
-| H7 hardware model + Genesis closure 降低 porting cost | G3 E002/T309–T314；同一 QEMU profile 與 Rust no_std 對照、兩次乾淨 build、target field evidence、closure/linker/import/trace 和成本。 | required field unknown/conflicting、closure 不可重播、boot mismatch 或安全 fixture false acceptance 皆 no-go；單次 QEMU pilot 不外推真實硬體。 |
+| H7 hardware model + Genesis closure 降低 porting cost | Deferred comparison/claim；G3 E002/T309–T314只做指定QEMU profile的target field/Genesis closure/boot feasibility，不與Rust no_std比較、不估porting cost reduction。 | 沒有matched workload/baseline、metrics、analysis protocol或approved budget，故不得宣稱H7支持。required field unknown/conflicting、closure不可重播、boot mismatch或安全fixture false acceptance皆no-go；real-world generalization和physical hardware亦deferred。 |
 | H8 模型自由選時會選 Eonvyrt | G4 E003/T405 的 180 choice trials，與 forced arms 分開；固定選項為 Eonvyrt、pinned Rust baseline、兩者都不偏好、資訊不足/無法選擇。只報每選項次數/占全部已送達 trials 比例與 60-task-clustered descriptive CI；無效/空白計入分母且沒有有效偏好，自由文字理由不評分。 | 若 CI 上界 ≤50%，此 frozen cohort 未呈現偏好訊號；其他結果只屬 exploratory，不解鎖 gate 或 superiority claim。Confirmatory H8 明確 deferred，需另立 protocol、power analysis 並凍結 multiple-comparison policy。 |
 
 ## 執行後決策與紀錄

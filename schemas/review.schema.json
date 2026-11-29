@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "protected change review record draft 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Protected-change review evidence. The identity array is ordered: index 0 is the author and indices 1 and 2 are the two reviewers. The parallel role/decision/attestation arrays use the same indices. uniqueItems on identity digests enforces author/reviewer and reviewer/reviewer separation at schema validation; the runner separately verifies signatures, identity authenticity, task role coverage, commit binding, and that no author identity controls a reviewer key.",
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "task_id": { "type": "string", "pattern": "^T[0-9]{3}$" },
+    "reviewed_commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+    "protected_change": { "const": true },
+    "participant_identity_sha256": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+      "description": "Position 0 is the author; positions 1 and 2 are reviewers. All three identities must be different."
+    },
+    "participant_roles": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "prefixItems": [
+        { "const": "AUTHOR" },
+        { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] },
+        { "enum": ["ARCH", "SEC", "EVAL", "ORCH", "RELEASE", "QA", "FORMAL", "IR", "BACKEND", "AGENTAPI", "RUNTIME", "DOMAIN"] }
+      ],
+      "items": false,
+      "contains": { "enum": ["SEC", "FORMAL"] },
+      "minContains": 1,
+      "description": "Role positions align with participant_identity_sha256; reviewer roles are distinct and include SEC or FORMAL. The verifier checks that the roles cover the task and owner-policy floor."
+    },
+    "participant_decisions": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "prefixItems": [
+        { "const": "AUTHOR" },
+        { "const": "APPROVE" },
+        { "const": "APPROVE" }
+      ],
+      "items": false
+    },
+    "participant_attestation_sha256": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+    },
+    "recorded_at_utc": { "type": "string", "format": "date-time" }
+  },
+  "required": [
+    "schema_version", "task_id", "reviewed_commit", "protected_change", "participant_identity_sha256",
+    "participant_roles", "participant_decisions", "participant_attestation_sha256", "recorded_at_utc"
+  ]
+}

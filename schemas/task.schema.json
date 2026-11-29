@@ -76,7 +76,7 @@
           "DOMAIN"
         ]
       },
-      "description": "Binding role quorum; identities must be distinct from the author and one another. The owner policy may add further mandatory roles."
+      "description": "Binding role quorum; protected tasks require at least two distinct roles including SEC or FORMAL. Actual protected-change review evidence must conform to schemas/review.schema.json, whose unique identity array enforces author/reviewer and reviewer/reviewer separation. The owner policy may add further mandatory roles."
     },
     "dependencies": {
       "type": "array",

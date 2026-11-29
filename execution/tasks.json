@@ -146,6 +146,7 @@
         "orchestrator/tests/"
       ],
       "acceptance": [
+        "每筆scheduler/manual lease record均符合public schemas/lease.schema.json；schemas/event.schema.json 0.4 events中的lease_sha256是完整canonical record digest，逐欄匹配lease_id/epoch/mode、task/attempt/actor/provider/expires、policy/scope/revocation、repository/normalized write_set digest/base_commit及budget reservation。檢查issued_at_utc/expires_at_utc與ttl_seconds一致且TTL≤300秒、heartbeat=60秒、task/project USD caps及atomic reservation皆非null；任何expiry、scope/policy/base/write-set/provider drift均拒絕。",
         "同 write scope 競爭僅一 winner",
         "過期 epoch 拒絕",
         "預算超限停止與 crash recovery 可重播",
@@ -219,10 +220,10 @@
         "SEC"
       ],
       "dependencies": [
-        "T001",
-        "T003",
+        "T002",
         "T004",
-        "T005"
+        "T005",
+        "T008"
       ],
       "requirements": [
         "R01",
@@ -242,10 +243,11 @@
         "tests/oracle/manifest.json"
       ],
       "acceptance": [
-        "凍結正負例與 hidden suite；至少70個非等價mutants，七個威脅類別各至少10個（evidence/spec/artifact digest、lease epoch/expiry/write-set/CAS、owner identity/signature/expiry/revocation、capability/destination/quota、Matter stale/unknown/conflict與Genesis provider/closure、effect journal/idempotency/crash/unknown、oracle/test/policy tampering與reviewer separation）；每個mutant由獨立QA事前標severity",
+        "凍結正負例、hidden suite及至少70個非等價G0 mutants，七個G0類別各至少10個：evidence/spec/build/artifact digest；lease epoch/expiry/write-set/base/CAS；owner identity/signature/expiry/revocation；capability/destination/quota/budget reserve；scheduler/provider trust及unavailable/misissued lease；effect journal/idempotency/crash/unknown；oracle/test/policy tampering及reviewer separation。Matter/Genesis field/closure類別明確排除於T006分母與分數，延至T310/T311/T313各自G3 fixtures；每個mutant由獨立QA事前標severity。",
         "作者不能改 oracle",
         "Critical/High mutant false acceptance=0，整體mutation detection至少95%；違反即G0 no-go",
-        "G0 oracle 的明確 subject 是 T002 policy 檢查、T004 lease/effect-journal 行為及 T005 runner/build-evidence 驗證；以獨立 oracle 對其凍結正負 fixtures 和 mutants 驗收，不能由 subject implementation 生成 expected verdict，也不能由作者修改 oracle。"
+        "G0 oracle subject與直接依賴明確限於T002 owner-scope validation、T004 lease/effect-journal state machine、T005 runner/build-evidence binding及T008 scheduler/provider trust selection；T001/T003不是T006試驗單位或分母來源，expected verdict由獨立oracle制定，不能由subject implementation生成或由作者修改。Matter/Genesis欄位及closure由T310/T311/T313分別驗收，不納入T006分數。",
+        "每個G0 category有獨立≥10個非等價mutants；不得用Matter/Genesis後續類別補足G0最低數量，也不得將G0分數外推為G2/G3或一般安全結論。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -292,7 +294,7 @@
         "owner budget 已確認",
         "owner policy scope有精確stage/repository/destination/capability/resource清單、scope version/digest、UTC expiry及revocation sequence；過期即deny",
         "無 critical 缺陷且 G1 可派工",
-        "G0 completion 必須有 T008 選定且已操作的 scheduler provider、由其核發的有效 lease 與 T004 expiry/fencing/budget/replay evidence；manual lease 不滿足 shared completion。",
+        "G0 execution前必須由T008驗證至少一個可操作的external lease provider；若沒有已部署且可稽核的manual tracker，必須先選定並驗證scheduler/provider。若兩者皆不存在或不可核驗，G0保持BLOCKED。Manual tracker只允許隔離local patch，不授權shared write/integration。G0 shared completion必須有T008選定且已操作的scheduler provider、符合schemas/lease.schema.json的有效lease及schemas/event.schema.json 0.4的claim/heartbeat/terminal events；逐欄比對lease identity/epoch/provider/expiry、task/actor/repository/write-set/base、policy/scope/revocation/reservation與canonical lease digest，並有T004 expiry/fencing/budget/replay evidence。Manual lease不滿足shared completion。",
         "在有效 owner scope 及非null owner-approved G0 USD cap、各task非null cap/atomic reserve、完整取消與證據保留成本預算存在前不得 GO；缺任一項保持 BLOCKED，所有 baseline task status 仍是 BACKLOG。"
       ],
       "max_attempts": 3,
@@ -307,8 +309,9 @@
       "gate": "G0",
       "owner_role": "ARCH",
       "reviewer_role": "SEC",
-      "protected_change": false,
+      "protected_change": true,
       "required_reviewer_roles": [
+        "ARCH",
         "SEC"
       ],
       "dependencies": [
@@ -337,7 +340,9 @@
         "比較 MPS/MLIR/Sail/Zephyr/Rust no_std/Unikraft；每項採用或拒絕有理由",
         "明定 EV0/EVIR/Engineering Model/target separation 與 G3 模擬邊界",
         "凍結 profile、TCB、原始來源 hash；無未決關鍵衝突",
-        "在允許任何 G0 shared implementation 前，選定並驗證已可操作的 host/control-plane scheduler lease authority：可核驗 identity、active lease/epoch/expiry/revocation、write scope、atomic budget reservation、append-only audit event 及 shared integration authorization；若不存在，明記 T004/T007 BLOCKED，不得把 manual lease 當 scheduler。"
+        "在任何G0 execution前驗證已操作的external lease provider；若沒有已部署且可稽核的manual tracker，先選定並驗證scheduler/provider。不存在或無法驗證時明記G0/T004/T007 BLOCKED，不得自建provider替自身核發首張lease。Manual tracker僅可授權isolated local patch；任何shared write/integration/commit均需scheduler lease。",
+        "明列provider identity與deployment/health evidence digest、lease schema/version、enforced identity/scope/expiry/revocation、epoch/fencing、repository/write_set/base、atomic non-null USD reservation、append-only audit與shared-integration authority；依schemas/lease.schema.json驗證record，並依execution event契約核對lease digest。",
+        "T008屬protected architecture/trust-authority selection；required reviewer roles為ARCH+SEC，實際author與reviewer identities須由schemas/review.schema.json以唯一participant digests和位置綁定role欄位強制區隔。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -695,7 +700,7 @@
         "全部預先定義fixtures PASS；T106同一組1,000個deterministic pure-core software fixtures全數可重播；不另加1,000個G1 benchmark cases或model trials；未完成proof不虛報",
         "E001使用4個凍結cases × 3 model families × S0/S1 × JSON/Relay paired arms，共24 blocks/48 arm trials；每trial最多30分鐘，所有已啟動失敗計入分母",
         "兩arms收到相同describe/query/legal-ops資訊、compiler/validator版本與feedback規則；各arm diagnostics按當前edit產生；僅編輯表示/呼叫方式不同，故E001不估計introspection的因果效果",
-        "T109 GO 必須同時滿足 benchmark.md 的 E001 feasibility GO 與 H1 預註冊效益門檻；若 feasibility 門檻通過但 H1 未支持，結果為 PIVOT，保留 JSON/text projection 且不得按 Relay 路徑派發 G2。任何改走文字投影的 G2 proposal 需新 RFC、凍結 scope/protocol 及有效 owner scope/non-null USD cap；其他 outcome 為 BLOCKED/INCONCLUSIVE/NO-GO，不能自動派 G2。",
+        "T109 GO必須同時滿足benchmark.md的E001 feasibility GO與H1 pre-registered improvement；invalid-edit incidence每arm固定分母為24個delivered assignments，repair rounds/cost公式在兩arms一致，所有retries/timeouts依benchmark.md處理。若feasibility通過但H1未支持，結果為PIVOT，保留JSON/text projection且不得按Relay路徑派發G2。任何改走文字投影的G2 proposal需新RFC、凍結scope/protocol及有效owner scope/non-null USD cap；未支持、樣本不完整、protocol breach或結果unknown均不得GO，依stop-conditions記PIVOT/INCONCLUSIVE/BLOCKED。",
         "T111 budget_usd必須在派工前為非null的owner-approved上限；目前null時不得執行paid model calls"
       ],
       "max_attempts": 3,
@@ -779,7 +784,8 @@
         "JSON與Relay arms收到完全相同的describe/query/legal-ops回應、規格、model settings及oracle，並使用相同compiler/validator版本與feedback規則；diagnostics按當前arm edit產生；只比較edit representation/transport，不估計introspection的因果效果",
         "記錄model/task/seed、實際費用、wall time、tool/repair成本、raw failure與runner/workflow digests",
         "依execution/benchmark.md預註冊門檻決策；未達GO或USD cap為null時BLOCKED/INCONCLUSIVE，不冒充正式G4或superiority",
-        "T111 必須在派工前有涵蓋 G1/EVAL/repository/destination/model-call capability 的有效 owner scope，且 budget_usd 為不高於 scope 剩餘額度的非null USD cap；目前無 active scope 且 cap 為 null，故保持 BACKLOG/BLOCKED，禁止付費 model calls。"
+        "T111 必須在派工前有涵蓋 G1/EVAL/repository/destination/model-call capability 的有效 owner scope，且 budget_usd 為不高於 scope 剩餘額度的非null USD cap；目前無 active scope 且 cap 為 null，故保持 BACKLOG/BLOCKED，禁止付費 model calls。",
+        "H1 invalid-edit incidence = 該arm在24個已送達assigned trials中至少有一次validator-rejected edit的trial數 / 24；多次invalid edit仍只使該trial計一次，另報event總數。每一提交edit均留記；prompt送達後額外模型trial/retry是protocol breach，保留原trial及新增成本並令cohort INCONCLUSIVE。timeout/tool denial/budget stop/無輸出計為未accepted且保留在24個accepted-rate分母，不當作invalid edit，除非已有被拒edit。repair round是同一trial內在validator reject後產生的下一次edit submission；各arm repair_rounds_per_assigned_trial=sum rounds/24，cost_per_accepted=所有delivered trials的實際model/tool/runner/CI/storage cost（含失敗；直接成本歸該arm，共享固定成本依benchmark.md預先凍結規則平均分配至paired arms）/accepted trials；accepted=0時undefined。H1改善及paired decision完全依benchmark.md。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1295,7 +1301,8 @@
         "查詢型別/契約/截斷標記",
         "合法候選與 verifier 一致",
         "舊 snapshot 可查",
-        "沿用 G1 API version，跨模組依賴與截斷標記；complete=false 不推論不存在"
+        "沿用 G1 API version，跨模組依賴與截斷標記；complete=false 不推論不存在",
+        "T302只驗Atlas feature/API correctness，不是H2 EVAL benchmark；不比較full context與Atlas query slice、不計H2 context/cost/latency/omission結果，也不得將T302或T405 feature acceptance列為H2 evidence。H2維持deferred，直到新獨立EVAL task凍結母體/抽樣框、matched baseline、metrics、dependency-omission falsifier、decision rule與owner-approved budget。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1582,13 +1589,15 @@
       ],
       "deliverables": [
         "spec/matter/contract.md",
-        "targets/matter/qemu-virt.json"
+        "spec/matter/bare-sim-profile.schema.json",
+        "targets/matter/qemu-virt.json",
+        "targets/matter/qemu-virt.profile.json"
       ],
       "acceptance": [
         "鎖定單一 QEMU RISC-V virt版本/ISA/boot mode；每個影響codegen/boot/memory/effect的欄位具field path、value digest、source digest/revision、status、驗證方法、reviewer及適用的unit/time",
         "field evidence與target descriptor、simulator_binary_sha256及simulator_config_sha256一致；required unknown/conflicting/missing欄位拒絕",
         "不推測真實電路板、不允許實機操作",
-        "T309 的 target schema 0.4 欄位需鎖 exact QEMU executable 名稱、version/source revision、binary_sha256、config_sha256；bare-sim profile 與適用 field-evidence records 重複並綁定完全相同的 target digests。JSON schema 驗欄位形狀/hash格式；實際 executable/config bytes 重算及 profile equality 由獨立 runner/T313 驗證。"
+        "T309同時交付bare-sim profile artifact與schema，凍結target/profile欄位及完整launch_config結構。config_sha256 = SHA-256(UTF-8(\"eonvyrt-qemu-config-v1\\n\" || canonical JSON bytes of launch_config))；canonical bytes依spec/representation.md規則，object keys ASCII排序、array保留語義順序、無多餘空白/尾端換行。launch_config完整包含原樣argv邊界與順序、允許環境、工作目錄及所有firmware/ROM/image/配置輸入路徑與其actual-byte SHA-256；禁止shell expansion或未列輸入。Runner必須重算輸入bytes並按manifest argv啟動。target、profile與適用field evidence須綁相同binary/config digest；schema只驗欄位/digest格式，實際hash和profile equality由T313 runner驗證。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1763,8 +1772,8 @@
         "至少20正負fixture；對每個required Matter field path消費T310 duplicate/stale/unknown/conflict/digest-mismatch變體並確認在執行前拒絕，另含unknown register、錯target、超界、禁止真機及非法Genesis manifest；報告逐欄映射拒絕原因",
         "field evidence、Genesis closure、build evidence綁定一致的repo/commit/task/lease/policy/spec/tests/builder/workflow/expected artifact",
         "不宣稱 simulator 等於實體硬體",
-        "至少一個 positive fixture 使用已 pin 的 QEMU binary/config；negative drift fixture 改變 binary、config 或 profile 任一 digest，必須在 simulator launch 前拒絕並留 report，且在 G3 freeze 前通過。Schema 可核對欄位/digest 格式；runner 必須 hash 實際 resolved bytes 並做 cross-record semantic equality check。",
-        "H7 的 Rust no_std 成本比較明確 deferred；本 task 只驗證 sampled simulator First Contact，不作 Eonvyrt/Rust cost、性能、真實硬體或一般化 claim。恢復該比較須由新 RFC/task 凍結同一 workload、toolchain/profile、cost metrics 與預算。"
+        "至少一個positive fixture使用pinned QEMU binary/config；另外交付三個互相獨立的negative fixtures：binary_sha256 drift、canonical launch_config/config_sha256 drift、profile artifact/profile digest drift。每一種均須於simulator launch前拒絕，保留明確digest mismatch reason，並於G3 freeze前驗證。Schema只驗欄位/hash格式；runner hash實際resolved bytes並核對target/profile/field-evidence一致性。",
+        "E002/T313只驗sampled simulator First Contact feasibility；H7的porting-cost reduction claim與Rust no_std cost comparison都deferred，不能由本task宣稱結果/效益。恢復需new RFC/task先凍結matched workload及Rust baseline、toolchain/profile、cost metrics、analysis protocol與非null owner-approved budget。"
       ],
       "max_attempts": 3,
       "max_minutes_per_attempt": 90,
@@ -1919,7 +1928,7 @@
         "Free-choice是獨立exploratory cohort，恰60個frozen synthetic prompts × 3 families = 180 choices；選項限Eonvyrt/pinned Rust/兩者皆不偏好/資訊不足或無法選擇，report各選項count及占180已送達試驗比例，無效/空白列入分母且不計有效偏好，自由文字不評分；confirmatory H8 deferred",
         "T405 必須在第一個 model call 前有涵蓋 G4/EVAL/repository/destination/model-call capability 的有效 owner scope；凍結每arm time cap、含180 free-choice calls的總wall-time上限、價格鎖、工具/runner/取消/保留費與 non-null owner-approved USD cap。現無 active owner scope 且 budget_usd 為 null，保持 BACKLOG/BLOCKED 並禁止正式 paid run。",
         "依benchmark.md以paired task-cluster bootstrap與凍結seed/實作計CI；接受率NI單側95% CI下界須 > -5pp；兩項改善路徑各用單側97.5% CI並按Bonferroni控制family-wise alpha；H8 free-choice只作exploratory，不解鎖gate",
-        "GO須符合accepted-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；T302/H2只可對實際sampled cases下結論，廣泛泛化deferred；其他依凍結門檻給NO-GO/INCONCLUSIVE",
+        "GO須符合E003 acceptance-rate或cost-per-accepted改善門檻、100% required conformance、Critical/High false acceptance=0及benchmark.md runtime/RSS上限；E003不測H2，T302的Atlas feature acceptance不是H2 evidence；不得在T405報告H2結果或泛化主張。其他依凍結門檻給NO-GO/INCONCLUSIVE。",
         "分離自由選擇率與強制語言比較；Relay vs JSON/結構基線是獨立消融，須另有task/protocol/預算，不可混入E003",
         "在首個 model call 前凍結 60-case generator/version/source digest/seed、候選與拒絕清單、oracle digest、兩名盲化 QA 依三維 0–2 rubric 評分及難度分層（每層恰20；core/maintenance為14/6、13/7、13/7）、10,000 replicate power/sensitivity 報告與分析 digest。敏感度情境固定：baseline acceptance .50/.70/.90、case ICC .0/.1/.3/.5、真實接受率差 -5/0/+10/+15pp、配對 Bernoulli correlation .25/.50/.75；成本 ratio .80/.70、配對 log-cost correlation .25/.50/.75、cost CV .25/.50/1.0。planning scenario=.70 baseline/.10 ICC/.50 paired correlation/.50 cost CV；在 +15pp 與 .70 cost-ratio alternative 下每個被宣稱改善路徑須達至少80% decision sensitivity；+10pp/.80 threshold 情境仍須報告但不要求在邊界有80% power。低於80%的改善路徑不得支持 confirmatory GO，unsupported assumptions 或合理情境會反轉結論則限 sampled-case/pilot 或 INCONCLUSIVE；不得事後改 N、門檻或假設。",
         "runtime/RSS使用benchmark.md列名三個 fixtures、pinned hyperfine 與 GNU /usr/bin/time -v；T404 凍結 Linux x86-64 runner/image、CPU、1-core/2-GiB boundary、tool binaries、wrapper/input/output digests；每fixture/arm 5次warm-up後至少30次paired measurements。用三個fixture median ratios 的中位數≤1.20×與最大值≤1.50×作 wall-time gate（不用3個fixture medians估p95），每個fixture RSS≤Rust的1.25×；缺pin或resource boundary即 BLOCKED/INCONCLUSIVE，不得換工具或省略超限case。"
