@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Pre-model-call lock for the canonical T405 sensitivity matrix, call-attestation and evidence schemas, validator implementation, fixed cell counts, and fail-closed decision limits. This schema grants no owner scope, budget, model-call authority, or gate readiness.",
+  "description": "Pre-model-call lock for the canonical T405 sensitivity matrix, call-attestation and evidence schemas, validator implementation, fixed cell counts, and fail-closed decision limits. This schema grants no owner scope, budget, model-call authority, or gate readiness. The matrix_binding.expected_artifact_sha256 is the domain-separated canonical semantic digest; expected_artifact_file_sha256 is the raw file-byte SHA-256 used by SHA256SUMS. The lock also binds a separately signed independent oracle audit before any model call.",
   "properties": {
     "bootstrap_policy": {
       "additionalProperties": false,
@@ -66,7 +66,8 @@
           "const": "eonvyrt-t405-sensitivity-v1.3\n"
         },
         "expected_artifact_sha256": {
-          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412"
+          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412",
+          "description": "Domain-separated canonical semantic digest of the parsed matrix object; this is not the raw file-byte SHA-256."
         },
         "expected_matrix_schema_sha256": {
           "const": "44a9f02520cbc84fb7b4517bda5688b6c2d6f9937bfa8d8ae8a66e6dbf9654a8"
@@ -76,7 +77,7 @@
           "type": "string"
         },
         "expected_call_attestation_schema_sha256": {
-          "const": "b3821ccc54a866689239f4b8cef87c48aa4f2ee7a5027470f62f5e02932874af"
+          "const": "72df56896f460f09f032f04053c0450f1c1fcfcd10ae3290ed51819a36cce55c"
         },
         "expected_effect_schema_sha256": {
           "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
@@ -113,6 +114,10 @@
         },
         "task_schema_path": {
           "const": "schemas/task.schema.json"
+        },
+        "expected_artifact_file_sha256": {
+          "const": "e200b55fa77e6fe36625bb0ffce143111d85bad2d7e37e04c47d5541ffc8b169",
+          "description": "Raw UTF-8 file-byte SHA-256 for execution/t405-sensitivity-matrix.json; matches its SHA256SUMS entry and is distinct from expected_artifact_sha256."
         }
       },
       "required": [
@@ -135,7 +140,8 @@
         "review_schema_path",
         "expected_review_schema_sha256",
         "task_schema_path",
-        "expected_task_schema_sha256"
+        "expected_task_schema_sha256",
+        "expected_artifact_file_sha256"
       ],
       "type": "object"
     },
@@ -391,6 +397,32 @@
         "tool_sha256"
       ],
       "type": "object"
+    },
+    "oracle_audit_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exact independent oracle-audit artifact consumed by the validation report and every per-call authorization.",
+      "properties": {
+        "artifact_path": {
+          "const": "benchmarks/results/oracle-audit.json"
+        },
+        "schema_ref": {
+          "const": "schemas/t405-protocol-lock.schema.json#/$defs/oracle_audit"
+        },
+        "expected_artifact_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "const": "PASS"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "schema_ref",
+        "expected_artifact_sha256",
+        "status"
+      ]
     }
   },
   "required": [
@@ -403,8 +435,182 @@
     "required_counts",
     "bootstrap_policy",
     "cost_assumption",
-    "per_call_authorization"
+    "per_call_authorization",
+    "oracle_audit_binding"
   ],
   "title": "T405 pre-run protocol lock 1.3-draft",
-  "type": "object"
+  "type": "object",
+  "$defs": {
+    "oracle_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Independent pre-call audit of the exact frozen 60-case E003 task/oracle/scoring package. JSON Schema enforces the closed shape, exact case count, status vocabulary and required signed-review fields; the trusted runner recomputes case/digest equality and verifies custody, identity, signature, reviewer independence and adequacy from source artifacts.",
+      "properties": {
+        "schema_version": {
+          "const": "1.0-draft"
+        },
+        "protocol_id": {
+          "const": "T405-E003-SENSITIVITY-v1.3"
+        },
+        "case_count": {
+          "const": 60
+        },
+        "case_ids": {
+          "type": "array",
+          "minItems": 60,
+          "maxItems": 60,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "case_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "hidden_oracle_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scoring_contract_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "custody_record_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adequacy_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "custody_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "scoring_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "leakage_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "author_identity_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewer_identity_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "author_reviewer_distinct": {
+          "const": true
+        },
+        "reviewer_signature_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "signature_algorithm": {
+          "enum": [
+            "Ed25519",
+            "ECDSA-P256-SHA256"
+          ]
+        },
+        "signature_verification_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "independent_review_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "reviewed_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "protocol_id",
+        "case_count",
+        "case_ids",
+        "case_manifest_sha256",
+        "hidden_oracle_sha256",
+        "scoring_contract_sha256",
+        "custody_record_sha256",
+        "adequacy_status",
+        "custody_status",
+        "scoring_status",
+        "leakage_status",
+        "author_identity_sha256",
+        "reviewer_identity_sha256",
+        "author_reviewer_distinct",
+        "reviewer_signature_sha256",
+        "signature_algorithm",
+        "signature_verification_status",
+        "independent_review_status",
+        "reviewed_at_utc",
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "adequacy_status": {
+                "const": "PASS"
+              },
+              "custody_status": {
+                "const": "PASS"
+              },
+              "scoring_status": {
+                "const": "PASS"
+              },
+              "leakage_status": {
+                "const": "PASS"
+              },
+              "author_reviewer_distinct": {
+                "const": true
+              },
+              "signature_verification_status": {
+                "const": "PASS"
+              },
+              "independent_review_status": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
 }

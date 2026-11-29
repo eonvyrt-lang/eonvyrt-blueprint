@@ -1,4 +1,4 @@
-# Eonvyrt — Machine-Native Computational & Engineering System
+# Eonvyrt — Machine-Native Computational & Engineering System（長期願景）
 ## 多 Agents 協同研發執行計畫書 v0.2.0
 
 **2026-11-28 | 研發基線，未實作 | 繁體中文 / machine-readable contracts**
@@ -6,11 +6,11 @@
 > Built by Intelligence. Bound by Truth.
 
 ## 1. 使命與邊界
-Eonvyrt 是一門結構原生、數學語義明確、面向自主 AI 工程的系統級語言及其工程基礎設施。程式的權威本體不是人類手寫的文字，而是受型別與契約約束的版本化結構。Agents 直接查詢、建構、驗證及修改結構；Forge 將其降階至現有機器指令、Wasm 或其他目標；Matter 描述目標硬體及未知資訊；Genesis 依目標需求組合必要的執行環境。Proof 管理獨立可重播的證據；Atlas 提供依賴索引；Relay 是機器操作協定；Bench 量測效益。人類不必閱讀原始碼，但必須能審查需求、證據、權限與風險，並可終止部署。
+Eonvyrt 的起點是一門 AI programming language，核心定位是 AI-native programming language，目前規劃層級是 AI-native systems programming language。Machine-Native Computational & Engineering System 是長期願景，不是目前產品能力。程式的權威本體不是人類手寫的文字，而是受型別與契約約束的版本化結構；Agents 可在核准範圍內查詢、建構、驗證及修改結構。G0/G1 只研究窄範圍軟體語言契約與 Agent 介面；韌體、機器人與工業系統、物理、電路、半導體及更廣泛工程屬後續願景，須另有 scope、證據及 gates。Forge、Matter、Genesis 等架構方向不代表上述能力已實作。人類須能審查需求、證據、權限與風險，並可停止部署。
 
 不是直接讓 LLM 吐 0/1，也不是無形式規則的「無語言」。語法不必是文字；結構、型別、運算及可觀測語義仍必須精確。低階能力是可達到的目標，不要求所有工程都以低階指令建模。硬體本身仍須有運算能力；未知電路不能憑空推知；裸機不需通用 OS，但仍需啟動與必要 runtime。願景不等同首版承諾，Eonvyrt 的存在價值由成果決定而非取代現有語言。
 
-北極星：在同等需求、硬體、測試、權限與總預算下，提升獨立驗收成功率並降低每個成功任務的總成本。首個研究產品是小型可驗證語言與 Agent 結構操作，而不是全域平台。G0–G4 是初期可行性計畫；G5、G6 另行批准。Blueprint v0.2.0 不是 compiler/EVIR 版本，也不代表語言已發布。
+北極星：在同等需求、硬體、測試、權限與總預算下，提升獨立驗收成功率並降低每個成功任務的總成本。約十年目標是假設 Agent 會在合適專案中優先選擇 Eonvyrt；這是待測假說，不是保證、目前能力或 first/only claim。首個研究產品是小型可驗證語言與 Agent 結構操作，而不是全域平台。G0–G4 是初期窄範圍軟體可行性計畫；G5、G6 另行批准。Blueprint v0.2.0 不是 compiler/EVIR 版本，也不代表語言已發布。
 
 ## 2. 識別與外部狀態
 正式名稱 Eonvyrt；品牌 `eonvyrt`；CLI `eonvyrt`、短名 `evc`、`.evy`、EV0、EVIR、Forge、Proof、Atlas、Relay、Core、Bench，新增 Matter 與 Genesis（內部工作名稱）。`eonvyrt-lang.org`、`github.com/eonvyrt-lang`；正式 Eonvyrt 實作專案 `eonvyrt-lang/eonvyrt` 與 Blueprint 是不同專案，正式專案維持 private。Blueprint 是獨立規劃專案，repo 身分為 `eonvyrt-lang/eonvyrt-blueprint`。此前 Cloudflare 已回報網域 active、轉寄規則啟用；使用者已建立 GitHub 組織。DNS 同步/實收、GitHub App 授權及正式主 repo 狀態未重新驗證；不重複建立外部資源，不在包中保存私人地址、憑證或帳戶 ID。T001 核對外部名稱/registry/商標；不擅自改名。見 identity.md。
@@ -58,7 +58,7 @@ Engineering Model 是關聯不同 artifact 的 manifest，並不是把需求全�
 | G1 / First Computation | T109；純整數/布林/CFG、型別驗證、參考直譯、Lean 純片段、單module/單session Relay、同module local calls、First Thought pilot；T106 固定 1,000 個 deterministic pure-core software fixtures（不是 benchmark/model trials） | heap、GC、泛型、async、裸機、all imported modules/cross-module calls、registry、multi-module Atlas、shared commit、host/network/device effects |
 | G2 / Native Execution | T210；region/ownership/effect/capability，Linux x86-64/Wasm bounded native，ABI/profile，10,000 差分例且未解 mismatch=0 | 生產級 FFI、任意 raw pointer、多執行緒 |
 | G3 / First Bare Metal | T308；持久交易與安全測試、Matter、Genesis、限定 RV64I QEMU virt、First Contact、target ledger | 真機燒錄、任意硬體辨識、通用 OS |
-| G4 / Agent Superiority Experiment | T407；SYSTEM demo、60 正式題、三模型家族、First Choice、遷移與 alpha go/pivot/stop | UI/Tensor 全支援、所有 AI 首選宣稱 |
+| G4 / Agent Product-Bundle Evaluation | T407；SYSTEM demo、60 合成題、三模型家族、First Choice；E003估計凍結Eonvyrt agent-development bundle相對pinned Rust的product-bundle effect | UI/Tensor 全支援、語言-only因果歸因、first/only或真實採用宣稱 |
 | G5 / Engineering Expansion | T501 後單一分支；T508–T511 之一；對照基線、可重播證據 | 同時開四分支、高風險實機部署 |
 | G6 / Self-Hosting | T601–T603；另立授權，獨立 bootstrap / replay / rollback | 自行改寫可信核心並自行驗收 |
 
@@ -74,6 +74,10 @@ Owner policy 須符合 `schemas/owner-scope.schema.json`，是版本化、簽署
 
 ## 8. 獨立證據、驗收與退出
 R01–R24 參照 constitution；追溯矩陣是任務覆蓋，不等於已達成。Evidence分別綁定repository+commit、task/lease、policy/spec/tests、builder/workflow/build digest、expected+actual artifacts、target/profile/program digest；digest邊界見representation.md與target-verification.md。所有必要conformance=100%；Critical/High false acceptance=0，G0至少70個非等價mutants（七類各至少10個G0 control-plane類別）且整體mutation detection≥95%；T006不納入Matter/Genesis G3類別。proof unknown不能算proven。G1 E001固定4 cases × 3 model families × 2 seeds × 2 arms = 48 arm trials/24 paired blocks；invalid-edit incidence按每arm delivered assignments固定分母24，retries/timeouts/repair-round aggregation依benchmark.md，只有feasibility GO且H1達成預註冊改善門檻T109才GO；否則保留JSON/text projection並PIVOT，Relay路線不得派G2。T111在owner scope與non-null USD cap未提供前保持BACKLOG且禁止paid run。G4恰60個固定合成cases，須預先報power/sensitivity並使用命名runtime/RSS fixtures/工具界線；接受率NI單側95% CI下界須>-5pp，現行唯一GO改善路徑是接受率差單側97.5% CI下界>+10pp且+15pp alternative sensitivity≥80%；成本改善路徑disabled，因成本/接受率獨立性僅為無配對實證支持的simulation assumption，cost情境只作sensitivity/pilot且不能支持gate或成本優越claim。固定10,000個bootstrap中任一resample任一arm為0 accepted時，不刪除或替換resample、相關accepted-denominator metric/CI unavailable，整體T405 INCONCLUSIVE並禁止所有GO路徑（包含接受率改善）；受影響resample count須報告。每個實際model call恰有一筆trusted-runner簽章的closed per-call attestation；簽名綁定exact PASS `matrix-validation.json` digest、Blueprint/task及private repo commits、task/attempt/call配置、current lease與owner policy、protocol/所有schema/validator/runner/workflow digests、reviewer policy、互異可信author/reviewer principals/roles、required-check ID/results與immutable snapshot；每call canonical provider_request digest必須等於prepared effect action_sha256及observed provider request，prompt bytes不入log。每個expected/observed值及equality status都由runner重算，完整record依RFC 8785 JCS UTF-8簽署（去除attestation_signature本身、保留dispatch_decision，前綴固定domain separator）；任一缺失、不等、重複、過期、撤銷、UNKNOWN或不信任均在dispatch前DENY。三個fixture median-ratio的中位數≤1.20×、最大值≤1.50×、RSS≤1.25×，不由三個點估p95，超限不得GO；matrix digest/semantic evidence及validator source/image與tool digest須依凍結lock/report驗證。T405在owner scope和non-null USD cap提供前保持BACKLOG且禁止paid run。H2 comparison deferred，T302/T405不產生H2 results；H7 porting-cost/Rust comparison deferred，E002只報sampled QEMU feasibility。H4多Agent效益、confirmatory H8、未選G5、真實使用/泛化與physical-hardware claims亦明確deferred，理由及恢復條件見hypothesis表與benchmark。若graph有收益但native無優勢則pivot為Agent IR；若圖API無收益則維持文字projection；若證據鏈不可信就暫停，不以增加Agents解決。
+
+E003/G4只比較完整凍結的Eonvyrt agent-development bundle（語言及protocol lock所列Agent toolchain/interface）與pinned Rust baseline，且兩臂使用同一eligible synthetic software task cohort；結果是product-bundle effect，不是language-only causal effect。要識別Relay、query/self-description、context或其他tooling的單獨效果，須另立factorial/ablation study。G4先驗凍結所有120個ICC/dependence acceptance cells，逐格報告敏感度；≥80%僅為p0=.70、p1=.85、ICC=.10、conditional Frechet lambda=.50的+15pp primary scenario門檻，不能把未達門檻的cells概括為robust。
+
+T405的oracle-audit須於第一個call前由獨立QA完成並綁定在protocol lock、matrix-validation report及每call attestation。Model-call wall ceiling為30分鐘/次、450小時/每個900-trial forced arm、90小時/180個free-choice calls，全體990小時；任何cap耗盡或cohort不完整均INCONCLUSIVE/no GO。每個arm還須獨立評估同一120個負控制（六類各至少20），Critical/High false acceptance必須為0；配額/證據不足或unknown為INCONCLUSIVE，任何Critical/High false accept為NO-GO。此G4 evidence與H3/T006的G0 control-plane mutant分開。T405仍BACKLOG/BLOCKED，直至有效owner scope、verified provider/runner及positive non-null USD cap到位；本計畫沒有readiness consensus或G3 readiness。
 
 ## 9. 工程擴展與安全
 SYSTEM、WEB/UI、TENSOR、REALTIME、ROBOTICS、INDUSTRIAL、PHYSICS、CIRCUIT、AEROSPACE、MEDICAL、SEMICONDUCTOR 是願景，不是現成功能。保留 SI unit、時間、誤差、故障模型、hazard、安全 envelope、認證追溯等專域規格；共用 evidence/contract 不強行共用 opcode。G3 只在虛擬硬體；Matter unknown/矛盾 fail closed；不自動掃描、連線、試電、燒錄陌生板。G5 亦只模擬，真實醫療、航太、工控、重機及光刻設備需獨立工程責任、適用規範、授權、HIL、實體安全回路及認證。軟體 proof 無法保證物理模型真實。

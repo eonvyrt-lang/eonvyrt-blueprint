@@ -780,7 +780,8 @@
           "const": "T405-E003-SENSITIVITY-v1.3"
         },
         "matrix_sha256": {
-          "$ref": "#/$defs/digest_binding"
+          "$ref": "#/$defs/digest_binding",
+          "description": "Domain-separated canonical semantic digest of the matrix object; not its raw file-byte SHA-256."
         },
         "protocol_lock_sha256": {
           "$ref": "#/$defs/digest_binding"
@@ -845,6 +846,21 @@
             "implementation_sha256",
             "tool_sha256"
           ]
+        },
+        "matrix_file_sha256": {
+          "$ref": "#/$defs/digest_binding",
+          "description": "Raw UTF-8 file-byte SHA-256 of execution/t405-sensitivity-matrix.json; distinct from matrix_sha256."
+        },
+        "matrix_validation_per_call_check_contract_status": {
+          "const": "PASS",
+          "description": "The exact matrix-validation report bound by matrix_validation_report_sha256 must contain per_call_check_contract.status=PASS."
+        },
+        "oracle_audit_sha256": {
+          "$ref": "#/$defs/digest_binding",
+          "description": "Expected/observed raw SHA-256 binding for the exact signed oracle-audit.json artifact validated before any model call."
+        },
+        "oracle_audit_status": {
+          "const": "PASS"
         }
       },
       "required": [
@@ -861,7 +877,11 @@
         "task_schema_sha256",
         "evidence_schema_sha256",
         "review_schema_sha256",
-        "validator"
+        "validator",
+        "matrix_file_sha256",
+        "matrix_validation_per_call_check_contract_status",
+        "oracle_audit_sha256",
+        "oracle_audit_status"
       ]
     },
     "runner_workflow": {
@@ -1763,6 +1783,32 @@
                     }
                   }
                 }
+              },
+              "matrix_file_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "matrix_validation_per_call_check_contract_status": {
+                "const": "PASS"
+              },
+              "oracle_audit_sha256": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              },
+              "oracle_audit_status": {
+                "const": "PASS"
               }
             }
           },

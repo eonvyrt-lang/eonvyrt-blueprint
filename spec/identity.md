@@ -4,7 +4,9 @@ Version: Blueprint 0.2.0 · status: research and implementation proposal, not im
 
 ## Project purpose
 
-Eonvyrt is a proposed machine-native engineering language and toolchain. Its name and brand narrative are project choices, not claims of trademark ownership or global uniqueness. The Blueprint records proposed semantics, research, schemas, and governance; it does not contain an implemented language, compiler, scheduler, proof system, or runtime.
+Eonvyrt's origin is an AI programming language; its core is an AI-native programming language; its current proposed level is an AI-native systems programming language. The Machine-Native Computational & Engineering System is a long-term aspiration, not the current product or an implemented capability. Its name and brand narrative are project choices, not claims of trademark ownership or global uniqueness. The Blueprint records proposed semantics, research, schemas, and governance; it does not contain an implemented language, compiler, scheduler, proof system, or runtime.
+
+The roughly ten-year north star is the testable hypothesis that agents may choose Eonvyrt first for suitable projects. It is not a guarantee or a present first/only claim. Current G0/G1 work is narrowly scoped to software-language contracts and agent interfaces; firmware, robotics/industrial systems, physics, circuits, semiconductors, and broader engineering are separate long-term aspirations that require future scope, evidence, and gates.
 
 ## North star and decision rights
 

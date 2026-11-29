@@ -161,9 +161,6 @@
               "validator_implementation_and_tool_digests_pinned": {
                 "const": "PASS"
               },
-              "required_call_checks_match": {
-                "const": "PASS"
-              },
               "zero_accepted_rule_forbids_all_go_paths": {
                 "const": "PASS"
               },
@@ -177,12 +174,60 @@
                 "const": "PASS"
               }
             }
+          },
+          "per_call_check_contract": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "oracle_audit_validation": {
+            "properties": {
+              "digest_match_status": {
+                "const": "PASS"
+              },
+              "schema_validation_status": {
+                "const": "PASS"
+              },
+              "case_manifest_match_status": {
+                "const": "PASS"
+              },
+              "adequacy_status": {
+                "const": "PASS"
+              },
+              "custody_status": {
+                "const": "PASS"
+              },
+              "scoring_status": {
+                "const": "PASS"
+              },
+              "signature_and_independent_review_status": {
+                "const": "PASS"
+              },
+              "status": {
+                "const": "PASS"
+              }
+            },
+            "required": [
+              "digest_match_status",
+              "schema_validation_status",
+              "case_manifest_match_status",
+              "adequacy_status",
+              "custody_status",
+              "scoring_status",
+              "signature_and_independent_review_status",
+              "status"
+            ]
           }
         }
       }
     }
   ],
-  "description": "Reviewer-visible pre-call protocol validation evidence. PASS validates only the frozen protocol and schemas; it is not authorization to dispatch. Before every model call, a separate signed per-call attestation must bind current task, lease, owner policy, reviewer evidence, model configuration, runner/workflow, and immutable validated snapshot. Any missing or unequal digest, stale/revoked scope, untrusted or overlapping identity, missing check, or non-PASS result denies dispatch. Any zero-accepted bootstrap resample makes the entire T405 result INCONCLUSIVE and forbids every GO path. The report records exactly 19 protocol-semantic check results separately from the 15 per-call authorization IDs; it reports the ordered ID contract/digest match only and does not require per-call results before model calls. Both ordered ID lists are read from the digest-bound matrix artifact; the lock/report/schema mirrors must match them exactly.",
+  "description": "Reviewer-visible pre-call protocol validation evidence. JSON Schema enforces the closed report shape, fixed digest values, PASS/status relationships, and that overall PASS requires both semantic checks and the 15-ID per-call contract to PASS. The trusted validator must recompute raw-file and canonical-semantic digests, digest equality, schema validity, matrix arithmetic, oracle-audit contents/custody/signature/identity, and all live authorization context; schema shape or PASS status alone never authorizes dispatch. The report records exactly 19 protocol-semantic check results separately from the 15 per-call authorization IDs.",
   "properties": {
     "artifact_validation": {
       "additionalProperties": false,
@@ -194,11 +239,13 @@
           "const": "eonvyrt-t405-sensitivity-v1.3\n"
         },
         "expected_sha256": {
-          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412"
+          "const": "1606e08aede8befe2dadaec01f3db8ce845fc5505e98ef2468b567b85c047412",
+          "description": "Domain-separated canonical semantic digest of the parsed matrix object; not the raw file-byte SHA-256."
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
-          "type": "string"
+          "type": "string",
+          "description": "Trusted validator recomputes this canonical semantic digest and compares it with expected_sha256 before reporting PASS."
         },
         "path": {
           "const": "execution/t405-sensitivity-matrix.json"
@@ -208,6 +255,15 @@
             "PASS",
             "FAIL"
           ]
+        },
+        "expected_file_sha256": {
+          "const": "e200b55fa77e6fe36625bb0ffce143111d85bad2d7e37e04c47d5541ffc8b169",
+          "description": "Raw UTF-8 file-byte SHA-256, equal to the SHA256SUMS entry and distinct from expected_sha256."
+        },
+        "observed_file_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string",
+          "description": "Trusted validator recomputes this raw-byte digest and compares it with expected_file_sha256 before reporting PASS."
         }
       },
       "required": [
@@ -216,7 +272,9 @@
         "observed_sha256",
         "domain_separator",
         "digest_algorithm",
-        "status"
+        "status",
+        "expected_file_sha256",
+        "observed_file_sha256"
       ],
       "type": "object"
     },
@@ -238,7 +296,7 @@
       "additionalProperties": false,
       "properties": {
         "expected_sha256": {
-          "const": "b3821ccc54a866689239f4b8cef87c48aa4f2ee7a5027470f62f5e02932874af"
+          "const": "72df56896f460f09f032f04053c0450f1c1fcfcd10ae3290ed51819a36cce55c"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -543,7 +601,8 @@
       "properties": {
         "expected_sha256": {
           "pattern": "^[a-f0-9]{64}$",
-          "type": "string"
+          "type": "string",
+          "const": "2fb9bcf34bd6c84fddbbe9072271cbbea2fd16ea802ed1b23a3cbb5f0c9bbe44"
         },
         "observed_sha256": {
           "pattern": "^[a-f0-9]{64}$",
@@ -858,6 +917,89 @@
     },
     "required_semantic_check_ids_source": {
       "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_semantic_check_ids"
+    },
+    "oracle_audit_validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Validation of the exact independent oracle-audit artifact required before any G4/T405 model call.",
+      "properties": {
+        "path": {
+          "const": "benchmarks/results/oracle-audit.json"
+        },
+        "schema_ref": {
+          "const": "schemas/t405-protocol-lock.schema.json#/$defs/oracle_audit"
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "observed_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "digest_match_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "schema_validation_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "case_manifest_match_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "adequacy_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "custody_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "scoring_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "signature_and_independent_review_status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "schema_ref",
+        "expected_sha256",
+        "observed_sha256",
+        "digest_match_status",
+        "schema_validation_status",
+        "case_manifest_match_status",
+        "adequacy_status",
+        "custody_status",
+        "scoring_status",
+        "signature_and_independent_review_status",
+        "status"
+      ]
     }
   },
   "required": [
@@ -885,7 +1027,8 @@
     "cost_gate_status",
     "bootstrap_policy",
     "validated_at_utc",
-    "review"
+    "review",
+    "oracle_audit_validation"
   ],
   "title": "T405 protocol and schema validation evidence 1.3-draft",
   "type": "object"
