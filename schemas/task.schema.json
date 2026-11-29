@@ -142,6 +142,11 @@
       "pattern": "^[a-f0-9]{64}$",
       "description": "For T405, domain-separated SHA-256 of canonical JSON required_check_ids; the digest is fixed in this task schema and protocol lock."
     },
+    "effect_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405, exact byte SHA-256 of schemas/effect.schema.json 0.5-draft, pinned by the task, matrix-validation evidence and protocol lock."
+    },
     "max_attempts": {
       "type": "integer",
       "minimum": 1
@@ -192,7 +197,7 @@
         "required": ["id"]
       },
       "then": {
-        "required": ["required_check_ids", "required_check_list_sha256"],
+        "required": ["required_check_ids", "required_check_list_sha256", "effect_schema_sha256"],
         "properties": {
           "required_check_ids": {
             "const": [
@@ -213,7 +218,8 @@
               "zero_accepted_bootstrap_rule_forbids_all_go_paths"
             ]
           },
-          "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" }
+          "required_check_list_sha256": { "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4" },
+          "effect_schema_sha256": { "const": "7b5e1a803f9660398a3048ab3514812acbbca9ddafe5166bd7dd6c139f1b5232" }
         }
       }
     },

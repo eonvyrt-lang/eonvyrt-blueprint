@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "durable effect journal event 0.4-draft",
+  "title": "durable effect journal event 0.5-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.4-draft"
+      "const": "0.5-draft"
     },
     "journal_event_id": {
       "type": "string",
@@ -89,6 +89,11 @@
     "capability": {
       "type": "string",
       "minLength": 1
+    },
+    "model_call_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required and immutable on every event whose capability is model-call; binds one actual provider call to one prepared reservation."
     },
     "action_sha256": {
       "type": "string",
@@ -386,6 +391,53 @@
               "consumed"
             ]
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capability": {
+            "const": "model-call"
+          }
+        },
+        "required": [
+          "capability"
+        ]
+      },
+      "then": {
+        "required": [
+          "model_call_id"
+        ],
+        "properties": {
+          "quota": {
+            "properties": {
+              "limits": {
+                "properties": {
+                  "actions": { "const": 1 },
+                  "usd_micros": { "minimum": 1 },
+                  "wall_ms": { "minimum": 1 }
+                },
+                "required": ["actions", "usd_micros", "wall_ms"]
+              },
+              "reserved": {
+                "properties": {
+                  "actions": { "const": 1 },
+                  "usd_micros": { "minimum": 1 },
+                  "wall_ms": { "minimum": 1 }
+                },
+                "required": ["actions", "usd_micros", "wall_ms"]
+              }
+            },
+            "required": ["reservation_id", "limits", "reserved"]
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "model_call_id"
+          ]
         }
       }
     }

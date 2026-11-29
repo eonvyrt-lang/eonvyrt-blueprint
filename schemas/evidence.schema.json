@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "evidence attestation 0.5-draft",
+  "title": "evidence attestation 0.6-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -9,7 +9,7 @@
       "minLength": 1
     },
     "contract_version": {
-      "const": "0.5-draft"
+      "const": "0.6-draft"
     },
     "repository_id": {
       "type": "string",
@@ -237,6 +237,46 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$",
       "description": "For T405 evidence, SHA-256 of the exact PASS matrix-validation.json artifact consumed by the per-call attestation."
+    },
+    "effect_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, the exact effect-journal schema byte digest bound by the task, protocol lock and signed per-call attestation."
+    },
+    "effect_reservation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the unique durable one-shot quota reservation ID from the prepared effect event for this model call."
+    },
+    "effect_logical_action_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the per-call logical_action_id used to derive the effect idempotency key."
+    },
+    "effect_idempotency_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, the exact key in the prepared effect record; it is never replayed after dispatch or unknown outcome."
+    },
+    "effect_prepared_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect_prepared_event_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the exact canonical prepared effect-journal event bound by the call attestation."
+    },
+    "effect_reserved_actions": {
+      "const": 1
+    },
+    "effect_reserved_usd_micros": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "effect_reserved_wall_ms": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "allOf": [
@@ -246,7 +286,7 @@
         "required": ["task_id"]
       },
       "then": {
-        "required": ["model_call_id", "call_attestation_sha256", "matrix_validation_sha256", "required_check_ids", "required_check_list_sha256", "required_check_results"],
+        "required": ["model_call_id", "call_attestation_sha256", "matrix_validation_sha256", "effect_schema_sha256", "effect_reservation_id", "effect_logical_action_id", "effect_idempotency_key", "effect_prepared_event_id", "effect_prepared_event_sha256", "effect_reserved_actions", "effect_reserved_usd_micros", "effect_reserved_wall_ms", "required_check_ids", "required_check_list_sha256", "required_check_results"],
         "properties": {
           "required_check_ids": {
             "const": [
@@ -269,6 +309,9 @@
           },
           "required_check_list_sha256": {
             "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+          },
+          "effect_schema_sha256": {
+            "const": "7b5e1a803f9660398a3048ab3514812acbbca9ddafe5166bd7dd6c139f1b5232"
           },
           "required_check_results": {
             "properties": {
