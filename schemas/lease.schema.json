@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "external lease record draft 0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "description": "Schema for the complete immutable scheduler or manual-tracker lease record. JSON Schema validates shape and the signature algorithm allowlist; before execution the runner must bind the selected versioned provider trust policy, provider identity, key fingerprint, signature key/algorithm, and verify the signature, timestamp arithmetic/expiry, active revocation sequence, provider operation, scope equality, budget intersection/reservation, and current fencing.",
+  "properties": {
+    "schema_version": { "const": "0.2" },
+    "lease_id": { "type": "string", "minLength": 1 },
+    "lease_epoch": { "type": "integer", "minimum": 1 },
+    "lease_mode": { "enum": ["scheduler", "manual"] },
+    "task_id": { "type": "string", "pattern": "^T[0-9]{3}$" },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "actor_id": { "type": "string", "minLength": 1 },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["scheduler", "manual_tracker"] },
+        "provider_id": { "type": "string", "minLength": 1 },
+        "provider_identity": { "type": "string", "minLength": 1 },
+        "record_id": { "type": "string", "minLength": 1 },
+        "deployment_evidence_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "required": ["kind", "provider_id", "provider_identity", "record_id", "deployment_evidence_sha256"]
+    },
+    "issued_at_utc": { "type": "string", "format": "date-time" },
+    "expires_at_utc": { "type": "string", "format": "date-time" },
+    "ttl_seconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+    "heartbeat_interval_seconds": { "const": 60 },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": { "type": "string", "minLength": 1 },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "policy_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "owner_scope_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "revocation_sequence": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["policy_id", "policy_version", "policy_sha256", "owner_scope_sha256", "revocation_sequence"]
+    },
+    "repository_id": { "type": "string", "minLength": 1 },
+    "write_set_repository": { "const": "eonvyrt-formal-private" },
+    "normalized_write_set": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "write_set_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "base_commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$" },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currency": { "const": "USD" },
+        "task_cap_usd": { "type": "number", "minimum": 0 },
+        "project_cap_usd": { "type": "number", "minimum": 0 },
+        "reserved_usd": { "type": "number", "minimum": 0 },
+        "reservation_id": { "type": "string", "minLength": 1 },
+        "reservation_event_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      },
+      "required": ["currency", "task_cap_usd", "project_cap_usd", "reserved_usd", "reservation_id", "reservation_event_sha256"],
+      "description": "Live records cannot use null or omit either cap or the atomic reservation. The verifier checks reserved_usd against both caps and all applicable quotas before accepting the lease."
+    },
+    "shared_integration": { "type": "boolean" },
+    "provider_trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Exact snapshot reference for the provider signing key accepted by the versioned trust policy selected and independently verified by T008. key_fingerprint_sha256 is SHA-256 of the public key's DER SubjectPublicKeyInfo encoding. Ed25519 signatures decode to exactly 64 raw bytes; ECDSA-P256-SHA256 signatures use strict DER encoding and low-S form. Runtime equality checks bind this record to provider and signature fields; unknown or unselected policy/key/algorithm is denied before execution.",
+      "properties": {
+        "policy_id": { "type": "string", "minLength": 1 },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "policy_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "provider_id": { "type": "string", "minLength": 1 },
+        "provider_identity": { "type": "string", "minLength": 1 },
+        "key_id": { "type": "string", "minLength": 1 },
+        "key_fingerprint_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "algorithm": { "enum": ["Ed25519", "ECDSA-P256-SHA256"] }
+      },
+      "required": ["policy_id", "policy_version", "policy_sha256", "provider_id", "provider_identity", "key_id", "key_fingerprint_sha256", "algorithm"]
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Sign the canonical lease record excluding only this signature member; provider_trust remains covered. Runtime equality checks require key_id, algorithm, and key fingerprint to match the versioned provider trust policy exactly.",
+      "properties": {
+        "key_id": { "type": "string", "minLength": 1 },
+        "algorithm": { "enum": ["Ed25519", "ECDSA-P256-SHA256"] },
+        "signature_base64": { "type": "string", "minLength": 1 }
+      },
+      "required": ["key_id", "algorithm", "signature_base64"]
+    }
+  },
+  "required": [
+    "schema_version", "lease_id", "lease_epoch", "lease_mode", "task_id", "attempt", "actor_id",
+    "provider", "issued_at_utc", "expires_at_utc", "ttl_seconds", "heartbeat_interval_seconds",
+    "policy", "repository_id", "write_set_repository", "normalized_write_set", "write_set_sha256",
+    "base_commit", "budget", "shared_integration", "provider_trust", "signature"
+  ],
+  "allOf": [
+    {
+      "if": { "properties": { "lease_mode": { "const": "manual" } }, "required": ["lease_mode"] },
+      "then": {
+        "properties": {
+          "provider": { "properties": { "kind": { "const": "manual_tracker" } } },
+          "shared_integration": { "const": false }
+        }
+      },
+      "else": {
+        "properties": { "provider": { "properties": { "kind": { "const": "scheduler" } } } }
+      }
+    }
+  ]
+}

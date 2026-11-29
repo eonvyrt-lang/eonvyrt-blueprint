@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.2-draft",
+  "schema_version": "0.5-draft",
   "status": "illustrative",
   "target_id": "example.virtual-board",
   "version": "example-only",
@@ -14,7 +14,9 @@
     "entry": "0",
     "firmware": "unknown"
   },
+  "simulator": null,
   "sources": [],
+  "field_evidence": [],
   "memory": [
     {
       "id": "example-ram",

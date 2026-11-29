@@ -23,6 +23,10 @@ The 2026-11-29 audit of the tracked Blueprint contents found research citations 
 
 `.gitattributes` disables newline conversion so Git checkouts preserve the bytes covered by the manifest. Regenerate the manifest after edits and verify it against the worktree.
 
+## 2026-11-29 exact-head planning update
+
+This bounded revision follows owner-confirmed product-positioning direction and the coordinator-relayed exact-head review findings. Changed planning/schema text is derived from the existing Blueprint contracts and those review dispositions; no new third-party source material was copied, no implementation was added, and no license or rights conclusion was changed. Per-file provenance remains recorded in `research/provenance.csv`.
+
 ## Updating the ledgers
 
 - `research/sources.csv` is the research bibliography. Its rights-related columns explicitly distinguish a citation from copied material and leave license/notice clearance unknown unless documented.

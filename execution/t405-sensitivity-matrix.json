@@ -1,0 +1,1156 @@
+{
+  "acceptance_model": {
+    "baseline_arm": "pinned Rust",
+    "candidate_arm": "Eonvyrt",
+    "case_random_effect_model": "For each case and arm with marginal p and ICC rho, independently draw one q for every case and arm: if rho=0 set q=p; otherwise q~Beta(p*(1/rho-1),(1-p)*(1/rho-1)). Reuse q for that case across its 3 families x 5 repetitions. This gives marginal p and within-arm Bernoulli ICC rho; all marginals are strictly between 0 and 1.",
+    "cell_count": 120,
+    "cells": [
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.10",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.15",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.00",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.10",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.30",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.25",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.50",
+        "p0": "0.90",
+        "p1": "0.90"
+      },
+      {
+        "delta": "0.00",
+        "icc": "0.50",
+        "lambda": "0.75",
+        "p0": "0.90",
+        "p1": "0.90"
+      }
+    ],
+    "conditional_lambda_levels": [
+      "0.25",
+      "0.50",
+      "0.75"
+    ],
+    "degenerate_cells": "Exclude any marginal pair with p0 or p1 outside (0,1); therefore p1=1.00 and p1=1.05 cells are absent for every ICC/lambda.",
+    "icc_levels": [
+      "0.00",
+      "0.10",
+      "0.30",
+      "0.50"
+    ],
+    "marginal_pairs": [
+      {
+        "delta": "-0.05",
+        "p0": "0.50",
+        "p1": "0.45"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.50",
+        "p1": "0.50"
+      },
+      {
+        "delta": "0.10",
+        "p0": "0.50",
+        "p1": "0.60"
+      },
+      {
+        "delta": "0.15",
+        "p0": "0.50",
+        "p1": "0.65"
+      },
+      {
+        "delta": "-0.05",
+        "p0": "0.70",
+        "p1": "0.65"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.70",
+        "p1": "0.70"
+      },
+      {
+        "delta": "0.10",
+        "p0": "0.70",
+        "p1": "0.80"
+      },
+      {
+        "delta": "0.15",
+        "p0": "0.70",
+        "p1": "0.85"
+      },
+      {
+        "delta": "-0.05",
+        "p0": "0.90",
+        "p1": "0.85"
+      },
+      {
+        "delta": "0.00",
+        "p0": "0.90",
+        "p1": "0.90"
+      }
+    ],
+    "paired_outcome_model": "For each matched trial pair conditional on case-level q0,q1, set L=max(0,q0+q1-1), U=min(q0,q1), P11=L+lambda*(U-L); derive the other three joint masses from q0,q1 and require every mass >=0. Sample from this valid conditional joint table. Lambda is a Frechet interpolation coefficient, not a correlation."
+  },
+  "artifact_version": "1.3",
+  "canonicalization": "Digest bytes use UTF-8 JSON with ASCII object keys sorted, arrays in listed semantic order, no insignificant whitespace or trailing newline; exact decimals are strings; artifact-file whitespace is not hashed directly.",
+  "cost_model": {
+    "accounting": {
+      "failed_timeout_invalid_or_cancelled_trials": "include all cost incurred through stop in that assigned trial total; never impute zero.",
+      "post_prompt_retry": "prohibited; if one occurs retain its full incurred cost, do not replace the delivered trial, stop the cohort and mark INCONCLUSIVE.",
+      "pre_prompt_harness_recovery": "only blind-QA-confirmed failures may use the frozen reserve; include their incurred cost in the task USD cap and allocate any unattributable recovery cost equally across paired arms.",
+      "shared_fixed_study_cost": "allocate equally across paired arms by assigned trial; include in total cost and cap."
+    },
+    "baseline_normalized_mean_cost": "1.00",
+    "candidate_mean_cost_rule": "mean_cost_ratio_candidate_over_baseline",
+    "cell_count": 18,
+    "cells": [
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.70",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.25"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.50"
+      },
+      {
+        "cv_each_arm": "0.25",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "0.50",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      },
+      {
+        "cv_each_arm": "1.00",
+        "mean_cost_ratio_candidate_over_baseline": "0.80",
+        "paired_log_cost_correlation": "0.75"
+      }
+    ],
+    "cost_acceptance_dependence": {
+      "claim_limit": "Cost-per-accepted sensitivity is exploratory/pilot-only and cannot support a confirmatory cost-superiority claim or T405 GO under the current evidence.",
+      "empirical_status": "UNSUPPORTED",
+      "evidence_limit": "No paired empirical cost/acceptance evidence is available in this planning baseline; the independence assumption is not an observed property and the synthetic sensitivity grid does not validate it.",
+      "reopen_rule": "A separate pre-run EVAL task with valid owner scope and non-null budget must provide adequate paired empirical evidence supporting independence or freeze and justify a joint cost/acceptance model and decision rule; no post-result change can re-enable the cost path.",
+      "simulation_assumption": "independent"
+    },
+    "cv_levels_each_arm": [
+      "0.25",
+      "0.50",
+      "1.00"
+    ],
+    "distribution": "paired_lognormal; both arms use the stated CV; log-cost pairs for a matched case/family/repetition have the stated correlation; pairs are independent across blocks.",
+    "paired_log_cost_correlation_levels": [
+      "0.25",
+      "0.50",
+      "0.75"
+    ],
+    "ratio_basis": "mean_all_in_cost_per_assigned_arm_trial",
+    "ratio_levels": [
+      "0.70",
+      "0.80"
+    ],
+    "ratio_orientation": "candidate_over_baseline"
+  },
+  "decision_rules": {
+    "cost_go_rule": "DISABLED: the cost/acceptance independence used by this synthetic grid is unsupported by paired empirical evidence. Cost-ratio and cost-per-accepted outputs are sensitivity/pilot-only and cannot support T405 GO or cost-superiority claims; re-enable only through a separate pre-run EVAL task with valid owner scope, non-null USD cap, and adequately supported empirical independence or a justified joint model.",
+    "cost_per_accepted_ratio": "(sum of candidate-arm assigned-trial costs / candidate accepted-trial count) divided by (sum of baseline-arm assigned-trial costs / baseline accepted-trial count).",
+    "sensitivity_target": {
+      "acceptance_path_minimum_decision_sensitivity": "0.80",
+      "baseline_acceptance": "0.70",
+      "candidate_acceptance": "0.85",
+      "cost_path_use": "SENSITIVITY_ONLY_NO_GATE_CLAIM",
+      "cv_each_arm": "0.50",
+      "icc": "0.10",
+      "lambda": "0.50",
+      "mean_cost_ratio_candidate_over_baseline": "0.70",
+      "paired_log_cost_correlation": "0.50"
+    },
+    "targets": "Only the acceptance-rate improvement path is eligible for T405 GO and it must reach >=0.80 simulated decision sensitivity at the named +15pp alternative. Cost-ratio scenarios, including 0.70 per-assigned-trial cost ratio, are sensitivity/pilot-only under unsupported independence and cannot support a gate or superiority claim; report +10pp and 0.80 boundaries descriptively.",
+    "zero_accepted_denominator": "Across the fixed 10,000 paired task-cluster bootstrap resamples, if either arm has zero accepted trials in any resample, the affected accepted-denominator metric and its CI are unavailable; do not silently drop or replace any resample. Mark the entire E003/T405 outcome INCONCLUSIVE and prohibit GO by any path, including acceptance-rate improvement. Report the fixed resample count and number of affected resamples."
+  },
+  "digest_domain_separator": "eonvyrt-t405-sensitivity-v1.3\n",
+  "digest_rule": "SHA-256(UTF-8(digest_domain_separator) || canonical_json(all artifact fields; no digest is embedded))",
+  "protocol_id": "T405-E003-SENSITIVITY-v1.3",
+  "schema_ref": "schemas/t405-sensitivity-matrix.schema.json",
+  "scope": "Pre-run E003 sensitivity scenarios only; this is not benchmark result data.",
+  "study_design": {
+    "arm_trials_per_replicate": 1800,
+    "case_clusters": 60,
+    "families_per_case": 3,
+    "matched_repetitions_per_family": 5,
+    "paired_blocks_per_replicate": 900,
+    "simulation_replicates": 10000
+  },
+  "validation_contract": {
+    "authorization_limit": "A matrix-validation PASS certifies only the frozen protocol and schema checks; it grants no owner scope, budget, provider approval, model-call capability, task authorization, or gate readiness. A separate authenticated per-call attestation is required before every model call.",
+    "call_attestation_output_path": "benchmarks/results/model-call-attestations.jsonl",
+    "call_attestation_schema_ref": "schemas/t405-call-attestation.schema.json",
+    "evidence_schema_ref": "schemas/evidence.schema.json",
+    "review_schema_ref": "schemas/review.schema.json",
+    "required_check_list_sha256": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4",
+    "per_call_authorization_rule": "Before every model call, the trusted runner must consume exactly one fresh signed attestation for that unique model_call_id and bind it to exactly one prepared effect-journal reservation through reservation_id, logical_action_id, idempotency_key, prepared-event ID and canonical event SHA-256. The prepared reservation must have actions=1 and positive per-call usd_micros and wall_ms caps, atomically reserved within current owner/task limits; no paid provider call occurs unless reservation succeeds. Expected and observed call/reservation/action/key/event/cap values must match, the exact PASS matrix-validation artifact must be bound, and the immutable validated snapshot is reused through dispatch. A dispatched or unknown outcome cannot be replayed automatically; unknown requires independent reconciliation. Any T405 prompt retry after dispatch makes the cohort INCONCLUSIVE, and any separately authorized retry uses fresh call/action/idempotency identities and a new reservation. The signed attestation must include the exact canonical provider_request object (model_call_id, provider_id, provider_policy_sha256, model_id, model_configuration_sha256, payload_ref and payload_sha256); hash it using the pinned digest algorithm/domain and require equality with the prepared effect event action_sha256 and observed provider request before dispatch. Keep prompt/payload bytes out of logs; only the immutable reference and payload digest are recorded. The canonical request/action equality is part of required check model_call_id_configuration_and_capability_match_scope.",
+    "fail_closed_rule": "Missing protocol lock, validation report, call attestation, prepared effect reservation, or required schema; FAIL status; omitted check; digest/schema/reservation/call/key/cap mismatch; failed or zero reservation; stale/revoked lease, policy or provider; untrusted or overlapping author/reviewer identity; unknown dispatched outcome without independent reconciliation; or non-PASS reviewer/check result blocks dispatch before each model call; no fallback, replay, or assumed PASS.",
+    "pass_rule": "Pre-call matrix-validation PASS requires the frozen protocol lock and report plus matrix, task, evidence, review, call-attestation and effect-journal schemas to match their pinned digests, the validator implementation and tool digests to match, and every arithmetic, cell-product, beta-parameter, Frechet-mass, cost-unit, cost-accounting, unsupported-independence, exact required-check-list and zero-accepted no-GO rule check to PASS. A PASS does not authorize a model call or substitute for a successful per-call atomic effect reservation and signed call attestation. Exactly 19 semantic checks are reported separately from the 15 fixed per-call authorization IDs; per-call ID match in this report does not claim the values of any call-time check.",
+    "protocol_lock_output_path": "benchmarks/results/protocol-lock.json",
+    "protocol_lock_schema_ref": "schemas/t405-protocol-lock.schema.json",
+    "report_schema_ref": "schemas/t405-matrix-validation.schema.json",
+    "report_output_path": "benchmarks/results/matrix-validation.json",
+    "validation_order": [
+      "Read exact artifact bytes with duplicate JSON object keys rejected; canonicalize with the declared representation rule and recompute the domain-separated SHA-256.",
+      "Compare observed artifact, matrix-schema, protocol-lock-schema, validation-report-schema and effect-schema byte digests to exact pins in the pre-run protocol lock or T405 task contract as applicable; reject any missing, malformed, or unequal digest.",
+      "Validate the protocol lock, matrix artifact, validation report, call-attestation schema, effect-journal schema, evidence schema, review schema, task schema, and their pinned JSON Schema drafts and byte digests; reject schema failure before any model call.",
+      "Read the 15 per-call required_check_ids from the canonical matrix path execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids and verify exact ordered-array and domain-separated digest equality against the T405 task, task schema, evidence, protocol lock, call-attestation schema and validation report. These 15 per-call IDs and the separate 19 semantic validator IDs are both sourced from this digest-bound matrix artifact; the protocol lock/report mirror their exact values; the pre-run report records the ID contract and match status, not per-call results. Per-call results appear only in each call attestation and its evidence; reject any missing, extra or unequal ID before model calls.",
+      "Recompute all 10 marginal pairs and exact 120-cell Cartesian product; verify p1=p0+delta exactly and 0<p0,p1<1; verify positive beta parameters and the conditional Frechet joint table has four nonnegative masses for every cell.",
+      "Recompute the exact 18-cell cost product and verify per-assigned-arm-trial units, all failure/retry cost rules, the unsupported independence assumption, and the disabled cost-superiority gate.",
+      "Emit matrix-validation.json before any model call with expected/observed lock, artifact, task, effect, evidence, review, call-attestation and schema digests; validator algorithm ID/version/source-or-image/tool digests; the exact 15-ID per-call check contract and digest; all 19 named semantic validator check statuses; computed counts; timestamp; and independently verified reviewer identity. Do not claim per-call check results before a call exists.",
+      "Before every individual model call, verify exactly one fresh signed call-attestation for that unique model_call_id and exactly one fresh prepared effect reservation; recompute expected/observed reservation ID, logical_action_id, idempotency key, event ID/digest, model_call_id and one-action/positive-USD/positive-wall caps; ensure no previous dispatch/replay is present and any prior unknown is independently reconciled; verify exact PASS matrix-validation bytes and all schema, lock, task, lease, policy, validator, runner, workflow and reviewer records; then reuse the same immutable validated snapshot through dispatch. Any missing, duplicate, stale, expired, revoked, UNKNOWN, mismatched, untrusted, unreserved or non-PASS value denies that call. For a model-call effect, recompute the canonical provider_request digest from the exact attested request fields and require equality with the prepared action record action_sha256 and observed provider request; record only payload_ref and payload_sha256, never raw prompt bytes."
+    ],
+    "validator_id": "eonvyrt.t405.matrix-validation",
+    "validator_version": "1.3.0",
+    "effect_schema_ref": "schemas/effect.schema.json",
+    "required_check_ids_source": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids",
+    "required_check_ids": [
+      "blueprint_task_commit_matches_authorized_contract",
+      "private_repository_commit_and_write_set_match_lease",
+      "task_attempt_matches_current_lease",
+      "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+      "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+      "model_call_id_configuration_and_capability_match_scope",
+      "provider_identity_and_model_policy_are_verified",
+      "protocol_matrix_lock_and_all_schema_digests_match",
+      "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+      "runner_workflow_identity_and_digests_match",
+      "review_policy_schema_task_acceptance_and_evidence_checks_match",
+      "author_and_reviewer_identities_are_trusted_distinct_principals",
+      "validated_immutable_snapshot_is_reused_without_replacement",
+      "attestation_signature_is_trusted_and_valid",
+      "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+    ],
+    "required_semantic_check_ids_source": "execution/t405-sensitivity-matrix.json#/validation_contract/required_semantic_check_ids",
+    "required_semantic_check_ids": [
+      "marginal_pairs_exact",
+      "marginal_arithmetic_exact",
+      "probabilities_strictly_interior",
+      "acceptance_cells_exact_product",
+      "beta_random_effect_valid",
+      "conditional_frechet_masses_nonnegative",
+      "cost_cells_exact_product",
+      "cost_units_and_failure_rules_match",
+      "independence_assumption_disclosed",
+      "cost_gate_disabled",
+      "protocol_lock_matches",
+      "validator_algorithm_matches",
+      "call_attestation_schema_matches",
+      "evidence_schema_matches",
+      "validator_implementation_and_tool_digests_pinned",
+      "zero_accepted_rule_forbids_all_go_paths",
+      "review_schema_matches",
+      "task_schema_matches",
+      "effect_schema_matches"
+    ],
+    "provider_request_digest_algorithm": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+    "provider_request_digest_domain_separator": "eonvyrt-t405-provider-request-v1\n",
+    "provider_request_fields": [
+      "model_call_id",
+      "provider_id",
+      "provider_policy_sha256",
+      "model_id",
+      "model_configuration_sha256",
+      "payload_ref",
+      "payload_sha256"
+    ],
+    "provider_request_action_binding_rule": "The exact canonical provider_request object stored in the prepared effect event and signed per-call attestation is hashed with digest_algorithm and digest_domain_separator; its digest must equal the effect event action_sha256 and the observed provider request digest before dispatch.",
+    "provider_request_payload_logging_rule": "Record only an access-controlled immutable payload_ref and payload_sha256; never write raw prompt or payload bytes to the effect journal, attestation, or evidence.",
+    "provider_request_required_check_id": "model_call_id_configuration_and_capability_match_scope"
+  }
+}

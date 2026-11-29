@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "durable effect journal event 0.6-draft",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.6-draft"
+    },
+    "journal_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "logical_action_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "enum": [
+        "prepared",
+        "dispatched",
+        "succeeded",
+        "failed",
+        "unknown",
+        "reconciled"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^T[0-9]{3}$"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit_id": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "write_set_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "authorization_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "destination": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Exact allowlisted repository/service/environment and ref/path identity."
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_call_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Required and immutable on every event whose capability is model-call; binds one actual provider call to one prepared reservation."
+    },
+    "action_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For capability=model-call, SHA-256 over the exact provider_request object using the fixed T405 provider-request domain and RFC 8785 JCS UTF-8 canonicalization. Must equal the digest of the request carried by the signed call attestation and the exact observed provider request; this is the prepared action identity. Other capabilities use their separately frozen action contract."
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limits": {
+          "$ref": "#/$defs/quota_dimensions"
+        },
+        "reserved": {
+          "$ref": "#/$defs/quota_dimensions"
+        },
+        "consumed": {
+          "$ref": "#/$defs/quota_consumed_dimensions"
+        }
+      },
+      "required": [
+        "reservation_id",
+        "limits",
+        "reserved",
+        "consumed"
+      ]
+    },
+    "result_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Null whenever state is unknown or a reconciled action is confirmed_not_applied; a confirmed_succeeded result carries its digest."
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "confirmed_succeeded",
+            "confirmed_not_applied"
+          ]
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewer_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "outcome",
+        "evidence_sha256",
+        "reviewer_id"
+      ]
+    },
+    "previous_event_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "provider_request": {
+      "$ref": "#/$defs/canonical_provider_request"
+    },
+    "provider_request_digest_algorithm": {
+      "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+      "description": "For T405 model-call events, exact digest algorithm for provider_request and action_sha256."
+    },
+    "provider_request_digest_domain_separator": {
+      "const": "eonvyrt-t405-provider-request-v1\n",
+      "description": "For T405 model-call events, exact UTF-8 domain separator prepended to canonical provider_request bytes."
+    }
+  },
+  "$defs": {
+    "quota_dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usd_micros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "actions",
+        "bytes",
+        "usd_micros",
+        "wall_ms"
+      ]
+    },
+    "quota_consumed_dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "usd_micros": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "actions",
+        "bytes",
+        "usd_micros",
+        "wall_ms"
+      ]
+    },
+    "canonical_provider_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_call_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider_policy_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_configuration_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "payload_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Access-controlled immutable payload reference; never raw prompt or payload bytes."
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 of exact provider payload bytes, retained as a digest only."
+        }
+      },
+      "required": [
+        "model_call_id",
+        "provider_id",
+        "provider_policy_sha256",
+        "model_id",
+        "model_configuration_sha256",
+        "payload_ref",
+        "payload_sha256"
+      ],
+      "description": "For T405 model-call capability this closed object is the canonical provider request identity; hash its RFC 8785 JCS UTF-8 bytes prefixed with eonvyrt-t405-provider-request-v1 plus one LF. No prompt/payload bytes are stored here."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "reconciliation"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "reconciliation"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "prepared",
+              "dispatched",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          },
+          "reconciliation": {
+            "properties": {
+              "outcome": {
+                "const": "confirmed_not_applied"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reconciliation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "reconciled"
+          },
+          "reconciliation": {
+            "properties": {
+              "outcome": {
+                "const": "confirmed_succeeded"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "reconciliation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "result_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "reconciled"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "properties": {
+          "quota": {
+            "properties": {
+              "consumed": {
+                "$ref": "#/$defs/quota_dimensions"
+              }
+            },
+            "required": [
+              "consumed"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "capability": {
+            "const": "model-call"
+          }
+        },
+        "required": [
+          "capability"
+        ]
+      },
+      "then": {
+        "required": [
+          "model_call_id",
+          "provider_request",
+          "provider_request_digest_algorithm",
+          "provider_request_digest_domain_separator"
+        ],
+        "properties": {
+          "quota": {
+            "properties": {
+              "limits": {
+                "properties": {
+                  "actions": {
+                    "const": 1
+                  },
+                  "usd_micros": {
+                    "minimum": 1
+                  },
+                  "wall_ms": {
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "actions",
+                  "usd_micros",
+                  "wall_ms"
+                ]
+              },
+              "reserved": {
+                "properties": {
+                  "actions": {
+                    "const": 1
+                  },
+                  "usd_micros": {
+                    "minimum": 1
+                  },
+                  "wall_ms": {
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "actions",
+                  "usd_micros",
+                  "wall_ms"
+                ]
+              }
+            },
+            "required": [
+              "reservation_id",
+              "limits",
+              "reserved"
+            ]
+          },
+          "provider_request": {
+            "$ref": "#/$defs/canonical_provider_request"
+          },
+          "provider_request_digest_algorithm": {
+            "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)"
+          },
+          "provider_request_digest_domain_separator": {
+            "const": "eonvyrt-t405-provider-request-v1\n"
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "model_call_id"
+              ]
+            },
+            {
+              "required": [
+                "provider_request"
+              ]
+            },
+            {
+              "required": [
+                "provider_request_digest_algorithm"
+              ]
+            },
+            {
+              "required": [
+                "provider_request_digest_domain_separator"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "required": [
+    "schema_version",
+    "journal_event_id",
+    "logical_action_id",
+    "idempotency_key",
+    "sequence",
+    "state",
+    "timestamp_utc",
+    "actor_id",
+    "task_id",
+    "attempt",
+    "lease_id",
+    "lease_epoch",
+    "policy_sha256",
+    "repository_id",
+    "commit_id",
+    "lease_sha256",
+    "write_set_sha256",
+    "authorization_sha256",
+    "destination",
+    "capability",
+    "action_sha256",
+    "quota",
+    "result_sha256",
+    "previous_event_sha256"
+  ]
+}

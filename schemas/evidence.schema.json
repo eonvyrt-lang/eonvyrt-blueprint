@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "evidence",
+  "title": "evidence attestation 0.7-draft",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -8,9 +8,41 @@
       "type": "string",
       "minLength": 1
     },
+    "contract_version": {
+      "const": "0.7-draft"
+    },
+    "repository_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Verified canonical repository identity, not a display name or agent-supplied path."
+    },
+    "commit_id": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "write_set_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "task_id": {
       "type": "string",
       "pattern": "^T[0-9]{3}$"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_epoch": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lease_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
     },
     "actor_id": {
       "type": "string",
@@ -76,6 +108,10 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "semantic_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "profile_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
@@ -96,14 +132,353 @@
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
     },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflow_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "builder_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "builder_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "expected_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "source",
+            "executable",
+            "test-report",
+            "proof",
+            "package",
+            "other"
+          ]
+        },
+        "spec_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Digest of the predeclared expected-output contract from the task/workflow."
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Optional independently fixed output digest when the artifact is reproducible and known before build."
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "kind",
+        "spec_sha256"
+      ]
+    },
     "source_model_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "build_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Domain-separated digest of canonical build inputs; distinct from builder_sha256 and artifact_sha256."
+    },
+    "required_check_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "description": "Machine-readable IDs copied exactly from the frozen task acceptance and required-check contract."
+    },
+    "required_check_list_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "Domain-separated SHA-256 of the canonical required_check_ids array; task-specific verification checks it against the frozen task contract."
+    },
+    "required_check_results": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9_.-]*$": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "description": "The evidence verifier must require exact key-set equality with required_check_ids and the frozen task's required checks. Missing, extra, FAIL, INCONCLUSIVE, or UNKNOWN means deny; schema shape alone does not establish the equality."
+    },
+    "model_call_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the unique model-call identity recorded in the corresponding authenticated call-attestation record."
+    },
+    "call_attestation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, SHA-256 of the exact canonical authenticated per-call attestation record."
+    },
+    "matrix_validation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, SHA-256 of the exact PASS matrix-validation.json artifact consumed by the per-call attestation."
+    },
+    "effect_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, the exact effect-journal schema byte digest bound by the task, protocol lock and signed per-call attestation."
+    },
+    "effect_reservation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the unique durable one-shot quota reservation ID from the prepared effect event for this model call."
+    },
+    "effect_logical_action_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For T405 evidence, the per-call logical_action_id used to derive the effect idempotency key."
+    },
+    "effect_idempotency_key": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, the exact key in the prepared effect record; it is never replayed after dispatch or unknown outcome."
+    },
+    "effect_prepared_event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect_prepared_event_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the exact canonical prepared effect-journal event bound by the call attestation."
+    },
+    "effect_reserved_actions": {
+      "const": 1
+    },
+    "effect_reserved_usd_micros": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "effect_reserved_wall_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "required_check_ids_source": {
+      "type": "string",
+      "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids",
+      "description": "Canonical T405 per-call check list source; the list and results must exactly match this matrix-pinned contract."
+    },
+    "provider_request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, SHA-256 of the exact canonical provider_request object signed in the per-call attestation."
+    },
+    "effect_action_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, the prepared effect event action_sha256; it must equal provider_request_sha256 and the observed provider-request digest."
+    },
+    "provider_payload_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405 evidence, digest of the immutable provider payload; raw prompt/payload bytes are never included."
+    },
+    "provider_request_digest_algorithm": {
+      "type": "string",
+      "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+      "description": "T405 canonical provider-request digest algorithm; pinned by task, matrix and effect/call-attestation schemas."
+    },
+    "provider_request_digest_domain_separator": {
+      "type": "string",
+      "const": "eonvyrt-t405-provider-request-v1\n",
+      "description": "T405 provider-request digest domain separator; pinned by task, matrix and effect/call-attestation schemas."
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task_id": {
+            "const": "T405"
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
+      "then": {
+        "required": [
+          "model_call_id",
+          "call_attestation_sha256",
+          "matrix_validation_sha256",
+          "effect_schema_sha256",
+          "effect_reservation_id",
+          "effect_logical_action_id",
+          "effect_idempotency_key",
+          "effect_prepared_event_id",
+          "effect_prepared_event_sha256",
+          "effect_reserved_actions",
+          "effect_reserved_usd_micros",
+          "effect_reserved_wall_ms",
+          "required_check_ids",
+          "required_check_list_sha256",
+          "required_check_results",
+          "required_check_ids_source",
+          "provider_request_sha256",
+          "effect_action_sha256",
+          "provider_payload_sha256",
+          "provider_request_digest_algorithm",
+          "provider_request_digest_domain_separator"
+        ],
+        "properties": {
+          "required_check_ids": {
+            "const": [
+              "blueprint_task_commit_matches_authorized_contract",
+              "private_repository_commit_and_write_set_match_lease",
+              "task_attempt_matches_current_lease",
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+              "model_call_id_configuration_and_capability_match_scope",
+              "provider_identity_and_model_policy_are_verified",
+              "protocol_matrix_lock_and_all_schema_digests_match",
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+              "runner_workflow_identity_and_digests_match",
+              "review_policy_schema_task_acceptance_and_evidence_checks_match",
+              "author_and_reviewer_identities_are_trusted_distinct_principals",
+              "validated_immutable_snapshot_is_reused_without_replacement",
+              "attestation_signature_is_trusted_and_valid",
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+            ]
+          },
+          "required_check_list_sha256": {
+            "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+          },
+          "effect_schema_sha256": {
+            "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
+          },
+          "required_check_results": {
+            "properties": {
+              "blueprint_task_commit_matches_authorized_contract": {
+                "const": "PASS"
+              },
+              "private_repository_commit_and_write_set_match_lease": {
+                "const": "PASS"
+              },
+              "task_attempt_matches_current_lease": {
+                "const": "PASS"
+              },
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current": {
+                "const": "PASS"
+              },
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted": {
+                "const": "PASS"
+              },
+              "model_call_id_configuration_and_capability_match_scope": {
+                "const": "PASS"
+              },
+              "provider_identity_and_model_policy_are_verified": {
+                "const": "PASS"
+              },
+              "protocol_matrix_lock_and_all_schema_digests_match": {
+                "const": "PASS"
+              },
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned": {
+                "const": "PASS"
+              },
+              "runner_workflow_identity_and_digests_match": {
+                "const": "PASS"
+              },
+              "review_policy_schema_task_acceptance_and_evidence_checks_match": {
+                "const": "PASS"
+              },
+              "author_and_reviewer_identities_are_trusted_distinct_principals": {
+                "const": "PASS"
+              },
+              "validated_immutable_snapshot_is_reused_without_replacement": {
+                "const": "PASS"
+              },
+              "attestation_signature_is_trusted_and_valid": {
+                "const": "PASS"
+              },
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths": {
+                "const": "PASS"
+              }
+            },
+            "required": [
+              "blueprint_task_commit_matches_authorized_contract",
+              "private_repository_commit_and_write_set_match_lease",
+              "task_attempt_matches_current_lease",
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+              "model_call_id_configuration_and_capability_match_scope",
+              "provider_identity_and_model_policy_are_verified",
+              "protocol_matrix_lock_and_all_schema_digests_match",
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+              "runner_workflow_identity_and_digests_match",
+              "review_policy_schema_task_acceptance_and_evidence_checks_match",
+              "author_and_reviewer_identities_are_trusted_distinct_principals",
+              "validated_immutable_snapshot_is_reused_without_replacement",
+              "attestation_signature_is_trusted_and_valid",
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+            ],
+            "additionalProperties": false
+          },
+          "required_check_ids_source": {
+            "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids"
+          },
+          "effect_action_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "provider_request_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "provider_payload_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "provider_request_digest_algorithm": {
+            "const": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)"
+          },
+          "provider_request_digest_domain_separator": {
+            "const": "eonvyrt-t405-provider-request-v1\n"
+          }
+        }
+      }
+    }
+  ],
   "required": [
     "evidence_id",
+    "contract_version",
+    "repository_id",
+    "commit_id",
+    "write_set_sha256",
     "task_id",
+    "attempt",
+    "lease_id",
+    "lease_epoch",
+    "lease_sha256",
     "actor_id",
     "artifact_sha256",
     "spec_sha256",
@@ -116,6 +491,16 @@
     "tool_version",
     "verdict",
     "exit_code",
-    "attestation_ref"
+    "attestation_ref",
+    "policy_sha256",
+    "workflow_id",
+    "workflow_sha256",
+    "builder_id",
+    "builder_sha256",
+    "expected_artifact",
+    "build_sha256",
+    "required_check_ids",
+    "required_check_list_sha256",
+    "required_check_results"
   ]
 }

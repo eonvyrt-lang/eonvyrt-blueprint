@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Matter target descriptor (draft illustrative; semantic checks separate)",
+  "title": "Matter target descriptor 0.5 (draft illustrative; semantic checks separate)",
   "type": "object",
   "additionalProperties": false,
   "properties": {
     "schema_version": {
-      "const": "0.2-draft"
+      "const": "0.5-draft"
     },
     "status": {
       "enum": [
@@ -80,6 +80,54 @@
         "firmware"
       ]
     },
+    "simulator": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "runtime": {
+          "const": "qemu"
+        },
+        "executable": {
+          "const": "qemu-system-riscv64"
+        },
+        "expected_resolved_executable_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^/runner/tools/[A-Za-z0-9._/-]+$",
+          "description": "Expected normalized absolute POSIX path inside the pinned runner's immutable tool mount. The independent runner rejects dot segments/symlinks and compares the resolved path exactly before launch; the profile binds it into launch_config/config_sha256."
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binary_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 over the domain-separated canonical UTF-8 JSON bytes of the complete bare-sim launch_config manifest, as specified in spec/execution-profiles.md; runner rehashes all resolved input files before launch."
+        }
+      },
+      "required": [
+        "runtime",
+        "executable",
+        "expected_resolved_executable_path",
+        "version",
+        "source_revision",
+        "binary_sha256",
+        "config_sha256"
+      ],
+      "description": "Exact QEMU identity and canonical launch_config digest used by an approved simulator target; null is illustrative-only and is invalid for candidate/approved simulator profiles."
+    },
     "sources": {
       "type": "array",
       "items": {
@@ -112,6 +160,106 @@
           "sha256",
           "revision",
           "trust_status"
+        ]
+      }
+    },
+    "field_evidence": {
+      "type": "array",
+      "description": "Per-field claims. Semantic validation must require a current matching record for every execution-relevant field; schema shape alone is insufficient.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field_path": {
+            "type": "string",
+            "pattern": "^(/[^/]+)+$"
+          },
+          "value_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_sha256s": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "evidence_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "declared",
+              "corroborated",
+              "tested",
+              "unknown",
+              "conflicting"
+            ]
+          },
+          "verification_method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_at_utc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "simulator_config_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "simulator_binary_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "simulator_config_sha256"
+              ]
+            },
+            "then": {
+              "required": [
+                "simulator_binary_sha256"
+              ]
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "simulator_binary_sha256"
+              ]
+            },
+            "then": {
+              "required": [
+                "simulator_config_sha256"
+              ]
+            }
+          }
+        ],
+        "required": [
+          "field_path",
+          "value_sha256",
+          "source_sha256s",
+          "evidence_sha256",
+          "status",
+          "verification_method",
+          "reviewer_id",
+          "observed_at_utc"
         ]
       }
     },
@@ -252,6 +400,37 @@
       "const": false
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "candidate",
+              "approved"
+            ]
+          },
+          "platform": {
+            "const": "simulator"
+          }
+        },
+        "required": [
+          "status",
+          "platform"
+        ]
+      },
+      "then": {
+        "properties": {
+          "simulator": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "simulator"
+        ]
+      }
+    }
+  ],
   "required": [
     "schema_version",
     "status",
@@ -265,6 +444,7 @@
     "abi",
     "boot",
     "sources",
+    "field_evidence",
     "memory",
     "registers",
     "capabilities",

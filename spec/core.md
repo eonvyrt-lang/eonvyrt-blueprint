@@ -5,10 +5,10 @@
 ## 1. 表示層
 
 - Core EV0：明確的操作與 small-step operational semantics，有限 opcode 集；循環允許，非任意總函數。
-- EVIR：typed SSA CFG；function、block、block parameter、instruction、terminator、typed result；模組 import/export 帶合約 hash。模組圖可有遞迴呼叫，但 G1 先禁止所有遞迴，若需要則另立 RFC以縮減驗證；決策須記錄。
+- EVIR：typed SSA CFG；function、block、block parameter、instruction、terminator、typed result。G1 一個 canonical exchange unit 僅含一個 module；calls 僅限同一 module 的 local functions 與 frozen EV0 intrinsics。G1 拒絕 import 宣告、跨 module calls、registry lookup、dynamic import、re-export、cycle/SCC 和 package/friend visibility；跨 module imports/interface locks 及其 fixture corpus 延至另立 RFC 與 task，不屬 G1 acceptance。
 - Atlas：跨模組符號、需求、契約、依賴、來源、版本及證據圖；不把所有 metadata 放進 hot code path。
 - Canonical exchange：UTF-8 JSON，對象 key 按 ASCII/Unicode code point 固定排序，無浮點 JSON number（EV0 整數 constant 用十進位字串；schema 明示的非負小整數 index 例外）；拒絕重複 key、非規範 ID、未知欄位及超額深度。G1 正規化演算法 RFC（遵循 representation.md 的具體限制） 必須明確 Unicode normalization（建議 ID ASCII）、整數正規形式、陣列順序、空白處理、hash domain separator；不得以 JSON 字典原始順序為語義。後續二進位格式僅在 round-trip 等價與成本有證據時引入。
-- 邏輯 node ID（穩定身份）和 semantic/content digest（內容）分開。semantic hash 排除註解、timestamp 等非語義資料，但須納入 opcode、型別、ordered operands、CFG、契約、版本、import digests 和 target-relevant policy；初代不必消除 alpha-renaming，不能把 hash 相同當唯一語義等價證明。
+- 邏輯 node ID（穩定身份）與artifact/content、interface、implementation、EV0 semantic、profile/target、build、evidence digests分開。EV0 semantic digest納入EV0 semantics/opcode registry version、executable program/module closure及ordered CFG/operands；目前G1不允許imported interface/contract。Profile/target digest單獨納入ABI/runtime/host imports/boot/resources/capability policy；build digest納入source commit/toolchain/linker/flags/dependencies/builder/workflow；evidence引用以上輸入與subject artifact，不能被subject自身hash。詳細規則見representation.md。
 
 ## 2. 型別與值
 
@@ -60,7 +60,7 @@ safe profile 拒絕 pointer-int 任意轉換、違反 provenance、未對齊、�
 
 ## 6. 模組、ABI 與工具鏈
 
-`ModuleID = namespace/name + semantic_version + interface_hash`；import 必須鎖定 digest。語義版本與 serializer/schema、compiler build、target profile 分離。Matter target descriptor 包含 triple、ISA features、endianness、pointer width、ABI、alignment、memory model、OS/host API、runtime version。G2 先 Linux x86_64 及 wasm32-wasi 的純運算/最小 adapter，兩者共用 EV0 算術但不能假定一致物理資源、syscall 或 pointer layout。C ABI 互操作需 explicit `repr_c`/layout/ownership/FFI error contract，後續另立 task。
+`ModuleID = namespace/name`；模組版本（explicit MAJOR.MINOR.PATCH）與 interface digest 是分開的欄位。G1 一個exchange unit只有一個module；public export明示、其他宣告module-private；呼叫僅限同module local functions與frozen EV0 intrinsics。G1拒絕 imports、跨module calls、version/interface locks、version range、dynamic import、registry/latest fallback、optional import、implicit re-export、dynamic loader與semantic merge。Interface hash覆蓋本module公開symbol、type、effects、visibility、calling convention和contract digest；implementation digest覆蓋本module bodies及EV0 semantic registry，不含imports（G1 imports一律拒絕）。Body-only edit改implementation digest；改exported type/effect/visibility/ABI/contract須MAJOR，新增export須MINOR；unknown compatibility視為不相容。語義版本與serializer/schema、compiler build、target profile分離。跨module import/lock/interface 相容性及 Atlas dependency slice 必須另立 RFC、task 與正負 fixture 後才能考慮，不是 G1 acceptance。Matter target descriptor 包含 triple、ISA features、endianness、pointer width、ABI、alignment、memory model、OS/host API、runtime version。G2 先 Linux x86_64 及 wasm32-wasi 的純運算/最小 adapter，兩者共用 EV0 算術但不能假定一致物理資源、syscall 或 pointer layout。C ABI 互操作需 explicit `repr_c`/layout/ownership/FFI error contract，後續另立 task；見representation.md。
 
 工具規劃（以下均為未來 CLI 名稱，現在不可執行）：
 

@@ -36,6 +36,7 @@
       ]
     },
     "reviewer_role": {
+      "description": "Legacy/display lead reviewer role only. The binding review quorum is required_reviewer_roles.",
       "enum": [
         "ARCH",
         "SEC",
@@ -50,6 +51,32 @@
         "RUNTIME",
         "DOMAIN"
       ]
+    },
+    "protected_change": {
+      "type": "boolean",
+      "description": "True for changes to authorization/effect contracts or enforcement, trust roots, protected oracles, or other protected scope named in WORKFLOW.md. The runner must fail closed if diff classification finds a protected change while this is false."
+    },
+    "required_reviewer_roles": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "ARCH",
+          "SEC",
+          "EVAL",
+          "ORCH",
+          "RELEASE",
+          "QA",
+          "FORMAL",
+          "IR",
+          "BACKEND",
+          "AGENTAPI",
+          "RUNTIME",
+          "DOMAIN"
+        ]
+      },
+      "description": "Binding role quorum; protected tasks require at least two distinct roles including SEC or FORMAL. Actual protected-change review evidence must conform to schemas/review.schema.json, whose unique identity array enforces author/reviewer and reviewer/reviewer separation. The owner policy may add further mandatory roles."
     },
     "dependencies": {
       "type": "array",
@@ -100,6 +127,26 @@
       },
       "uniqueItems": true
     },
+    "required_check_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+      },
+      "description": "Machine-readable task acceptance/evidence checks. For T405, the ordered 15 per-call IDs mirror execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids; they are distinct from the matrix’s 19 semantic validator checks. The canonical-request/action digest equality is included in model_call_id_configuration_and_capability_match_scope."
+    },
+    "required_check_list_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405, domain-separated SHA-256 of canonical JSON required_check_ids; the digest is fixed in this task schema and protocol lock."
+    },
+    "effect_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "For T405, exact byte SHA-256 of schemas/effect.schema.json 0.6-draft, pinned by the task, matrix-validation evidence and protocol lock."
+    },
     "max_attempts": {
       "type": "integer",
       "minimum": 1
@@ -141,13 +188,118 @@
         "realtime",
         "circuit"
       ]
+    },
+    "required_check_ids_source": {
+      "type": "string",
+      "const": "execution/t405-sensitivity-matrix.json#/validation_contract/required_check_ids",
+      "description": "For T405, identifies the canonical ordered 15-ID per-call set in the digest-pinned sensitivity matrix; it is distinct from 19 matrix semantic checks."
+    },
+    "provider_request_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "const": {
+        "canonicalization": "RFC 8785 JSON Canonicalization Scheme (JCS), UTF-8; reject duplicate object keys",
+        "digest_algorithm": "SHA-256(UTF-8(domain_separator) || RFC 8785 JCS UTF-8 canonical JSON; reject duplicate object keys)",
+        "digest_domain_separator": "eonvyrt-t405-provider-request-v1\n",
+        "request_fields": [
+          "model_call_id",
+          "provider_id",
+          "provider_policy_sha256",
+          "model_id",
+          "model_configuration_sha256",
+          "payload_ref",
+          "payload_sha256"
+        ],
+        "action_binding": "The exact canonical provider_request object stored in the prepared effect event and signed per-call attestation is hashed with digest_algorithm and digest_domain_separator; its digest must equal the effect event action_sha256 and the observed provider request digest before dispatch.",
+        "payload_logging": "Record only an access-controlled immutable payload_ref and payload_sha256; never write raw prompt or payload bytes to the effect journal, attestation, or evidence.",
+        "required_check_id": "model_call_id_configuration_and_capability_match_scope"
+      },
+      "description": "For T405, frozen canonical provider request, required check ID and action_sha256 binding contract; request payload bytes are excluded."
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "const": "T405"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "required": [
+          "required_check_ids",
+          "required_check_list_sha256",
+          "effect_schema_sha256",
+          "required_check_ids_source",
+          "provider_request_contract"
+        ],
+        "properties": {
+          "required_check_ids": {
+            "const": [
+              "blueprint_task_commit_matches_authorized_contract",
+              "private_repository_commit_and_write_set_match_lease",
+              "task_attempt_matches_current_lease",
+              "lease_identity_epoch_digest_scope_base_and_expiry_are_current",
+              "owner_policy_is_current_unrevoked_unexpired_and_budgeted",
+              "model_call_id_configuration_and_capability_match_scope",
+              "provider_identity_and_model_policy_are_verified",
+              "protocol_matrix_lock_and_all_schema_digests_match",
+              "semantic_validator_source_or_image_and_tool_digests_are_pinned",
+              "runner_workflow_identity_and_digests_match",
+              "review_policy_schema_task_acceptance_and_evidence_checks_match",
+              "author_and_reviewer_identities_are_trusted_distinct_principals",
+              "validated_immutable_snapshot_is_reused_without_replacement",
+              "attestation_signature_is_trusted_and_valid",
+              "zero_accepted_bootstrap_rule_forbids_all_go_paths"
+            ]
+          },
+          "required_check_list_sha256": {
+            "const": "eaa248fc90f58d3b8d8e705138a699249eab5dfed8265c8f9b1f42e8150efeb4"
+          },
+          "effect_schema_sha256": {
+            "const": "dafa6cad73e8f195f748aa965eaac5ef5f6cb66d82d39d41acbe28173347e742"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "protected_change": {
+            "const": true
+          }
+        },
+        "required": [
+          "protected_change"
+        ]
+      },
+      "then": {
+        "properties": {
+          "required_reviewer_roles": {
+            "minItems": 2,
+            "contains": {
+              "enum": [
+                "SEC",
+                "FORMAL"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ],
   "required": [
     "id",
     "gate",
     "owner_role",
     "reviewer_role",
+    "protected_change",
+    "required_reviewer_roles",
     "dependencies",
     "requirements",
     "title",

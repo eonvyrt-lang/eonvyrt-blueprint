@@ -2,9 +2,12 @@
   "schema_version": "0.2-draft",
   "semantic_version": "ev0-draft",
   "module": "org.eonvyrt-lang/example",
+  "module_version": "0.1.0",
+  "imports": [],
   "functions": [
     {
       "id": "sum2",
+      "visibility": "public",
       "params": [
         {
           "id": "a",
