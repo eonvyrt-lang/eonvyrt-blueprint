@@ -24,7 +24,9 @@ E002只驗證一個凍結純整數workload在指定QEMU bare-sim profile上的fi
 
 ## E003 First Choice (T405, G4)
 
-Question: 在中性提示與等資源條件下，模型是否選擇 Eonvyrt，且其完成任務成本/正確性達到預註冊門檻？強制語言比較使用 60 個 cases（40 core/20 maintenance）× 3 model families × 5 matched repetitions（R0–R4）× 2 arms；共有 900 paired blocks / 1,800 arm trials。自由選擇另外使用 60 個 frozen synthetic prompts × 3 families × one choice response（180 choice trials）。自由選擇只衡量這個凍結 cohort 的選擇率/理由，不併入 acceptance 或成本主終點。JSON/Relay 及其他消融需要獨立 task IDs、seed、預算，不能混成主樣本。模型版本、配對執行次序、bootstrap seed/實作、oracle、工具權限、USD/time cap 由 T404/T405 在結果揭露前鎖定；無法負擔正式樣本即 pilot-only/inconclusive，不可改門檻。
+Question: 在中性提示與等資源條件下，模型是否選擇 Eonvyrt，且強制語言比較是否通過預註冊的正確性/接受率門檻？強制語言比較使用 60 個 cases（40 core/20 maintenance）× 3 model families × 5 matched repetitions（R0–R4）× 2 arms；共有 900 paired blocks / 1,800 arm trials。自由選擇另外使用 60 個 frozen synthetic prompts × 3 families × one choice response（180 choice trials）。自由選擇只衡量這個凍結 cohort 的選擇率/理由，不併入 acceptance 或成本主終點。當前cost/acceptance獨立生成僅屬無paired empirical evidence支持的simulation assumption；成本ratio及cost-per-accepted只作sensitivity/pilot描述，不支援成本優越claim或GO。JSON/Relay及其他消融需要獨立task IDs、seed、預算，不能混成主樣本。模型版本、配對執行次序、bootstrap seed/實作、oracle、工具權限、USD/time cap由T404/T405在結果揭露前鎖定；無法負擔正式樣本即pilot-only/inconclusive，不可改門檻。
+
+T405在首個model call前交付protocol-lock.json及matrix-validation.json；獨立QA按protocol v1.2及validator `eonvyrt.t405.matrix-validation` 1.1.0核對矩陣canonical digest、matrix/lock/report schemas的預期與觀察byte digests，並記錄所有semantic check結果和固定counts。只有protocol lock、每項digest/schema/semantic check及review皆PASS才能開始呼叫；缺檔、mismatch、漏項或非PASS均fail closed。固定10,000個paired task-cluster bootstrap resamples若有任一arm零accepted，相關accepted-denominator metric/CI不可用；不得丟棄或替換，整體E003/T405為INCONCLUSIVE、不得GO。
 
 ## H1–H8 gate / evidence / falsifier map
 

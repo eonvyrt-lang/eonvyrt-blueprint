@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Validates the canonical T405 sensitivity artifact shape, fixed axes, enums and row counts. The consumer must separately verify the domain-separated artifact digest, exact Cartesian products, p1=p0+delta with strict 0<p0,p1<1, beta random-effect parameters, and nonnegative conditional Frechet joint masses; any mismatch blocks the run.",
+  "description": "Validates the canonical T405 sensitivity artifact shape, fixed axes, enums, row counts, cost-assumption disclosure, and versioned validation contract. Before any model call, an independent verifier must execute the pinned algorithm, verify the protocol lock and all pinned byte digests, recompute the exact Cartesian products and p1 arithmetic, check strict interior probabilities, beta random-effect parameters and nonnegative conditional Frechet masses, and emit the required reviewer-visible validation report; any mismatch blocks all model calls.",
   "properties": {
     "acceptance_model": {
       "additionalProperties": false,
@@ -168,7 +168,7 @@
       "type": "object"
     },
     "artifact_version": {
-      "const": "1.0"
+      "const": "1.2"
     },
     "canonicalization": {
       "const": "Digest bytes use UTF-8 JSON with ASCII object keys sorted, arrays in listed semantic order, no insignificant whitespace or trailing newline; exact decimals are strings; artifact-file whitespace is not hashed directly."
@@ -250,7 +250,13 @@
           "uniqueItems": true
         },
         "cost_acceptance_dependence": {
-          "const": "independent; cost draws are generated independently of all acceptance random effects and outcomes."
+          "const": {
+            "claim_limit": "Cost-per-accepted sensitivity is exploratory/pilot-only and cannot support a confirmatory cost-superiority claim or T405 GO under the current evidence.",
+            "empirical_status": "UNSUPPORTED",
+            "evidence_limit": "No paired empirical cost/acceptance evidence is available in this planning baseline; the independence assumption is not an observed property and the synthetic sensitivity grid does not validate it.",
+            "reopen_rule": "A separate pre-run EVAL task with valid owner scope and non-null budget must provide adequate paired empirical evidence supporting independence or freeze and justify a joint cost/acceptance model and decision rule; no post-result change can re-enable the cost path.",
+            "simulation_assumption": "independent"
+          }
         },
         "cv_levels_each_arm": {
           "const": [
@@ -302,28 +308,29 @@
       "additionalProperties": false,
       "properties": {
         "cost_go_rule": {
-          "const": "one-sided 97.5% upper confidence bound for candidate/baseline cost-per-accepted ratio < 0.80."
+          "const": "DISABLED: the cost/acceptance independence used by this synthetic grid is unsupported by paired empirical evidence. Cost-ratio and cost-per-accepted outputs are sensitivity/pilot-only and cannot support T405 GO or cost-superiority claims; re-enable only through a separate pre-run EVAL task with valid owner scope, non-null USD cap, and adequately supported empirical independence or a justified joint model."
         },
         "cost_per_accepted_ratio": {
           "const": "(sum of candidate-arm assigned-trial costs / candidate accepted-trial count) divided by (sum of baseline-arm assigned-trial costs / baseline accepted-trial count)."
         },
         "sensitivity_target": {
           "const": {
+            "acceptance_path_minimum_decision_sensitivity": "0.80",
             "baseline_acceptance": "0.70",
             "candidate_acceptance": "0.85",
+            "cost_path_use": "SENSITIVITY_ONLY_NO_GATE_CLAIM",
             "cv_each_arm": "0.50",
             "icc": "0.10",
             "lambda": "0.50",
             "mean_cost_ratio_candidate_over_baseline": "0.70",
-            "minimum_decision_sensitivity": "0.80",
             "paired_log_cost_correlation": "0.50"
           }
         },
         "targets": {
-          "const": "At the named +15 percentage-point acceptance and 0.70 per-assigned-trial cost-ratio alternative, each claimed GO path must reach >=0.80 simulated decision sensitivity; report the +10pp and 0.80 cost-ratio boundaries without requiring 80% sensitivity at those boundaries."
+          "const": "Only the acceptance-rate improvement path is eligible for T405 GO and it must reach >=0.80 simulated decision sensitivity at the named +15pp alternative. Cost-ratio scenarios, including 0.70 per-assigned-trial cost ratio, are sensitivity/pilot-only under unsupported independence and cannot support a gate or superiority claim; report +10pp and 0.80 boundaries descriptively."
         },
         "zero_accepted_denominator": {
-          "const": "undefined; that replicate cannot satisfy the cost improvement rule."
+          "const": "Across the fixed 10,000 paired task-cluster bootstrap resamples, if either arm has zero accepted trials in any resample, the affected accepted-denominator metric and its CI are unavailable; do not silently drop or replace any resample. Mark the entire E003/T405 outcome INCONCLUSIVE and prohibit GO by any path, including acceptance-rate improvement. Report the fixed resample count and number of affected resamples."
         }
       },
       "required": [
@@ -342,7 +349,7 @@
       "const": "SHA-256(UTF-8(digest_domain_separator) || canonical_json(all artifact fields; no digest is embedded))"
     },
     "protocol_id": {
-      "const": "T405-E003-SENSITIVITY-v1"
+      "const": "T405-E003-SENSITIVITY-v1.2"
     },
     "schema_ref": {
       "const": "schemas/t405-sensitivity-matrix.schema.json"
@@ -381,6 +388,27 @@
         "simulation_replicates"
       ],
       "type": "object"
+    },
+    "validation_contract": {
+      "const": {
+        "authorization_limit": "A validation PASS certifies only that the frozen matrix contract was checked; it grants no owner scope, budget, model-call capability, task authorization, or gate readiness.",
+        "fail_closed_rule": "Missing protocol lock or report, FAIL status, any failed or omitted check, digest/schema mismatch, validator ID/version mismatch, or non-PASS reviewer result blocks before the first model call; no fallback, retry, or assumed PASS.",
+        "pass_rule": "Overall PASS requires the frozen protocol lock and report to match their schemas and pinned digests, and every artifact digest, schema, arithmetic, cell-product, beta-parameter, Frechet-mass, cost-unit, cost-accounting, and unsupported-independence disclosure check to PASS; otherwise overall FAIL.",
+        "protocol_lock_output_path": "benchmarks/results/protocol-lock.json",
+        "protocol_lock_schema_ref": "schemas/t405-protocol-lock.schema.json",
+        "report_schema_ref": "schemas/t405-matrix-validation.schema.json",
+        "report_output_path": "benchmarks/results/matrix-validation.json",
+        "validation_order": [
+          "Read exact artifact bytes with duplicate JSON object keys rejected; canonicalize with the declared representation rule and recompute the domain-separated SHA-256.",
+          "Compare observed artifact, matrix-schema, protocol-lock-schema, and validation-report-schema byte digests to the exact pins in the pre-run protocol lock or the T405 task contract as applicable; reject missing, malformed, or unequal digests.",
+          "Validate the protocol lock, matrix artifact, and validation report against their pinned JSON Schema drafts and byte digests; reject schema failure before any model call.",
+          "Recompute all 10 marginal pairs and exact 120-cell Cartesian product; verify p1=p0+delta exactly and 0<p0,p1<1; verify positive beta parameters and the conditional Frechet joint table has four nonnegative masses for every cell.",
+          "Recompute the exact 18-cell cost product and verify per-assigned-arm-trial units, all failure/retry cost rules, the unsupported independence assumption, and the disabled cost-superiority gate.",
+          "Emit matrix-validation.json before any model call with expected/observed lock, artifact and schema digests; validator algorithm ID/version; every named semantic check status; computed counts; timestamp; and independent reviewer identity."
+        ],
+        "validator_id": "eonvyrt.t405.matrix-validation",
+        "validator_version": "1.1.0"
+      }
     }
   },
   "required": [
@@ -394,8 +422,9 @@
     "study_design",
     "acceptance_model",
     "cost_model",
-    "decision_rules"
+    "decision_rules",
+    "validation_contract"
   ],
-  "title": "T405 E003 sensitivity matrix artifact 1.0-draft",
+  "title": "T405 E003 sensitivity matrix artifact 1.2-draft",
   "type": "object"
 }

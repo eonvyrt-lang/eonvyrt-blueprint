@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Pre-model-call lock for the canonical T405 sensitivity matrix, its schemas, validator algorithm, fixed cell counts, and fail-closed decision limits. This schema grants no owner scope, budget, model-call authority, or gate readiness.",
+  "properties": {
+    "bootstrap_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "replicates": {
+          "const": 10000
+        },
+        "zero_accepted_rule": {
+          "const": "If either arm has zero accepted trials in any fixed bootstrap resample, the affected accepted-denominator metric and its CI are unavailable; do not drop or replace the resample; report the affected count; mark the full E003/T405 outcome INCONCLUSIVE and prohibit GO by every path."
+        }
+      },
+      "required": [
+        "replicates",
+        "zero_accepted_rule"
+      ],
+      "type": "object"
+    },
+    "cost_assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_limit": {
+          "const": "Cost and cost-per-accepted scenarios are sensitivity/pilot-only; unsupported independent generation cannot support a T405 gate or cost-superiority claim."
+        },
+        "gate_status": {
+          "const": "DISABLED_SENSITIVITY_ONLY"
+        },
+        "independence_evidence": {
+          "const": "UNSUPPORTED_SIMULATION_ASSUMPTION"
+        },
+        "unit": {
+          "const": "mean all-in cost per assigned arm trial; every failed, timed-out, invalid, cancelled, and no-output trial cost is retained"
+        }
+      },
+      "required": [
+        "independence_evidence",
+        "claim_limit",
+        "unit",
+        "gate_status"
+      ],
+      "type": "object"
+    },
+    "created_at_utc": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "lock_version": {
+      "const": "1.0"
+    },
+    "matrix_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_path": {
+          "const": "execution/t405-sensitivity-matrix.json"
+        },
+        "canonicalization": {
+          "const": "Digest bytes use UTF-8 JSON with ASCII object keys sorted, arrays in listed semantic order, no insignificant whitespace or trailing newline; exact decimals are strings; artifact-file whitespace is not hashed directly."
+        },
+        "digest_algorithm": {
+          "const": "SHA-256(UTF-8(domain_separator) || canonical_json(artifact))"
+        },
+        "domain_separator": {
+          "const": "eonvyrt-t405-sensitivity-v1\n"
+        },
+        "expected_artifact_sha256": {
+          "const": "6d3b80ba72e073d70b2fea2328f06d7018bbff78286e6eb30e2bfce4125b68c8"
+        },
+        "expected_matrix_schema_sha256": {
+          "const": "1710eae3ce1724ec38d3398086b0a906c68a76d0450af3e7be2e702a83f71e08"
+        },
+        "expected_validation_report_schema_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "matrix_schema_path": {
+          "const": "schemas/t405-sensitivity-matrix.schema.json"
+        },
+        "protocol_lock_schema_path": {
+          "const": "schemas/t405-protocol-lock.schema.json"
+        },
+        "validation_report_schema_path": {
+          "const": "schemas/t405-matrix-validation.schema.json"
+        }
+      },
+      "required": [
+        "artifact_path",
+        "expected_artifact_sha256",
+        "digest_algorithm",
+        "domain_separator",
+        "canonicalization",
+        "matrix_schema_path",
+        "expected_matrix_schema_sha256",
+        "protocol_lock_schema_path",
+        "validation_report_schema_path",
+        "expected_validation_report_schema_sha256"
+      ],
+      "type": "object"
+    },
+    "no_model_call_before_pass": {
+      "const": true
+    },
+    "protocol_id": {
+      "const": "T405-E003-SENSITIVITY-v1.2"
+    },
+    "required_counts": {
+      "const": {
+        "acceptance_cells": 120,
+        "cost_cells": 18,
+        "endpoint_probability_cells": 0,
+        "marginal_pairs": 10
+      }
+    },
+    "validator": {
+      "additionalProperties": false,
+      "properties": {
+        "algorithm_ref": {
+          "const": "execution/t405-sensitivity-matrix.json#/validation_contract/validation_order"
+        },
+        "id": {
+          "const": "eonvyrt.t405.matrix-validation"
+        },
+        "required_check_ids": {
+          "const": [
+            "acceptance_cells_exact_product",
+            "beta_random_effect_valid",
+            "conditional_frechet_masses_nonnegative",
+            "cost_gate_disabled",
+            "cost_cells_exact_product",
+            "cost_units_and_failure_rules_match",
+            "independence_assumption_disclosed",
+            "marginal_arithmetic_exact",
+            "marginal_pairs_exact",
+            "probabilities_strictly_interior",
+            "protocol_lock_matches",
+            "validator_algorithm_matches"
+          ]
+        },
+        "version": {
+          "const": "1.1.0"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "algorithm_ref",
+        "required_check_ids"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "lock_version",
+    "protocol_id",
+    "created_at_utc",
+    "no_model_call_before_pass",
+    "matrix_binding",
+    "validator",
+    "required_counts",
+    "bootstrap_policy",
+    "cost_assumption"
+  ],
+  "title": "T405 pre-run protocol lock 1.0-draft",
+  "type": "object"
+}

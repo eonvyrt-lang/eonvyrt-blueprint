@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "PASS"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "artifact_validation": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "protocol_lock_validation": {
+            "properties": {
+              "schema_validation": {
+                "properties": {
+                  "status": {
+                    "const": "PASS"
+                  }
+                }
+              },
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "report_schema_validation": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "review": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "computed_counts": {
+            "const": {
+              "acceptance_cells": 120,
+              "cost_cells": 18,
+              "endpoint_probability_cells": 0,
+              "marginal_pairs": 10
+            }
+          },
+          "schema_validation": {
+            "properties": {
+              "status": {
+                "const": "PASS"
+              }
+            }
+          },
+          "semantic_checks": {
+            "properties": {
+              "acceptance_cells_exact_product": {
+                "const": "PASS"
+              },
+              "beta_random_effect_valid": {
+                "const": "PASS"
+              },
+              "conditional_frechet_masses_nonnegative": {
+                "const": "PASS"
+              },
+              "cost_cells_exact_product": {
+                "const": "PASS"
+              },
+              "cost_units_and_failure_rules_match": {
+                "const": "PASS"
+              },
+              "cost_gate_disabled": {
+                "const": "PASS"
+              },
+              "independence_assumption_disclosed": {
+                "const": "PASS"
+              },
+              "marginal_arithmetic_exact": {
+                "const": "PASS"
+              },
+              "marginal_pairs_exact": {
+                "const": "PASS"
+              },
+              "protocol_lock_matches": {
+                "const": "PASS"
+              },
+              "probabilities_strictly_interior": {
+                "const": "PASS"
+              },
+              "validator_algorithm_matches": {
+                "const": "PASS"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "description": "Reviewer-visible pre-call evidence for the frozen T405 protocol lock and matrix. PASS requires observed lock, matrix, and schema digests to match their pre-run pins; the named validator algorithm/version and every required semantic check to pass; and computed counts to match. A mismatch blocks every model call; owner authorization and budget remain separate prerequisites.",
+  "properties": {
+    "artifact_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "digest_algorithm": {
+          "const": "SHA-256(UTF-8(domain_separator) || canonical_json(artifact))"
+        },
+        "domain_separator": {
+          "const": "eonvyrt-t405-sensitivity-v1\n"
+        },
+        "expected_sha256": {
+          "const": "6d3b80ba72e073d70b2fea2328f06d7018bbff78286e6eb30e2bfce4125b68c8"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "execution/t405-sensitivity-matrix.json"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "expected_sha256",
+        "observed_sha256",
+        "domain_separator",
+        "digest_algorithm",
+        "status"
+      ],
+      "type": "object"
+    },
+    "computed_counts": {
+      "const": {
+        "acceptance_cells": 120,
+        "cost_cells": 18,
+        "endpoint_probability_cells": 0,
+        "marginal_pairs": 10
+      }
+    },
+    "cost_assumption_status": {
+      "const": "UNSUPPORTED_SIMULATION_ASSUMPTION"
+    },
+    "cost_gate_status": {
+      "const": "DISABLED_SENSITIVITY_ONLY"
+    },
+    "protocol_id": {
+      "const": "T405-E003-SENSITIVITY-v1.2"
+    },
+    "report_version": {
+      "const": "1.1"
+    },
+    "review": {
+      "additionalProperties": false,
+      "properties": {
+        "author_identity_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "reviewed_at_utc": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "reviewer_identity_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "reviewer_role": {
+          "const": "QA"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "author_identity_sha256",
+        "reviewer_identity_sha256",
+        "reviewer_role",
+        "reviewed_at_utc",
+        "status"
+      ],
+      "type": "object"
+    },
+    "schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": {
+          "const": "1710eae3ce1724ec38d3398086b0a906c68a76d0450af3e7be2e702a83f71e08"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/t405-sensitivity-matrix.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "schema_draft",
+        "expected_sha256",
+        "observed_sha256",
+        "status"
+      ],
+      "type": "object"
+    },
+    "protocol_lock_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "benchmarks/results/protocol-lock.json"
+        },
+        "schema_validation": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_sha256": {
+              "const": "de43047e79024c58e44b55cf1b2d1606218fb5615cc5a0a946412c7147212b83"
+            },
+            "observed_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "path": {
+              "const": "schemas/t405-protocol-lock.schema.json"
+            },
+            "schema_draft": {
+              "const": "https://json-schema.org/draft/2020-12/schema"
+            },
+            "status": {
+              "enum": [
+                "PASS",
+                "FAIL"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "schema_draft",
+            "expected_sha256",
+            "observed_sha256",
+            "status"
+          ],
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "expected_sha256",
+        "observed_sha256",
+        "schema_validation",
+        "status"
+      ],
+      "type": "object"
+    },
+    "report_schema_validation": {
+      "additionalProperties": false,
+      "properties": {
+        "expected_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "observed_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "const": "schemas/t405-matrix-validation.schema.json"
+        },
+        "schema_draft": {
+          "const": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "status": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "schema_draft",
+        "expected_sha256",
+        "observed_sha256",
+        "status"
+      ],
+      "type": "object"
+    },
+    "semantic_checks": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptance_cells_exact_product": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "beta_random_effect_valid": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "conditional_frechet_masses_nonnegative": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "cost_cells_exact_product": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "cost_units_and_failure_rules_match": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "cost_gate_disabled": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "independence_assumption_disclosed": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "marginal_arithmetic_exact": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "marginal_pairs_exact": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "protocol_lock_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "probabilities_strictly_interior": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        },
+        "validator_algorithm_matches": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ]
+        }
+      },
+      "required": [
+        "marginal_pairs_exact",
+        "marginal_arithmetic_exact",
+        "probabilities_strictly_interior",
+        "acceptance_cells_exact_product",
+        "beta_random_effect_valid",
+        "conditional_frechet_masses_nonnegative",
+        "cost_cells_exact_product",
+        "cost_units_and_failure_rules_match",
+        "independence_assumption_disclosed",
+        "cost_gate_disabled",
+        "protocol_lock_matches",
+        "validator_algorithm_matches"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "FAIL"
+      ]
+    },
+    "validated_at_utc": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "validator_id": {
+      "const": "eonvyrt.t405.matrix-validation"
+    },
+    "validator_version": {
+      "const": "1.1.0"
+    }
+  },
+  "required": [
+    "report_version",
+    "protocol_id",
+    "validator_id",
+    "validator_version",
+    "status",
+    "artifact_validation",
+    "schema_validation",
+    "protocol_lock_validation",
+    "report_schema_validation",
+    "semantic_checks",
+    "computed_counts",
+    "cost_assumption_status",
+    "cost_gate_status",
+    "validated_at_utc",
+    "review"
+  ],
+  "title": "T405 matrix validation evidence 1.1-draft",
+  "type": "object"
+}
